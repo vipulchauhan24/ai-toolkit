@@ -21,7 +21,7 @@ FOLDER RULES
   - Link files by relative path from the skill root, one level deep
     (SKILL.md -> references/x.md, never x.md -> y.md -> z.md).
 
-FRONTMATTER RULES (validate with: skills-ref validate ./skills/<skill-name>)
+FRONTMATTER RULES (enforced by scripts/skill_validator.py, see HOW TO VALIDATE below)
   name           required. 1-64 chars. a-z, 0-9, hyphens. No leading/trailing hyphen,
                  no "--". Must match the folder name. Must not contain "claude" or "anthropic".
   description    required. 1-1024 chars. No angle brackets (< or >). Say WHAT it does,
@@ -37,6 +37,43 @@ SIZE BUDGET
   - SKILL.md body: under 500 lines and about 5,000 tokens. Move the rest to references/.
   - Frontmatter is injected into the system prompt, so never put instructions
     or angle brackets in it.
+
+HOW TO VALIDATE
+  Run from the repo root, with Python 3.8 or newer (standard library only):
+
+    python3 scripts/skill_validator.py                    # every skill under skills/
+    python3 scripts/skill_validator.py skills/<skill-name> # one skill
+    python3 scripts/skill_validator.py --strict -v        # warnings also fail; show info lines
+    python3 scripts/skill_validator.py --json             # machine-readable output
+
+  Run it after the last edit, and again after any other skill is added or renamed:
+  some checks compare skills with each other.
+
+  Severity
+    error   fails the run (exit 1). Fix before shipping.
+    warn    fails only with --strict. Fix, or be able to say why the text is right as written.
+    info    shown only with -v. For example, a "use other-skill" that is not in this repo.
+
+  What it checks
+    Structure     kebab-case folder; file named exactly SKILL.md; no README.md; only SKILL.md,
+                  scripts/, references/, assets/ and a licence file; no empty files
+    Frontmatter   opens and closes with ---; parses as YAML; name rules above; description rules
+                  above (WHAT, WHEN, quoted trigger phrases, a "Not for" clause, third person);
+                  compatibility, metadata (author, version as a quoted string) and allowed-tools
+                  shape; no unknown fields; no angle brackets; no unquoted ": " in a value
+    Body          under 500 lines and about 5,000 tokens; one H1; sections "When to use",
+                  "When not to use", "Instructions", "Examples" (at least two "### Example"),
+                  "Troubleshooting", and "Bundled resources" when files are bundled; no leftover
+                  [BRACKETS] from this template; no HTML comments; no TODO
+    Files         every linked or mentioned scripts/, references/ or assets/ path exists; no link
+                  leaves the skill folder; every bundled file is mentioned in SKILL.md; references
+                  do not link to other references; .py files parse; .sh files pass bash -n
+    Across skills no two skills share a name; a quoted trigger phrase claimed by two skills warns
+
+  What it cannot check. Do these by hand (they are also in the checklist at the end):
+    - the instructions are correct, specific and complete
+    - the skill triggers on obvious and paraphrased requests, and stays silent on unrelated ones
+    - the skill works alongside the other skills that are loaded
 -->
 ---
 name: [skill-name]
@@ -182,7 +219,8 @@ PRE-SHIP CHECKLIST (delete this block when done)
   [ ] Error handling and at least two examples are present
   [ ] Every file linked in the body exists
   [ ] No leftover [BRACKETS] or HTML comments
-  [ ] `skills-ref validate ./skills/<skill-name>` passes
+  [ ] `python3 scripts/skill_validator.py --strict` exits 0 for every skill (all of the above that
+      a script can check; fix every error and warning, then run it once more)
   [ ] Triggers on obvious and paraphrased requests; stays silent on unrelated ones
   [ ] Works alongside other skills (does not assume it is the only one loaded)
 -->
