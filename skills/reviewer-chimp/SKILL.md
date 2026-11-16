@@ -162,7 +162,11 @@ Drop any row that fails a check. If nothing survives, the report says so; do not
 
 ### Step 7: Save the report and finish
 
-Write `<stem>.review.md` in the same folder as the input, using the format below. For pasted text, write `pasted-text.review.md` in the current directory. Overwrite an earlier `.review.md` of the same name. Then reply with exactly one line:
+Write `<stem>.review.md` in the same folder as the input, using the format below. For pasted text, write `pasted-text.review.md` in the current directory. Overwrite an earlier `.review.md` of the same name.
+
+**Reminder: once the review file is updated or finalized, run the markdown-chimp skill on it to keep its formatting consistent.**
+
+Then reply with exactly one line:
 
 ```text
 Review written to <path>

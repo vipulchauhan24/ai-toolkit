@@ -167,6 +167,8 @@ On Windows use `py -3` in place of `python3`. It prints word counts, anything me
 
 Write `<stem>.trimmed.changes.md` next to the copy, in the format under Output. Group identical edits into one row with a count. Use real word counts from the check output.
 
+**Reminder: once the changes file is updated or finalized, run the markdown-chimp skill on it to keep its formatting consistent. Run it on the changes file only, never on the trimmed copy.**
+
 ### Step 9: Finish
 
 Reply with exactly one line:
