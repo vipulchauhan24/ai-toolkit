@@ -1,0 +1,23 @@
+{
+  "name": "ai-toolkit",
+  "version": "0.0.1",
+  "description": "Skills for writing and polishing a software project's documents: specs, DESIGN.md files, product copy and Markdown, with tools to trim and review them.",
+  "author": {
+    "name": "Vipul Chauhan",
+    "email": "vipul9556@gmail.com"
+  },
+  "homepage": "https://github.com/vipulchauhan24/ai-toolkit",
+  "repository": "https://github.com/vipulchauhan24/ai-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "spec",
+    "design-md",
+    "design-tokens",
+    "copywriting",
+    "markdown",
+    "editing",
+    "review",
+    "documentation"
+  ],
+  "skills": ["./skills/"]
+}

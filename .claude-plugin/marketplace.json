@@ -1,0 +1,34 @@
+{
+  "name": "product-development",
+  "owner": {
+    "name": "Vipul Chauhan",
+    "email": "vipul9556@gmail.com"
+  },
+  "metadata": {
+    "description": "Claude Code skills by Vipul Chauhan."
+  },
+  "plugins": [
+    {
+      "name": "ai-toolkit",
+      "source": "./plugin",
+      "description": "Skills for writing and polishing a software project's documents: specs, DESIGN.md files, product copy and Markdown, with tools to trim and review them.",
+      "version": "0.0.1",
+      "category": "workflow",
+      "license": "MIT",
+      "author": {
+        "name": "Vipul Chauhan",
+        "email": "vipul9556@gmail.com"
+      },
+      "keywords": [
+        "spec",
+        "design-md",
+        "design-tokens",
+        "copywriting",
+        "markdown",
+        "editing",
+        "review",
+        "documentation"
+      ]
+    }
+  ]
+}
