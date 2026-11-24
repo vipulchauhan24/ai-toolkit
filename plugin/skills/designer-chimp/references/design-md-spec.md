@@ -66,6 +66,8 @@ This skill adds three sections after the eight: **Sources**, **Open decisions**,
 - **Typography names** follow the spec's recommendations: `headline-display`, `headline-lg`, `headline-md`, `body-lg`, `body-md`, `body-sm`, `label-lg`, `label-md`, `label-sm`, plus `code-md` where there is a mono family.
 - **Color pairs.** Any color named `on-X` must have 4.5:1 against `X`, and every component with both colors is contrast checked: 4.5:1, or 3:1 for text of 24px or more (18.66px bold). (check)
 
+- **Motion.** The format has no motion group. `DESIGN.md` holds one prose line, at the end of Elevation & Depth: the motion level (calm, expressive or showpiece) and where the values live (the project's motion tokens, written by animate-chimp). No durations, easings or distances are written here.
+
 ## 5. Writing rules from the guide
 
 - Write rules an agent can inspect and a reviewer can disagree with. Name a token, a path, a number or a component.

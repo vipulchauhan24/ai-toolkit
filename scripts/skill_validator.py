@@ -2,8 +2,8 @@
 """Validate every skill in this repo against the skill template and the Anthropic skills guide.
 
 Usage:
-    python3 scripts/skill_validator.py                  # every skill under ./skills
-    python3 scripts/skill_validator.py skills/spec-chimp
+    python3 scripts/skill_validator.py                  # every skill under ./plugin/skills
+    python3 scripts/skill_validator.py plugin/skills/spec-chimp
     python3 scripts/skill_validator.py path/to/skills-root other/skill
     python3 scripts/skill_validator.py --strict -v      # warnings fail the run; show info lines
 
@@ -605,7 +605,7 @@ def discover(args_paths: List[str], default_root: Path) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate skills against the skill template and guide.")
-    ap.add_argument("paths", nargs="*", help="skill folders, or folders that contain skills (default: ./skills)")
+    ap.add_argument("paths", nargs="*", help="skill folders, or folders that contain skills (default: ./plugin/skills)")
     ap.add_argument("--strict", action="store_true", help="treat warnings as failures")
     ap.add_argument("-v", "--verbose", action="store_true", help="also show info lines")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
@@ -613,12 +613,12 @@ def main() -> int:
     args = ap.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
-    skill_dirs = discover(args.paths, repo_root / "skills")
+    skill_dirs = discover(args.paths, repo_root / "plugin" / "skills")
     if not skill_dirs:
         print("error: no skill folders found", file=sys.stderr)
         return 2
 
-    known = {d.name for d in skill_dirs} | {d.name for d in (repo_root / "skills").glob("*") if d.is_dir()}
+    known = {d.name for d in skill_dirs} | {d.name for d in (repo_root / "plugin" / "skills").glob("*") if d.is_dir()}
     results = [validate_skill(d, known) for d in skill_dirs]
 
     # across skills

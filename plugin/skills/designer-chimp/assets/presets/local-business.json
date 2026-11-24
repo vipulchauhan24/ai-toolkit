@@ -17,7 +17,7 @@
       "Do not hide the booking action inside a menu or behind a pop-up.",
       "Do not autoplay a background video that delays the first screen."
     ],
-    "a11y": "Text over photos on a scrim at 4.5:1, alt text on photos that say what is shown, tap targets of 48px for call and book, forms with labels and clear errors, reduced-motion for any hero animation."
+    "a11y": "Text over photos on a scrim at 4.5:1, alt text on photos that say what is shown, tap targets of 48px for call and book, forms with labels and clear errors, a reduced-motion variant for any hero animation."
   },
   "presets": [
     {
@@ -88,7 +88,7 @@
       "space": {"unit": 8, "button_h": 48, "button_x": 32, "input_h": 52, "input_x": 18, "card_pad": 28, "gap": 24, "section": 104, "margin": 24, "border": 1, "max": 1040, "button_lg_h": 56, "button_lg_x": 40},
       "secondary": "outline",
       "button": "Sage pill, 48px high, 32px side padding, weight 500; secondary is a 1px sage outline pill.",
-      "elevation": "Quiet: tonal sage and stone blocks, pebble-shaped image masks and 1px #D3D9C8 hairlines; 600ms fades; a very soft shadow (0 12px 40px rgba(34,42,37,0.08)) on the booking card only."
+      "elevation": "Quiet: tonal sage and stone blocks, pebble-shaped image masks and 1px #D3D9C8 hairlines; slow fades; a very soft shadow (0 12px 40px rgba(34,42,37,0.08)) on the booking card only."
     },
     {
       "id": "hotel-coast", "name": "Hotel Coast",

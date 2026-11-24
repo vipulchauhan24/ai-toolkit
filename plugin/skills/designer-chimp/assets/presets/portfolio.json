@@ -15,9 +15,9 @@
       "Do not frame, shadow or round images unless the preset says so; frames compete with the work.",
       "Do not use more than two typefaces.",
       "Do not hide navigation behind an icon on desktop.",
-      "Do not animate on load for more than 600ms; people are here to look."
+      "Do not let load animation delay the first look at the work; the motion level sets the budget."
     ],
-    "a11y": "Alt text on every project image, captions as real text, 4.5:1 for text over photos (use a scrim), no autoplay video with sound, reduced-motion for every transition."
+    "a11y": "Alt text on every project image, captions as real text, 4.5:1 for text over photos (use a scrim), no autoplay video with sound, a reduced-motion variant (fades kept, movement removed) for every transition."
   },
   "presets": [
     {
@@ -144,7 +144,7 @@
       "space": {"unit": 8, "button_h": 46, "button_x": 28, "input_h": 50, "input_x": 16, "card_pad": 24, "gap": 24, "section": 120, "margin": 28, "border": 1, "max": 1400, "button_lg_h": 54, "button_lg_x": 34},
       "secondary": "outline",
       "button": "Fuchsia pill with a dark label, 46px high, 28px side padding, weight 700; secondary is transparent with a 1px #2D1B4E border.",
-      "elevation": "Neon glow: 0 0 24px rgba(232,121,249,0.45) on the active element, 1px #2D1B4E strokes, blurred gradient orbs behind sections; motion is the main depth cue."
+      "elevation": "Neon glow: 0 0 24px rgba(232,121,249,0.45) on the active element, 1px #2D1B4E strokes, blurred gradient orbs behind sections; default motion level: showpiece."
     },
     {
       "id": "quiet-academic", "name": "Quiet Academic",

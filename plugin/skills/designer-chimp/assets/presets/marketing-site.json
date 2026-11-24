@@ -17,7 +17,7 @@
       "Do not shrink body text below 16px on mobile to fit more in.",
       "Do not add decoration that moves the call to action below the first screen."
     ],
-    "a11y": "Visible focus on every link and button, 4.5:1 for text over images and gradients (add a scrim), reduced-motion fallback for every animation, one H1 per page."
+    "a11y": "Visible focus on every link and button, 4.5:1 for text over images and gradients (add a scrim), a reduced-motion variant (fades kept, movement removed) for every animation, one H1 per page."
   },
   "presets": [
     {

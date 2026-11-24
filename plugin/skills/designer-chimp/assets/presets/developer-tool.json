@@ -17,7 +17,7 @@
       "Do not use more than one accent color beside the semantic status colors.",
       "Do not animate anything that updates more than once a second."
     ],
-    "a11y": "Visible 2px focus ring on every control, 4.5:1 for text including syntax colors, status never by color alone, log output reachable and selectable, reduced-motion for spinners and streaming indicators."
+    "a11y": "Visible 2px focus ring on every control, 4.5:1 for text including syntax colors, status never by color alone, log output reachable and selectable, a reduced-motion variant for spinners and streaming indicators."
   },
   "presets": [
     {

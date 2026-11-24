@@ -12,12 +12,12 @@ description: >-
   should this product look like", "document our visual rules for the agent", or shares
   a spec, brief or repo and wants the look fixed. Not for building the UI itself,
   not for writing copy (use copywriter-chimp), not for a full multi-theme
-  design system (use design-system-builder), not for writing the spec (use spec-chimp).
+  design system, not for writing the spec (use spec-chimp).
 license: MIT
 compatibility: Python 3.8 or newer (standard library only) runs the preset tool and the check script. Without Python the presets are read by hand and the checks are done by hand, and the skill says so. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.2"
   category: design
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---
@@ -37,7 +37,7 @@ Writes one `DESIGN.md` for one project, in the google-labs-code/design.md format
 
 - Building screens or components from the rules. This skill writes the rules only.
 - Writing headlines, button text or messages -> use copywriter-chimp.
-- A full design system with light and dark themes, scales and component specs built from scratch -> use design-system-builder.
+- A full design system with light and dark themes, scales and component specs built from scratch. Say it is out of scope and offer the closest preset.
 - Writing or reviewing the spec -> use spec-chimp or reviewer-chimp.
 - Logos, illustration or brand identity work.
 
@@ -205,10 +205,10 @@ colors: ...  typography: ...  rounded: ...  spacing: ...  components: ...
 
 ### Example 3: an existing repo
 
-**User says:** "document our design rules for the agent" (a Next.js repo with `tailwind.config.ts` and `components/ui`)
+**User says:** "document our design rules for the agent" (a Next.js repo with Tailwind CSS v4: `@theme` in `app/globals.css`, and `components/ui`)
 
 **Actions:**
-1. Extract mode. Read `tailwind.config.ts`, `app/globals.css`, `components/ui/button.tsx` and one form page. Names: indigo `#4F46E5` primary, Inter, 8px radius.
+1. Extract mode. Read `app/globals.css` (the `@theme` block), `components/ui/button.tsx` and one form page. Names: indigo `#4F46E5` primary, Inter, 8px radius.
 2. Write the front matter from those values. Two buttons use 36px and 40px height: record both and list the conflict under Open decisions.
 3. Sources lists each file read. Preset: none; the missing focus color is a proposal from the nearest preset.
 
@@ -246,7 +246,7 @@ colors: ...  typography: ...  rounded: ...  spacing: ...  components: ...
 
 **Error:** The user wants light and dark themes.
 **Cause:** The format has no theme group.
-**Solution:** Document the theme the preset ships, put the other under Open decisions, and point to design-system-builder for a full two-theme system.
+**Solution:** Document the theme the preset ships, put the other under Open decisions, and say a full two-theme system is out of scope.
 
 **Error:** `DESIGN.md` already exists.
 **Cause:** The project has one.

@@ -32,7 +32,7 @@
       "space": {"unit": 4, "button_h": 44, "button_x": 24, "input_h": 44, "input_x": 14, "card_pad": 12, "gap": 12, "section": 32, "margin": 24, "border": 1, "row_h": 64},
       "secondary": "outline",
       "button": "Red solid with 4px corners, 44px high, 24px side padding, weight 700; secondary is a translucent grey fill with a light label.",
-      "elevation": "Poster wall: edge-to-edge artwork rows with 4px corners; hover scales a poster 5% and draws a 1px #2A2A2E outline; a bottom gradient scrim (transparent to #0B0B0D) sits behind titles; no shadows."
+      "elevation": "Poster wall: edge-to-edge artwork rows with 4px corners; hover lifts a poster and draws a 1px #2A2A2E outline; a bottom gradient scrim (transparent to #0B0B0D) sits behind titles; no shadows."
     },
     {
       "id": "music-neon", "name": "Music Neon",

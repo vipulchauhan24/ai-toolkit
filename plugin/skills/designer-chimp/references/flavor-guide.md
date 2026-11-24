@@ -65,7 +65,7 @@ The preset gives a coherent structure: color roles, scale, density, shape, compo
 - **Brand fonts:** `--set font.display="Name" --set font.body="Name"`. Keep sizes, weights and tracking unless the font has different proportions; if it does, tune `font.display_px`.
 - **Accessibility:** older or low-vision audiences: `--set font.base=18 --set space.button_h=52 --set space.input_h=52`. Touch-first: all of `button_h`, `input_h`, `nav_h` at 44 or more.
 - **Density:** shift `space.unit`, `space.gap` and `space.card_pad` together, never one alone.
-- **Dark and light:** the format has no theme group. Document the theme the preset ships, and put the other in Open decisions with a pointer to design-system-builder for a full two-theme system.
+- **Dark and light:** the format has no theme group. Document the theme the preset ships, and put the other in Open decisions and say a full two-theme system is out of scope.
 
 ## 6. Modes
 
