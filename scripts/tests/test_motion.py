@@ -253,6 +253,25 @@ class CheckMotionRules(unittest.TestCase):
         rc, out = run_check({"a.css": css}, "--level", "showpiece")
         self.assertNotIn("M012", codes(out), out)
 
+    def test_supports_condition_is_not_counted_as_an_effect(self):
+        css = "@supports (animation-timeline: view()) {\n  .reveal { animation: rise-in linear both; animation-timeline: view(); }\n}\n.a { --motion-travel-hero: 0; }"
+        rc, out = run_check({"a.css": css}, "--level", "expressive")
+        self.assertNotIn("M012", codes(out), out)
+
+    def test_tailwind_supports_gate_is_not_counted_twice(self):
+        src = CLIENT + '<div className="supports-[animation-timeline:scroll()]:[animation-timeline:view()] motion-reduce:animate-none" />'
+        rc, out = run_check({"a.tsx": src}, "--level", "expressive")
+        self.assertNotIn("M012", codes(out), out)
+
+    def test_same_file_listed_twice_is_scanned_once(self):
+        css = "@supports (animation-timeline: scroll()) {\n .p { animation: g linear both; animation-timeline: scroll(root); }\n}\n@media (prefers-reduced-motion: reduce) { .p { display: none; } }\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp, "globals.css")
+            f.write_text(css)
+            proc = subprocess.run([sys.executable, str(CHECK), str(f), str(f), "--level", "expressive"], capture_output=True, text=True)
+            self.assertNotIn("M012", proc.stdout, proc.stdout)
+            self.assertIn("1 files scanned", proc.stdout)
+
     # M013
     def test_hidden_h1(self):
         self.assert_error({"a.tsx": CLIENT + '<h1 className="opacity-0 text-4xl">Hi</h1>'}, "M013")
@@ -378,6 +397,23 @@ class CheckMotionRules(unittest.TestCase):
         css = ".popup { transform-origin: var(--transform-origin); }\n"
         rc, out = run_check({"a.tsx": tsx, "a.css": css})
         self.assertNotIn("M017", codes(out, "WARN"), out)
+
+    def test_shared_keyframe_classes_count_as_reduced_path(self):
+        src = CLIENT + '<li className="stagger-item animate-rise-in" />'
+        self.assert_no_code({"a.tsx": src}, "M007")
+
+    def test_transform_list_without_translate_warns(self):
+        src = CLIENT + '<div className="transition-[transform,opacity] ease-hover\n  data-starting-style:translate-y-full motion-reduce:translate-y-0" />'
+        self.assert_warn({"a.tsx": src}, "M006")
+
+    def test_transform_list_without_scale_warns(self):
+        src = CLIENT + '<button className="transition-[transform,background-color] ease-out-strong active:scale-(--motion-scale-press)" />'
+        self.assert_warn({"a.tsx": src}, "M006")
+
+    def test_named_individual_properties_are_clean(self):
+        src = CLIENT + '<button className="transition-[scale,background-color] ease-out-strong active:scale-(--motion-scale-press)" />'
+        rc, out = run_check({"a.tsx": src})
+        self.assertNotIn("transition-[transform", out)
 
     # M006 additions
     def test_raw_scale_value_warns(self):

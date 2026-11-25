@@ -53,7 +53,6 @@ Nothing starts from scale 0. Emil: start at 0.9 to 0.97 with opacity 0.
 | Token | Value | Use | Source |
 |---|---|---|---|
 | `--motion-blur-swap` | 2px | Blur that bridges a crossfade between two states. Never above 20px. | E-animate-R, E-std |
-| `--motion-opacity-swap` | 0.7 | Opacity of the blurred state. | E-animate-R |
 
 ## Travel
 
@@ -69,7 +68,7 @@ Nothing starts from scale 0. Emil: start at 0.9 to 0.97 with opacity 0.
 | Token | Value | Use | Source |
 |---|---|---|---|
 | `--motion-stagger-step` | 50ms | Gap between items in a group. The range is 30 to 80ms. | E-animate-R, E-choreo |
-| `--motion-stagger-max` | 5 | Items beyond the fifth share the fifth's delay, so the total stays near 300ms. | E-choreo-R |
+| `--motion-stagger-max` | 5 | Items beyond the fifth share the fifth's delay, so with the default step the last item starts 200ms after the first. | E-choreo-R |
 | `--motion-delay-hero-support` | 120ms | Delay of the supporting paragraph in a hero. | E-choreo-R |
 | `--motion-delay-hero-action` | 200ms | Delay of the buttons in a hero. | E-choreo-R |
 

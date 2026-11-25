@@ -1,7 +1,7 @@
 {
   "name": "ai-toolkit",
-  "version": "0.0.1",
-  "description": "Skills for writing and polishing a software project's documents: specs, DESIGN.md files, product copy and Markdown, with tools to trim and review them.",
+  "version": "0.1.0",
+  "description": "Skills for writing and polishing a software project's documents (specs, DESIGN.md files, product copy and Markdown, with tools to trim and review them) and for motion in React, Next.js, Base UI and Tailwind CSS v4 projects: animate one element, choreograph a group, and review motion.",
   "author": {
     "name": "Vipul Chauhan",
     "email": "vipul9556@gmail.com"
@@ -17,7 +17,16 @@
     "markdown",
     "editing",
     "review",
-    "documentation"
+    "documentation",
+    "motion",
+    "animation",
+    "react",
+    "nextjs",
+    "tailwindcss",
+    "base-ui",
+    "accessibility"
   ],
-  "skills": ["./skills/"]
+  "skills": [
+    "./skills/"
+  ]
 }

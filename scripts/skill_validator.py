@@ -16,7 +16,8 @@ What it checks (rule ids are printed next to each finding):
                  unknown fields
     Body         line and token budget, one H1, required sections, two or more examples, leftover
                  template placeholders, HTML comments, TODO markers
-    Files        every linked or mentioned file exists, no link leaves the skill folder, every bundled
+    Files        every linked or mentioned file exists, no link leaves the skill folder (except
+                 ${CLAUDE_PLUGIN_ROOT}/ links, checked against the plugin root), every bundled
                  file is mentioned in SKILL.md, references are one level deep, scripts parse
     Across       duplicate skill names, trigger phrases shared by two skills
 
@@ -515,6 +516,12 @@ def validate_skill(skill_dir: Path, known_skills: set) -> SkillResult:
                     continue
                 path_part = target.split("#", 1)[0]
                 if not path_part:
+                    continue
+                if path_part.startswith("${CLAUDE_PLUGIN_ROOT}/"):
+                    # shared plugin files: resolved against the plugin root (two levels above the skill)
+                    shared = (skill_dir.parent.parent / path_part[len("${CLAUDE_PLUGIN_ROOT}/"):]).resolve()
+                    if not shared.exists():
+                        res.add(ERROR, "link-broken", f"linked plugin file does not exist: {path_part}", line=no)
                     continue
                 resolved = (skill_dir / path_part).resolve()
                 try:

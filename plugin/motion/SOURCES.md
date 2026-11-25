@@ -1,6 +1,6 @@
 # Sources
 
-Every rule and token in `plugin/motion/` names its source here. Phase 2 fills in the source entries; Phase 0 pins the stack.
+Every rule and token in `plugin/motion/` names its source here, with the stack versions the skills target.
 
 ## Stack versions
 
@@ -14,7 +14,7 @@ Read from the npm registry (`dist-tags.latest`) on 2026-11-24. The three skills 
 | `tailwindcss` | 4.3.5 | 2026-11-06 |
 | `@base-ui/react` | 1.9.0 | 2026-10-09 |
 
-Re-pin when any of these moves a major version, or when Phase 2 finds a behavior change (for example View Transitions leaving experimental in Next.js).
+Re-pin when any of these moves a major version, or when a source changes a behavior (for example View Transitions leaving experimental in Next.js).
 
 ## Sources read
 
@@ -55,7 +55,7 @@ Pages: tailwindcss.com/docs/ transition-property, transition-behavior, transitio
 | Custom easing and animation | `@theme { --ease-in-expo: cubic-bezier(...) }` gives `ease-in-expo`. `@theme { --animate-wiggle: wiggle 1s ease-in-out infinite; @keyframes wiggle {...} }` gives `animate-wiggle`; keyframes inside `@theme` are emitted when used. `--ease-*: initial` resets the namespace. |
 | Transform utilities | `scale-<n>` sets the individual `scale` property (percent), `translate-*` sets `translate`. `will-change-transform` exists; the docs say last resort. |
 | Variants | `motion-safe:` is `prefers-reduced-motion: no-preference`; `motion-reduce:` is `reduce`; `starting:` compiles to `@starting-style`; `in-*`, `group-*`, `peer-*`, `data-*` exist. `transition-discrete` sets `allow-discrete`. (summary for the variant mappings) |
-| Hover | `hover:` is gated by `@media (hover: hover)` (summary). **Unverified:** that this prevents sticky hover on touch. Test in Phase 5.12 and keep the explicit gate in the recipes until it is confirmed. |
+| Hover | `hover:` is gated by `@media (hover: hover)` (summary). **Unverified:** that this prevents sticky hover on touch. Test it in a touch emulator, and keep the explicit gate in the recipes until it is confirmed. |
 | Scroll-driven animation | No Tailwind utility or docs page found. Write it as plain CSS (`animation-timeline`) or an arbitrary value. |
 
 ### Next.js (16.4.6) and React (19.3.1)
@@ -67,7 +67,7 @@ Pages: nextjs.org/docs/app/guides/view-transitions (updated 2026-11-18), /gettin
 | Fact | Detail |
 |---|---|
 | View Transitions | The Next guide says view transitions work in the App Router with no configuration, and that React 19.3 includes `<ViewTransition>` and `addTransitionType`. No `viewTransition` option in `next.config` is listed. |
-| Stability | **Unconfirmed.** Neither page labels `<ViewTransition>` stable or experimental. React's examples pin 19.3 canary builds, and one pins `19.3.0`. We have `react` 19.3.1 as `latest`. Resolve with D10. |
+| Stability | **Unconfirmed.** Neither page labels `<ViewTransition>` stable or experimental. React's examples pin 19.3 canary builds, and one pins `19.3.0`. We have `react` 19.3.1 as `latest`. Check in a browser before using it. |
 | What triggers it | Only transitions (`startTransition`, `useTransition`), `<Suspense>` and `useDeferredValue`. A plain `setState` does not. `<Link>`, `router.push()` and `router.replace()` count; browser back and forward skip it. |
 | API | `import { ViewTransition } from 'react'`. Props `name`, `enter`, `exit`, `update`, `share`, `default`; callbacks `onEnter`, `onExit`, `onUpdate`, `onShare`. Style with classes through `::view-transition-old(.cls)`, `::view-transition-new(.cls)`, `::view-transition-group(.cls)`. Both docs say to add a `prefers-reduced-motion` rule. Shared-element names must be unique on the page. It waits up to 500 ms for fonts and visible images. |
 | Server and client | `'use client'` is needed for state, event handlers, effects, browser-only APIs and custom hooks. Keep the boundary on the smallest interactive leaf and pass server components as `children`. IntersectionObserver and `element.animate` are not named on the page; treat them as browser APIs (inference). |
@@ -95,13 +95,13 @@ Baseline status as shown on each MDN page on 2026-11-24:
 | `will-change` | /Web/CSS/will-change | Widely available. Last resort, few elements, add it before the animation and remove it after; not inside `@keyframes`. |
 | `animation-fill-mode` | /Web/CSS/animation-fill-mode | Widely available |
 
-Compositor properties: web.dev (web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count) says only `transform` and `opacity` are compositor-only. **It does not list `filter`.** The plan's rule "only transform, opacity and filter animate" needs a source for `filter` or a change (D11).
+Compositor properties: web.dev (web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count) says only `transform` and `opacity` are compositor-only. **It does not list `filter`.** So `rules.md` Q4 does not list `filter` as compositor-friendly: it allows a small blur for swaps only, as a style choice.
 
 ### Craft rules: Emil Kowalski's skills (read, MIT)
 
-Source: github.com/emilkowalski/skills (skills/animate, choreograph, review-animations, improve-animations, find-animation-opportunities, gestures, animation-vocabulary), read 2026-11-24. Licence: MIT, "Copyright (c) 2026 Emil Kowalski". Credit is in `NOTICE.md` (Phase 3). We paraphrase and write fresh text; the values below are facts we adopt, each to be checked against the file before it becomes a token.
+Source: github.com/emilkowalski/skills (skills/animate, choreograph, review-animations, improve-animations, find-animation-opportunities, gestures, animation-vocabulary), read 2026-11-24. Licence: MIT, "Copyright (c) 2026 Emil Kowalski". Credit is in `NOTICE.md`. We paraphrase and write fresh text; the values below are facts we adopt, each to be checked against the file before it becomes a token.
 
-Not read yet: `review-animations/STANDARDS.md`, `improve-animations/AUDIT.md` and `PLAN-TEMPLATE.md`, `animate/RECIPES.md`, `choreograph/RECIPES.md`. Several numbers likely live there. Read them in Phase 3 before writing the review ranking and the recipes (D12).
+Also read on 2026-11-24: `review-animations/STANDARDS.md`, `improve-animations/AUDIT.md`, `improve-animations/PLAN-TEMPLATE.md`, `animate/RECIPES.md` and `choreograph/RECIPES.md`. The per-element durations, scales, travel and stagger delays in `tokens.md` come from the two RECIPES files (keys E-animate-R and E-choreo-R); STANDARDS and AUDIT give the rule list and the blur limit (keys E-std and AUDIT). They define no severity scoring, so the ranking in `rules.md` is our own.
 
 | Topic | What it says (paraphrased) | File |
 |---|---|---|

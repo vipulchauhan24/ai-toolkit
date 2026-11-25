@@ -92,7 +92,8 @@ MOTION_RE = re.compile(
     r"(?<![\w-])(?:transition|animate-[\w\[]|animation|@keyframes|duration-|starting:)|\.animate\s*\("
 )
 REDUCED_RE = re.compile(
-    r"motion-reduce:|motion-safe:|prefers-reduced-motion|--motion-(?:scale|travel|stagger|delay|blur|opacity)"
+    r"motion-reduce:|motion-safe:|prefers-reduced-motion|--motion-(?:scale|travel|stagger|delay|blur|opacity)|"
+    r"(?<![\w-])animate-(?:rise|rise-in|fade-in)(?![\w-])|(?<![\w-])stagger-item(?![\w-])|(?<![\w-])reveal(?![\w-])"
 )
 MOVEMENT_RE = re.compile(
     r"(?<![\w-])-?(?:translate|scale|rotate|skew)(?:-[\w\[(./%-]+)?|translate[XYZ]?\(|scale\(|rotate\(|"
@@ -167,7 +168,7 @@ class Report:
 
 
 def collect(paths):
-    files = []
+    files, seen = [], set()
     for p in paths:
         p = Path(p)
         if p.is_file():
@@ -177,7 +178,13 @@ def collect(paths):
             for f in sorted(p.rglob("*")):
                 if f.is_file() and f.suffix in EXTS and not (set(f.parts) & SKIP_DIRS):
                     files.append(f)
-    return files
+    unique = []
+    for f in files:
+        key = f.resolve()
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
 
 
 def is_layout(name):
@@ -365,6 +372,15 @@ def check_file(path, text, level, tokens, approved, rep, state):
         if not is_css and re.search(r"(?<![\w-])transition-(?:transform|opacity|colors|shadow|\[)", line) and not re.search(r"(?<![\w-])ease-", " ".join(lines[max(0, no - 4):no + 3])):
             rep.warn(name, no, "M006", "transition with no ease-* class uses Tailwind's default curve; add ease-out-strong, ease-in-out-strong, ease-drawer or ease-hover (Q12)")
 
+        # M006: transition list names `transform` but the element uses the individual properties
+        window_after = " ".join(lines[no - 1:no + 5])
+        for m in re.finditer(r"transition-\[([^\]]*)\]", line):
+            props = [x.strip() for x in m.group(1).split(",")]
+            if "transform" in props and "translate" not in props and re.search(r"(?<![\w-])-?translate-[xyz]?-?[\w(\[]", window_after):
+                rep.warn(name, no, "M006", "transition-[transform,…] does not cover Tailwind v4's `translate-*`, which sets the `translate` property; list `translate` (Q12)")
+            if "transform" in props and "scale" not in props and re.search(r"(?<![\w-])-?scale-[\w(\[]", window_after):
+                rep.warn(name, no, "M006", "transition-[transform,…] does not cover Tailwind v4's `scale-*`, which sets the `scale` property; list `scale` (Q12)")
+
         # M006: curves and built-in easings
         for m in re.finditer(r"cubic-bezier\(([^)]*)\)", line):
             if not is_define and curves and norm_curve(m.group(1)) not in curves:
@@ -392,7 +408,7 @@ def check_file(path, text, level, tokens, approved, rep, state):
             rep.warn(name, no, "M010", "tw-animate-css classes (animate-in, fade-in-*, slide-in-from-*); use the tokens and Base UI data attributes (rules.md Q12)")
 
         # M012 state
-        if re.search(r"animation-timeline\s*:|ScrollTimeline|ViewTimeline|\[animation-timeline:", line):
+        if re.search(r"(?<!supports-\[)(?<![\w(-])animation-timeline\s*:|ScrollTimeline|ViewTimeline", line):
             state["scroll_linked"].append((name, no))
 
         # M014
