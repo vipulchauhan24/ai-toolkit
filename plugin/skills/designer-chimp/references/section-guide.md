@@ -36,7 +36,7 @@ One `#` title, then the eleven `##` sections in this order. Do not rename them. 
 
 **Layout**. The spacing scale and what each step is for (`xs` to `xxl`), the named gaps (`gap` between siblings, `section-gap` between sections, `page-margin` at the edge, `container-max` for content width), the grid, and the breakpoints the spec names. Use the type's `guidance.layout` from `show` as the base, then adapt it to this product's screens. If the product uses a fixed grid, add column, gutter and margin tokens to spacing.
 
-**Elevation & Depth**. Say how hierarchy is shown, using the preset's `elevation` line as the starting point, adapted to the product: borders (color and `border-width`), shadows (exact offsets, blur, spread and color), tonal layers, or none. Say what is allowed to float (menus, dialogs, sticky bars) and what is never raised. End with one motion line: `Motion level: calm, expressive or showpiece. Values live in the project's motion tokens (animate-chimp), not here.` Write no durations, easings or distances in this file.
+**Elevation & Depth**. Say how hierarchy is shown, using the preset's `elevation` line as the starting point, adapted to the product: borders (color and `border-width`), shadows (exact offsets, blur, spread and color), tonal layers, or none. Say what is allowed to float (menus, dialogs, sticky bars) and what is never raised. End with one motion line: `Motion level: calm, expressive or showpiece. Values live in the project's motion tokens (animate-chimp), not here.` Write no durations, easings or distances in this file, and no rule that forbids or requires a particular motion (a hover lift, a scale, a reveal) unless the source asks for it: the level line covers motion.
 
 **Shapes**. The radius for controls, cards, chips and the full pill, by token (`rounded.md` for buttons and so on), the border width and which color draws it (`border` for dividers, `neutral` for control edges), and any signature shape (arches, skew, hard offsets).
 
@@ -65,7 +65,7 @@ One `#` title, then the eleven `##` sections in this order. Do not rename them. 
 
 Read, do not guess. Look for these, in order, and record the path of every file you read:
 
-1. Brand or design guide files: `DESIGN.md`, `design/`, `docs/design*`, `brand*`, `STYLEGUIDE*`, Figma token exports (`tokens.json`, `*.tokens.json`).
+1. Brand or design guide files: `.agent/DESIGN.md`, `DESIGN.md`, `design/`, `docs/design*`, `brand*`, `STYLEGUIDE*`, Figma token exports (`tokens.json`, `*.tokens.json`).
 2. Theme and config: `@theme` blocks and `:root` custom properties in `app/globals.css` or another CSS entry file (Tailwind v4 sets its theme in CSS), `tailwind.config.*` (Tailwind v3 and older), `theme.ts`, `theme.js`, `theme/`, `tokens/`, `styles/variables.*`, MUI or Chakra theme files, `:root` custom properties in `globals.css` or `app.css`, SCSS `_variables.scss`, `colors.xml` and `themes.xml` on Android, `Assets.xcassets` and Swift `Color` extensions on iOS, Flutter `ThemeData`.
 3. Components: the shared UI folder (`components/ui`, `src/components`, `packages/ui`). List what exists and how it is imported; read the button, input and card for real sizes, variants and states.
 4. One representative screen that people use often, such as settings, with its error state. Record its purpose and the decisions a person makes there, and note how it deviates from the tokens.

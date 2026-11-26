@@ -13,12 +13,12 @@ description: >-
   accessible". Not for writing or fixing motion (use animate-chimp or
   choreograph-chimp), not for reviewing prose (use reviewer-chimp).
 license: MIT
-compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Python 3.8 or newer (standard library only) runs the check script; without Python the checks are done by hand and the report says so. No network needed.
+compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.3"
   category: motion
-allowed-tools: Bash(python3:*) Bash(py:*) Bash(date:*) Bash(git diff --name-only:*) Bash(git status:*) Read Write Glob Grep
+allowed-tools: Bash(python3:*) Bash(py:*) Bash(date:*) Bash(git diff --name-only:*) Bash(git status:*) Read Write Edit Glob Grep
 ---
 
 # Review Animations Chimp
@@ -43,13 +43,13 @@ Reads motion code and tells the truth about it: what breaks the rules, how badly
 | Input | Required | Notes |
 |---|---|---|
 | Scope | Yes | Paths, a git diff (`git diff main`), or a route (the page and the components it imports). If missing, ask once. |
-| Level | No | `calm`, `expressive` or `showpiece`. A level the user states in this request wins, and the header says so. Otherwise `DESIGN.md`; otherwise expressive, and the report says so. |
+| Level | No | `calm`, `expressive` or `showpiece`. A level the user states in this request wins, and the header says so. Otherwise `.agent/DESIGN.md`; otherwise expressive, and the report says so. |
 | Waivers | No | Anything the user has approved over budget: an error code (for example `M005`), or a rule and a place for a breach found by hand (for example "Q13 hover scale on the cards"). Also animation libraries the user has approved. |
 
 ## Critical rules
 
-- **Never edit code.** Write only the report: `motion-review.md`, the next free `motion-review-N.md` (find N with Glob), or a path the user gives that ends in `.md`, does not exist and is not inside the scanned files. Never overwrite an existing file.
-- **Run only `check_motion.py`, `git diff --name-only`, `git status` and `date`.** Never `--output`, `-o` or `--ext-diff` on git, never inline Python, never another script. Never invoke another skill: name the owner of each fix, do not call it.
+- **Never edit code.** Write only the report: `.agent/motion-review.md`, the next free `.agent/motion-review-N.md` (find N with Glob), or a path the user gives that ends in `.md`, does not exist and is not inside the scanned files. Never overwrite an existing file. The one other change allowed is adding the line `.agent/` to `.gitignore` when it is missing.
+- **Run only `check_motion.py`, `python3 --version`, `git diff --name-only`, `git status` and `date`.** Never `--output`, `-o` or `--ext-diff` on git, never inline Python, never another script. Never invoke another skill: name the owner of each fix, do not call it.
 - **Read the rules first.** Load [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) and [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md).
 - **A finding names a rule that the code breaks.** No rule, no finding.
 - **Every fix names a token or a class.** "Make it smoother" is not a fix.
@@ -58,13 +58,15 @@ Reads motion code and tells the truth about it: what breaks the rules, how badly
 
 ## Instructions
 
-### Step 1: Fix the scope
+### Step 1: Check the tools and fix the scope
+
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`).
 
 Turn the input into a file list. For a diff, `git diff --name-only --diff-filter=d <base>`; keep `.tsx`, `.jsx`, `.ts`, `.js` and `.css`. For a route, read the page and follow its imports one level for components that animate. If nothing is left, report an empty scope and stop. Note the count.
 
 ### Step 2: Read the level
 
-Use the level the user stated in this request, if any, and say in the report header that it came from the user. Otherwise look in `DESIGN.md` for "Motion level:" in Elevation & Depth. With none, use expressive and say so. Put the `--level` used in the header. A token block for another level does not change it: report the mismatch (`M011`) as a finding.
+Use the level the user stated in this request, if any, and say in the report header that it came from the user. Otherwise look in `.agent/DESIGN.md` (or a root `DESIGN.md`) for "Motion level:" in Elevation & Depth. With none, use expressive and say so. Put the `--level` used in the header. A token block for another level does not change it: report the mismatch (`M011`) as a finding.
 
 ### Step 3: Collect the facts
 
@@ -76,9 +78,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/motion/scripts/check_motion.py <paths> --level <le
 
 Drop `--globals` when there is no CSS entry file. Add `--waive` once per error code the user approved (the script waives every instance of that code in the scan; to waive one element, scan its file alone with the waiver and the rest without it) and `--approve` once per approved library. Only errors can be waived. After the run, each `--waive` code must appear in a WAIVED line; if it does not (a warning code, or a typo), tell the user and list it as not applied. A warning the user accepts goes under Dismissed warnings. A diff counts as one scan: `M012` adds up across the whole diff.
 
-On Windows use `py -3`. Keep the output. `ERROR` lines are confirmed misses; `WARN` lines are findings to confirm. Exit 1 means errors were found; exit 2 means bad arguments or nothing to scan (fix the call, or report an empty scope, and never treat exit 2 as Approve). An `M000` line means a file could not be read: that is a scan failure, not a motion finding. Report it in the header, rescan or ask the user, and never Block or Approve on a file that was not read. Scan one route at a time: the scroll-linked count (`M012`) adds up over everything scanned.
-
-If Python is missing, say so in the report header, and do Steps 4 and 5 by reading the code against every rule in [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md).
+On Windows use `py -3`. Keep the output. `ERROR` lines are confirmed misses; `WARN` lines are findings to confirm. Exit 1 means errors were found; exit 2 means bad arguments or nothing to scan (fix the call, or report an empty scope, and never treat exit 2 as Approve). An `M000` line means a file could not be read: that is a scan failure, not a motion finding. Report it in the header, rescan or ask the user, and never Block or Approve on a file that was not read. Scan one route at a time: the scroll-linked count (`M012`) adds up over everything scanned. For a folder scope that covers several routes, one scan is enough when it reports no `M012`; otherwise rescan route by route.
 
 ### Step 4: Read each fact in context
 
@@ -96,6 +96,7 @@ Read the code for each item. For each, write a finding, or write "code read, no 
 - **Sequences (S6, S7).** Do staggered items read as a wave (shrinking gaps, a short total) or as a queue (equal gaps, long)? Is a parent animated together with its children?
 - **Interruption and exits (Q6, Q14).** Are toggled states transitions, not keyframes? Is anything hidden before its exit ends?
 - **First viewport (Q7).** Is all text in the first viewport visible in the server HTML? The script only checks the `h1`.
+- **Replay on return (S1).** With `cacheComponents: true` in `next.config`, does a load entrance on a page the reader returns to play again? The script cannot see this. List it under Not verified with procedure R unless a browser ran it.
 - **Properties (Q4).** Is height animated only on a disclosure panel, with the panel variable on that element? Is blur small and `will-change` justified?
 - **Loops and flashes (Q9).** Do loops pause off screen? Does a loading indicator keep a non-moving form under reduced motion? Can anything flash more than three times a second?
 - **Scroll fallbacks (Q15).** Does scroll-driven or parallax content end visible without support?
@@ -104,7 +105,7 @@ Read the code for each item. For each, write a finding, or write "code read, no 
 - **Reduced motion (Q1).** For each movement, is there a branch? For each percent slide, spring and scroll-driven effect, is there its own?
 - **Tokens and libraries (Q12).** Does each easing, duration and scale come from a token? Is any animation library present that the user did not approve?
 
-A rule above with no finding gets "code read, no miss" or an entry under Not verified. S10 (check the middle) is always under By eye. List any M-code that did not run.
+A rule above with no finding gets "code read, no miss" or an entry under Not verified. S10 (check the middle) is always under By eye. The script runs every code on every run and prints only what it finds, so do not list codes that printed nothing.
 
 ### Step 6: Rank the findings
 
@@ -116,15 +117,15 @@ A rule above with no finding gets "code read, no miss" or an entry under Not ver
 
 ### Step 7: Write the report
 
-Read [references/report-format.md](references/report-format.md). Write the report with: the header, the verdict, the findings table (one row per finding, with the rule and script code, file:line, what it does now, why it matters, the fix with its token, and the owning skill), Waived, Dismissed warnings, Not verified and By eye. Get the date with `date +%F`.
+Read [references/report-format.md](references/report-format.md). Write the report with: the header, the verdict, the findings table (one row per finding, with the rule and script code, file:line, what it does now, why it matters, the fix with its token, and the owning skill), Earlier findings (a re-review only), Waived, Dismissed warnings, Rules read in code, Not verified and By eye. Get the date with `date +%F`.
 
 ### Step 8: Reply
 
-Say, in this order: the verdict (with the not-verified rules in brackets when any Q rule is unverified), the count of findings, the top three in a line each, what is under Not verified, and the report path. Do not paste the whole table.
+Say, in this order: the verdict (with the not-verified rules in brackets when any Q rule is unverified), the count of findings, the top three in a line each, what is under Not verified, and the report path. Do not paste the whole table unless the user asks for every finding.
 
 ## Output
 
-One file: `motion-review.md` (or the next free name, or the path the user gave), and a short reply.
+One file: `.agent/motion-review.md` (or the next free name, or the path the user gave), and a short reply.
 
 ## Examples
 
@@ -173,7 +174,7 @@ Shared files (rules, levels, check script) are in the plugin's `motion` folder a
 
 **Error:** `check_motion.py` prints `M011` on every run.
 **Cause:** the project has no token block, or it is for a different level than `--level`.
-**Solution:** keep the level from Step 2 for the verdict, and report the mismatch as a finding (owner animate-chimp, which reinstalls the tokens, or designer-chimp if `DESIGN.md` is out of date). If the user says the block is the right level, that is a stated level: use it, say so in the header, and rerun.
+**Solution:** keep the level from Step 2 for the verdict, and report the mismatch as a finding (owner animate-chimp, which reinstalls the tokens, or designer-chimp if `.agent/DESIGN.md` is out of date). If the user says the block is the right level, that is a stated level: use it, say so in the header, and rerun.
 
 **Error:** the script reports `M012` for a route with a single scroll effect.
 **Cause:** several routes were scanned together and their effects added up.
@@ -181,7 +182,7 @@ Shared files (rules, levels, check script) are in the plugin's `motion` folder a
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, review by hand against the rules and write "script not run" in the report header.
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python.
 
 **Error:** the script exits with code 2.
 **Cause:** a bad `--level`, or nothing to scan (for example a diff of only deleted files).

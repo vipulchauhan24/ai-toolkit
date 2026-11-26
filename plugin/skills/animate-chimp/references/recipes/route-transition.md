@@ -45,3 +45,5 @@ import { ViewTransition } from 'react';
 **Levels.** Showpiece only (`M016` errors elsewhere). Calm and expressive: do not add; say why, and build it only if the user approves and the check is run with `--waive M016`.
 
 **Verify.** `check_motion.py --level showpiece` clean. By eye at 10% speed: the image travels from the card to the header with no flash; back and forward work.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Not seen.

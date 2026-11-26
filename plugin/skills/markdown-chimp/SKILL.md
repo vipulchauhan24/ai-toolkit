@@ -12,10 +12,10 @@ description: >-
   guide. Not for tightening wording (use trimmer-chimp), reviewing content (use
   reviewer-chimp), converting PDF or Word files, or MDX and other dialects.
 license: MIT
-compatibility: Needs bash and Python 3.8 or newer (standard library only), on Linux, WSL, macOS, or Git Bash on Windows. Without bash the skill does not run. A missing Python is installed by the bundled script.
+compatibility: Needs bash and Python 3.8 or newer (standard library only), on Linux, WSL, macOS, or Git Bash on Windows. If either is missing the skill stops and asks the user to set it up.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.2"
   category: editing
 allowed-tools: Bash(bash:*) Bash(python3:*) Bash(cp:*) Bash(git:*) Read Edit Write Glob Grep
 ---
@@ -64,9 +64,9 @@ If the target is missing, ask once. Do not guess a path.
 
 ## Critical rules
 
-*   Bash and Python 3.8 or newer are required. Without bash the skill does not
-    run: stop, say so, and write nothing. If only Python is missing, run the
-    install script once (Step 1). If that fails, stop.
+*   Bash and Python 3.8 or newer are required. If either is missing, stop: name
+    what is missing, ask the user to set it up, wait, and write nothing. Never
+    install anything.
 *   Formatting only. After a fix, the sequence of words in the file must be
     identical to the original. The one exception is a language name added to a
     code fence. Step 5 proves it with the script, and a failed check means undo
@@ -164,15 +164,8 @@ python3 --version
 
 *   `bash` not found (for example native Windows without WSL or Git Bash):
     stop. Tell the user the skill needs bash, and write nothing.
-*   `python3` not found or older than 3.8: run the installer once, then check
-    again.
-
-    ```bash
-    bash scripts/install_python.sh
-    ```
-
-    If it still fails, stop. Give the user the script's message and the command
-    to run in their own terminal.
+*   `python3` not found or older than 3.8: stop, name it, ask the user to set it
+    up, and wait.
 
 ### Step 2: Decide the mode and collect the files
 
@@ -204,8 +197,9 @@ the exemptions for code, tables, headings and links.
     cp "<file>" "<scratch dir>/original.md"
     ```
 
-    If the file is not tracked by git, also save a backup next to it as
-    `<file>.bak` and tell the user. Check with
+    If the file is not tracked by git, also save a backup as
+    `.agent/<file name>.bak` (add `.agent/` to `.gitignore` if the line is
+    missing) and tell the user. Check with
     `git ls-files --error-unmatch "<file>"`. A tracked file needs no backup,
     because the git diff is the record.
 
@@ -299,7 +293,6 @@ and rule, grouped by rule.
 | File | Load when |
 |---|---|
 | [Check script](scripts/check_markdown.py) | Steps 3 and 5, always |
-| [Python installer](scripts/install_python.sh) | Step 1, Python is missing |
 | [Google Markdown style guide](references/google-markdown-style-guide.md) | A case comes up that the rules table does not settle, such as nested code blocks in lists or reference-link placement |
 
 ## Troubleshooting

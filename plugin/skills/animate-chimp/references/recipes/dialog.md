@@ -33,6 +33,8 @@
 
 Under reduced motion the panel fades instead of sliding. Pair it with the backdrop classes above.
 
+For a shorter exit (S4), shorten the panel only: `data-ending-style:duration-[calc(var(--motion-duration-sheet)*0.75)]`. Leave the backdrop at its own duration, or it clears while the panel is still on screen.
+
 - Base UI traps focus in the dialog, closes on Escape, and returns focus to the trigger. Do not set `display: none` before the exit ends (Q14).
 - Do not animate the page behind the dialog.
 
@@ -41,3 +43,5 @@ Under reduced motion the panel fades instead of sliding. Pair it with the backdr
 **Levels.** Calm: `--motion-duration-sheet` and `--motion-duration-modal` are at most 300ms. Others as above.
 
 **Verify.** `check_motion.py` clean. By eye: open and close the menu twice quickly (procedure I); with the keyboard, focus enters the panel and returns to the button (procedure F); with reduced motion on, the panel fades and does not slide.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Seen for a side panel: 500ms in, 375ms out, backdrop 250ms out, focus moves in and returns, reverses mid-exit. A centred dialog has not been tried.

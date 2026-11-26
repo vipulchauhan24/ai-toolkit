@@ -34,10 +34,26 @@ The trigger icon turns with the panel:
 
 - Keep padding on an inner element, not on the panel: padding on the animated element makes the height jump.
 - Under reduced motion the height holds and only the opacity fades: the panel keeps its height while it fades out, then Base UI unmounts it.
-- `hiddenUntilFound` overrides `keepMounted` on Accordion and Collapsible panels; leave both at their defaults.
+- By default a closed panel is not in the server HTML at all. When all content must be readable without JavaScript (Q7), set `keepMounted` on the Panel, give it a class, and show the hidden panels when scripts are off:
+
+```tsx
+<Accordion.Panel keepMounted className="disclosure-panel h-(--accordion-panel-height) /* plus the classes above */">
+
+// once, in the layout or page
+<noscript>
+  <style>{'@layer theme{.disclosure-panel[hidden]{display:block!important;height:auto!important}}'}</style>
+</noscript>
+```
+
+  The `@layer theme` wrapper is required. Tailwind's preflight hides `[hidden]` with `!important` inside `@layer base`, and a layered `!important` beats an unlayered one; for `!important` the earlier layer wins, and `theme` comes before `base`.
+
+  Check it: view source shows the panel text, and with JavaScript off every panel is visibly open. Source alone is not enough: the style can be present and still lose.
+- `hiddenUntilFound` overrides `keepMounted`.
 
 **Reduced motion.** As above; the chevron turns at once (`motion-reduce:transition-none`).
 
 **Levels.** Same at every level.
 
 **Verify.** `check_motion.py` clean (the panel variable lets the height transition pass `M002`). By eye: open and close twice quickly; the panel reverses from where it is (procedure I). Nothing under the panel jumps at the end.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Seen for Accordion: opens, closes, survives a double trigger, and its panels read with JavaScript off. Collapsible has not been tried.

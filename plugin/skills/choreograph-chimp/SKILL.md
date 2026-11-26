@@ -13,10 +13,10 @@ description: >-
   page load feel designed". Not for one element's own easing, duration or origin
   (use animate-chimp), not for reviewing motion (use review-animations-chimp).
 license: MIT
-compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Python 3.8 or newer (standard library only) runs the check script; without Python the checks are done by hand and the skill says so. No network needed.
+compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.4"
   category: motion
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep Skill
 ---
@@ -46,7 +46,7 @@ Coordinates motion across a group: which element leads, which follows, who stays
 |---|---|---|
 | Event | Yes | What triggers the motion: page load, scroll, an item added, a step change. |
 | Elements | Yes | The files or components involved. If missing, ask once. |
-| Level | No | `calm`, `expressive` or `showpiece`. Default: from `DESIGN.md`; with none, expressive, and the reply says so. |
+| Level | No | `calm`, `expressive` or `showpiece`. Default: from `.agent/DESIGN.md`; with none, expressive, and the reply says so. |
 
 ## Critical rules
 
@@ -54,20 +54,23 @@ Coordinates motion across a group: which element leads, which follows, who stays
 - **Timeline before code.** The table in Step 4 is written, and checked against the level, before any file changes.
 - **The first viewport's main heading is never at opacity 0.** It moves with `animate-rise` or not at all (Q7). Other above-the-fold text may start hidden only when a CSS animation on the same element brings it in.
 - **One entrance per container.** Never animate a parent and stagger its children together.
+- **A return is not a first visit.** With `cacheComponents: true` in `next.config`, a load entrance replays when the reader comes back to the page. Use the once-per-document wrapper in [references/patterns.md](references/patterns.md#once-per-document-load); a client wrapper that only switches animation off is allowed by Q11.
 - **Never stagger keyboard-triggered or high-frequency UI**: menus, tabs, lists the user works in all day.
 - **Never invent a value.** Gaps, delays, travel and durations come from the tokens.
 - **Never remove or replace another animation library.** A new one needs the user's approval.
 
 ## Instructions
 
-### Step 1: Check the project, the level and the tokens
+### Step 1: Check the tools, the project, the level and the tokens
 
-Read `package.json`: Next.js, React, Tailwind 4 and `@base-ui/react`.
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`).
+
+Read `package.json`: Next.js, React, Tailwind 4 and `@base-ui/react`. Read `next.config` for `cacheComponents`.
 
 - Another framework, or Tailwind 3: stop and report it.
 - An animation library (`framer-motion`, `motion`, `gsap`, `react-spring`) in use on the elements to be animated: stop, report it, and ask whether to continue with CSS only. Never remove it. `tw-animate-css` alone is fine if none of its classes (`animate-in`, `fade-in-*`, `slide-in-from-*`) are on those elements.
 
-Read the level from `DESIGN.md` ("Motion level:" in Elevation & Depth). With none, use expressive and say so.
+Read the level from `.agent/DESIGN.md`, or a root `DESIGN.md` ("Motion level:" in Elevation & Depth). With none, use expressive and say so.
 
 Check the CSS entry file for the marker `/* motion tokens v1 */` (expressive) or `/* motion tokens v1 calm */`, `/* motion tokens v1 showpiece */`. If it is missing, older, or names a different level than the one you read, install it yourself unless the user objected: read [tokens.css](${CLAUDE_PLUGIN_ROOT}/motion/tokens.css), apply the override table in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md) for the level, and insert it after `@import "tailwindcss";`. Say that you did.
 
@@ -114,20 +117,20 @@ Add the shared CSS from the patterns file to `app/globals.css` once, under the m
 python3 ${CLAUDE_PLUGIN_ROOT}/motion/scripts/check_motion.py <changed files> app/globals.css --level <level> --globals app/globals.css
 ```
 
-On Windows use `py -3`. Fix every `ERROR`, read every `WARN`, and run again until it prints `OK`. Without Python, check the same list by hand and say so.
+On Windows use `py -3`. Fix every `ERROR`, read every `WARN`, and run again until it prints `OK`. 
 
 ### Step 7: Reply
 
 Say, briefly:
 
-1. The level, and whether it came from `DESIGN.md` or the default.
+1. The level, and whether it came from `.agent/DESIGN.md` or the default.
 2. The timeline table, with the total length and the budget check.
 3. What does not move, and why.
-4. What to check by eye: procedures J (view source and JavaScript off), I (trigger twice) and L from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md), plus reduced motion on. Say plainly what you could not verify without a browser.
+4. What to check by eye: procedures J (view source and JavaScript off), I (trigger twice), L and, with `cacheComponents`, R (leave and come back) from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md), plus reduced motion on. Say plainly what you could not verify without a browser. If a pattern's **Browser status** is not "Seen", say that this code has not been proven in a browser.
 
 ## Output
 
-Edited components, an updated `app/globals.css` (the shared keyframes, once), and the reply. When the project asks, the timeline table is also saved as `motion-timelines.md`.
+Edited components, an updated `app/globals.css` (the shared keyframes, once), and the reply. When the project asks, the timeline table is also saved as `.agent/motion-timelines.md`: add `.agent/` to `.gitignore` if the line is missing.
 
 ## Examples
 
@@ -191,4 +194,4 @@ Edited components, an updated `app/globals.css` (the shared keyframes, once), an
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, check by hand and say the script did not run.
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python.

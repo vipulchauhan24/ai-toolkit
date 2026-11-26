@@ -14,6 +14,10 @@ Read from the npm registry (`dist-tags.latest`) on 2026-11-24. The three skills 
 | `tailwindcss` | 4.3.5 | 2026-11-06 |
 | `@base-ui/react` | 1.9.0 | 2026-10-09 |
 
+These are the registry's latest tags. `create-next-app@16.4.6` installs `react` 19.3.0 and `tailwindcss` 4.3.3, and the skills worked with those.
+
+Confirmed in a browser on 2026-11-25: Tailwind's `transition-transform` covers `translate` and `scale`, and separate delay classes outside the utility layer win over an `animation` shorthand.
+
 Re-pin when any of these moves a major version, or when a source changes a behavior (for example View Transitions leaving experimental in Next.js).
 
 ## Sources read

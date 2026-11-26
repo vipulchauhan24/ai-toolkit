@@ -16,8 +16,8 @@
 >
 ```
 
-- While the user swipes (`data-swiping`), movement is 1:1 and has no transition (`data-swiping:transition-none`). Applying the swipe offset uses `--toast-swipe-movement-x` and `-y`; take the exact classes from the Toast page of the Base UI docs, which this recipe does not reproduce. If those docs are not available, build the single-toast form above only, add no swipe and no stacking, and say so in the reply.
-- Stacking several toasts uses `--toast-index` and `--toast-offset-y`. Follow the Base UI docs' stacking example for those variables, and verify it at 10% speed. Without the docs, do not build a stack.
+- While the user swipes (`data-swiping`), movement is 1:1 and has no transition (`data-swiping:transition-none`).
+- Swipe offset and stacking: read `node_modules/@base-ui/react/docs/react/components/toast.md`. Its demo composes one `transform` from `--toast-swipe-movement-x/y`, `--toast-index` and `--toast-offset-y`, with its own 0.5s curve. Keep that composition if the user wants swipe or a stack, replace its durations and curve with the tokens, transition `transform`, and add the reduced-motion branch. Do not mix it with the `translate-y-full` classes above: pick one form.
 - A toast that confirms a copy also needs the swap recipe on the button label.
 - Announce it: Base UI's toast is a live region. Do not rely on the motion to tell users.
 
@@ -26,3 +26,5 @@
 **Levels.** Calm: `--motion-duration-toast` is 300ms.
 
 **Verify.** `check_motion.py` clean. By eye: copy twice quickly (procedure I); the first toast leaves or updates, nothing overlaps wrongly. Swipe it away on a touch device mode.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Partly seen. 400ms timing and a double trigger behaved, with the clipboard call stubbed. Swipe and stacking have not been tried.

@@ -45,9 +45,8 @@ def need_module(import_name, pip_name, purpose):
         fail(
             EXIT_MISSING_MODULE,
             f"Python module '{import_name}' is not installed but is required to "
-            f"read {purpose}. Run install_deps.sh (Linux, WSL) or install_deps.ps1 "
-            f"(Windows) from this scripts folder, or install it by hand: "
-            f"python3 -m pip install --user {pip_name}",
+            f"read {purpose}. Ask the user to set it up (for example "
+            f"pip install --user {pip_name}), then run again.",
         )
 
 

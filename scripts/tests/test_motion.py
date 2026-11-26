@@ -415,6 +415,27 @@ class CheckMotionRules(unittest.TestCase):
         rc, out = run_check({"a.tsx": src})
         self.assertNotIn("transition-[transform", out)
 
+    # Phase 6 findings
+    def test_word_infinite_in_copy_is_not_a_loop(self):
+        rc, out = run_check({"a.tsx": 'export const t = "controlled infinite scroll";\n'})
+        self.assertNotIn("M015", codes(out, "WARN"), out)
+
+    def test_infinite_in_css_animation_still_warns(self):
+        self.assert_warn({"a.css": ".a { animation: spin 1s linear infinite; }\n"}, "M015")
+
+    def test_still_popup_needs_no_origin(self):
+        src = CLIENT + "import { Tooltip } from '@base-ui/react/tooltip';\nexport const A = () => <Tooltip.Positioner><Tooltip.Popup/></Tooltip.Positioner>;\n"
+        rc, out = run_check({"a.tsx": src})
+        self.assertNotIn("M017", codes(out, "WARN"), out)
+
+    def test_fading_reveal_without_focus_rule_warns(self):
+        css = "@supports (animation-timeline: view()) {\n .reveal { animation: rise-in linear both; animation-timeline: view(); }\n}\n.t { --motion-travel-hero: 0; }\n"
+        self.assert_warn({"a.css": css}, "M020")
+
+    def test_fading_reveal_with_focus_rule_is_quiet(self):
+        css = "@supports (animation-timeline: view()) {\n .reveal { animation: rise-in linear both; animation-timeline: view(); }\n .reveal:has(:focus-visible) { animation: none; }\n}\n.t { --motion-travel-hero: 0; }\n"
+        self.assert_no_code({"a.css": css}, "M020")
+
     # M006 additions
     def test_raw_scale_value_warns(self):
         self.assert_warn({"a.tsx": CLIENT + '<div className="scale-[0.9] ease-out-strong motion-reduce:scale-100" />'}, "M006")
@@ -450,7 +471,7 @@ class CheckMotionRules(unittest.TestCase):
 
     # M017 missing origin
     def test_positioner_without_origin_warns(self):
-        src = CLIENT + "import { Popover } from '@base-ui/react/popover';\nexport const A = () => <Popover.Positioner className='z-10'><Popover.Popup/></Popover.Positioner>;\n"
+        src = CLIENT + "import { Popover } from '@base-ui/react/popover';\nexport const A = () => <Popover.Positioner className='z-10'><Popover.Popup className='transition-opacity ease-out-strong'/></Popover.Positioner>;\n"
         self.assert_warn({"a.tsx": src}, "M017")
 
     # comments and bad input

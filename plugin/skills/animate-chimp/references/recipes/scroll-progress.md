@@ -41,3 +41,5 @@
 **Where it goes.** Append the CSS to `app/globals.css` below the token block, and put `className="reading-progress"` on one element in the root layout.
 
 **Verify.** `check_motion.py --level <level>` shows no `M012` or `M018`. By eye: scroll to the end; the bar is full. In a browser without scroll-driven animation, nothing breaks.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Not seen.

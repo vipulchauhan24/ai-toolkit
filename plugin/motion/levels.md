@@ -1,6 +1,6 @@
 # Motion levels
 
-Three steps. The project's `DESIGN.md` names one in its Elevation & Depth section ("Motion level: expressive"). With none named, use expressive and say so.
+Three steps. The project's `.agent/DESIGN.md` names one in its Elevation & Depth section ("Motion level: expressive"). With none named, use expressive and say so.
 
 `scripts/check_motion.py` enforces three of these budgets: longest duration (`M005`), scroll-linked effects per page (`M012`) and spring bounce (`M019`), plus route and view transitions (`M016`). The rest (stagger gap, item travel, hover scale, parallax, text effects, hero and reveal behaviour) are checked by a reviewer. A test keeps the enforced numbers in this table in step with the script. Rule Q13 in `rules.md` covers all of them.
 

@@ -40,6 +40,7 @@ Codes (rules are in ../rules.md). Errors fail the run; warnings are findings to 
     M017 warn   anchored Base UI popup with a centred or missing origin   Q8
     M018 warn   scroll-driven animation with no @supports fallback        Q15
     M019 error  spring or animate-bounce over the level's bounce budget   Q13
+    M020 warn   fading scroll reveal with no focus rule                   Q2
 
 Prints ERROR and WARN lines, then SUMMARY, then OK when there are no errors.
 Standard library only. Python 3.8 or newer.
@@ -418,7 +419,9 @@ def check_file(path, text, level, tokens, approved, rep, state):
             rep.warn(name, no, "M014", "will-change is a last resort for a measured problem, and costs memory (Q4)")
 
         # M015
-        loop = re.search(r"(?<![\w-])animate-(spin|ping|pulse|bounce)(?![\w-])|\binfinite\b", line)
+        loop = re.search(
+            r"(?<![\w-])animate-(spin|ping|pulse|bounce)(?![\w-])|animation[\w-]*\s*:[^;]*\binfinite\b|"
+            r"animate-\[[^\]]*infinite|\biterations\s*:\s*Infinity", line)
         if loop and not re.match(r"\s*--[\w-]+\s*:", line):
             toks = [t for t in re.split(r"[\s\"'`]+", line) if "animate-" in t]
             only_safe = bool(toks) and all("motion-safe:" in t for t in toks)
@@ -435,7 +438,7 @@ def check_file(path, text, level, tokens, approved, rep, state):
         if anchored_popup and re.search(r"(?<![\w-])origin-center(?![\w-])|transform-origin\s*:\s*center|transformOrigin\s*:\s*['\"]center", line):
             rep.warn(name, no, "M017", "centred origin on an anchored popup; use transform-origin: var(--transform-origin) (Q8)")
 
-    if anchored_popup and "Positioner" in clean and not re.search(r"transform-origin|origin-\(|origin-\[|transformOrigin", clean):
+    if anchored_popup and has_motion and "Positioner" in clean and not re.search(r"transform-origin|origin-\(|origin-\[|transformOrigin", clean):
         state["pending_origin"].append(name)
     if is_css and re.search(r"transform-origin\s*:\s*var\(--transform-origin\)", clean):
         state["origin_in_css"] = True
@@ -444,6 +447,13 @@ def check_file(path, text, level, tokens, approved, rep, state):
     if re.search(r"animation-timeline\s*:", clean) and not re.search(r"@supports|supports-\[", clean):
         no = next(i for i, l in enumerate(lines, 1) if "animation-timeline" in l)
         rep.warn(name, no, "M018", "scroll-driven animation with no @supports (animation-timeline: scroll()) or supports-[...] fallback; content must end visible without it (Q15)")
+
+    # M020: a fading scroll reveal must let go of focused content
+    if (is_css and re.search(r"animation\s*:\s*[\w-]*(?:rise|fade|reveal)[\w-]*[^;]*;", clean)
+            and re.search(r"(?<![\w(-])animation-timeline\s*:\s*view\(", clean)
+            and not re.search(r":focus-visible|:focus-within", clean)):
+        no = next(i for i, l in enumerate(lines, 1) if re.search(r"animation-timeline\s*:\s*view", l))
+        rep.warn(name, no, "M020", "a scroll reveal that fades can leave a keyboard-focused control part transparent; add .reveal:has(:focus-visible) { animation: none; } (Q2)")
 
     # M016: route and view transitions
     if not cfg["route"]:

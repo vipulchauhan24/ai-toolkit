@@ -24,3 +24,5 @@ When an element that holds focus is about to leave (a menu closing, a toast, a d
 **Levels.** Same at every level.
 
 **Verify.** Procedure F in `rules.md`: tab through the page with the keyboard only. The ring appears on the first frame, focus enters and leaves each popup, nothing invisible takes focus.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Partly seen. A keyboard focus ring appeared on a stretched card link; whether rings show on the first frame was not watched.

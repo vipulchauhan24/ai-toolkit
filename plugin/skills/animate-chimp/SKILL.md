@@ -14,10 +14,10 @@ description: >-
   several elements moving together (use choreograph-chimp), not for reviewing
   motion (use review-animations-chimp).
 license: MIT
-compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Python 3.8 or newer (standard library only) runs the check script; without Python the checks are done by hand and the skill says so. No network needed.
+compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.4"
   category: motion
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep Skill
 ---
@@ -47,7 +47,7 @@ No animation library. Motion comes from CSS transitions and keyframes, Tailwind 
 |---|---|---|
 | Target | Yes | The element or component, as a path, a name or pasted code. If missing, ask once. |
 | Feel | No | A word such as "calm" or "snappy", or a reference. Maps to the motion level, not to raw values. |
-| Level | No | `calm`, `expressive` or `showpiece`. Default: read from `DESIGN.md`; with none, expressive, and the reply says so. |
+| Level | No | `calm`, `expressive` or `showpiece`. Default: read from `.agent/DESIGN.md`; with none, expressive, and the reply says so. |
 
 ## Critical rules
 
@@ -60,7 +60,9 @@ No animation library. Motion comes from CSS transitions and keyframes, Tailwind 
 
 ## Instructions
 
-### Step 1: Check the project
+### Step 1: Check the tools and the project
+
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`).
 
 Read `package.json`. Confirm `next`, `react` and `tailwindcss` (version 4). `@base-ui/react` is needed only for the Base UI recipes (popover, tooltip, menu, select, dialog, disclosure, tabs, toast): without it, continue with the others and stop for those.
 
@@ -70,13 +72,13 @@ Read `package.json`. Confirm `next`, `react` and `tailwindcss` (version 4). `@ba
 
 ### Step 2: Read the level
 
-Look in `DESIGN.md` for the line "Motion level:" in Elevation & Depth. That wins. With none, use expressive and say so. A level the user names in the request applies only to the target, unless they confirm it is a project-wide change; do not rewrite the token block for a one-element request. The level sets the budgets in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md).
+Look in `.agent/DESIGN.md` (or a `DESIGN.md` in the project root) for the line "Motion level:" in Elevation & Depth. That wins. With none, use expressive and say so. A level the user names in the request applies only to the target, unless they confirm it is a project-wide change; do not rewrite the token block for a one-element request. The level sets the budgets in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md).
 
 ### Step 3: Gate: should it move?
 
 Answer in this order, and keep the answers for the reply:
 
-1. **Frequency.** How often is it seen? Get it from the spec or `DESIGN.md`, or ask once. 100 or more times a day (shortcuts, command palette): no motion. Tens a day: near-imperceptible only. Occasional: standard. Rare: room for delight, within the level.
+1. **Frequency.** How often is it seen? Get it from the spec or `.agent/DESIGN.md`, or ask once. 100 or more times a day (shortcuts, command palette): no motion. Tens a day: near-imperceptible only. Occasional: standard. Rare: room for delight, within the level.
 2. **Purpose.** Name one: feedback, spatial consistency, state indication, preventing a jarring change, explanation (marketing and onboarding only) or delight (rare tier only). No purpose, no motion.
 3. **Level.** Is the effect allowed (parallax, route transition, scroll-linked, hover scale)? If not, do not build it. Say so, offer the allowed alternative, and ask. Build the over-budget version only after the user approves in the reply, and state that approval in the reply. Only the scripted budgets (`M005`, `M012`, `M016`, `M019`) can be waived in the check, with `--waive <code>`; the others (parallax, hover scale, text effects) are approved in the reply alone.
 
@@ -86,8 +88,9 @@ If the gate says no and the user asked explicitly, build the shortest correct fo
 
 If Step 3 ended in no motion, skip this step. Otherwise find the CSS entry file (`app/globals.css`, `src/app/globals.css` or `styles/globals.css`; note the path, you use it in Step 7) and look for the marker `/* motion tokens v1 */` (expressive), or `/* motion tokens v1 calm */` or `/* motion tokens v1 showpiece */`. If there is no CSS entry file, ask where the Tailwind import lives.
 
+- Present, current version and the project's level: change nothing.
 - Missing: read [tokens.css](${CLAUDE_PLUGIN_ROOT}/motion/tokens.css) and insert it after `@import "tailwindcss";`. Do not touch any other rule in the file.
-- Older version, or the marker names a different level than the project's level from Step 2 (`DESIGN.md`, or the default): replace the block with the current one. A level the user named only for this target is a choice for the reply; do not rewrite the block for it, and pass the project's level to the check.
+- Older version, or the marker names a different level than the project's level from Step 2 (`.agent/DESIGN.md`, or the default): replace the block with the current one. A level the user named only for this target is a choice for the reply; do not rewrite the block for it, and pass the project's level to the check.
 - Level other than expressive: apply the override table in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md): change the listed values, delete the two rows marked remove, and write the level into the first line.
 
 The recipes use the project's colour variables (`--color-primary`, `--color-border` and similar). Search the CSS entry file for them. If one a recipe needs is missing, ask which to use; do not invent one.
@@ -107,6 +110,8 @@ Find the matching recipe in the table under Bundled resources and read it. Use t
 
 No recipe fits: build from the rules and the nearest recipe, and say which one you adapted.
 
+Base UI ships its docs inside the package, at `node_modules/@base-ui/react/docs/react/`. Read the component's page when a recipe says so or an attribute is unclear.
+
 ### Step 6: Write the code
 
 Take every property, easing, duration, scale, travel and blur from the tokens. Follow the recipe's code. In a `transition-[...]` list, name each property by its Tailwind v4 name: `translate-*` and `scale-*` set the `translate` and `scale` properties, not `transform`. Then add:
@@ -115,7 +120,7 @@ Take every property, easing, duration, scale, travel and blur from the tokens. F
 - The hover gate on any hover transform.
 - A visible focus ring that is not animated.
 
-Edit the target only. Put `'use client'` on the smallest file that needs state, a handler or a browser API. A recipe that is plain CSS (scroll progress, parallax, count-up, route transition) goes at the end of the CSS entry file, below the token block, scoped by its class.
+Edit the target only. Add motion, not design: do not add a hover colour, state or style the element does not already have; if a recipe needs one, ask first. A request that names the effect ("give these links a hover colour") is already that approval. Put `'use client'` on the smallest file that needs state, a handler or a browser API. A recipe that is plain CSS (scroll progress, parallax, count-up, route transition) goes at the end of the CSS entry file, below the token block, scoped by its class.
 
 ### Step 7: Check
 
@@ -125,7 +130,7 @@ Run the script on every file you changed, and on the CSS entry file from Step 4.
 python3 ${CLAUDE_PLUGIN_ROOT}/motion/scripts/check_motion.py <changed files> <css entry file> --level <level> --globals <css entry file>
 ```
 
-On Windows use `py -3`. Fix every `ERROR` in code you wrote. A finding in code you did not write (the user's own CSS, a `tw-animate-css` import) is reported in the reply, not fixed: do not change files outside the target. Look at every `WARN`; keep a warning only when the code is right as written, and say so in the reply. Run it again until it prints `OK` and every warning is reviewed. If the same `ERROR` survives two reruns, stop and report it: do not loop, and do not waive it yourself. Without Python, check the same list by hand from the rules and say so.
+On Windows use `py -3`. Fix every `ERROR` in code you wrote. A finding in code you did not write (the user's own CSS, a `tw-animate-css` import) is reported in the reply, not fixed: do not change files outside the target. Look at every `WARN`; keep a warning only when the code is right as written, and say so in the reply. Run it again until it prints `OK` and every warning is reviewed. If the same `ERROR` survives two reruns, stop and report it: do not loop, and do not waive it yourself. 
 
 If the user approves something over budget, rerun with `--waive <code>` and state the waiver in the reply.
 
@@ -133,11 +138,11 @@ If the user approves something over budget, rerun with `--waive <code>` and stat
 
 Say, in this order and briefly:
 
-1. The level used, and whether it came from `DESIGN.md`, the user or the default.
+1. The level used, and whether it came from `.agent/DESIGN.md`, the user or the default.
 2. The gate: frequency tier, purpose, and the result.
 3. The recipe used and the files changed.
 4. The tokens used.
-5. What to check by eye: the procedures from the recipe, from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) (F, I, J, L). Say plainly what you could not verify without a browser.
+5. That typecheck and lint were not run by this skill. What to check by eye: the procedures from the recipe, from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) (F, I, J, L, and R for a load entrance with `cacheComponents`). Say plainly what you could not verify without a browser. If the recipe's **Browser status** is not "Seen" for the form you used, say that this code has not been proven in a browser.
 
 ## Output
 
@@ -151,7 +156,7 @@ Edited components and, when needed, an updated `app/globals.css`. No new files u
 
 **Actions:**
 1. Step 1: Next.js 16, React 19, Tailwind 4, Base UI present; no other animation library.
-2. Step 2: `DESIGN.md` says "Motion level: expressive".
+2. Step 2: `.agent/DESIGN.md` says "Motion level: expressive".
 3. Step 3: tens a day, purpose feedback: pass, shortest form.
 4. Step 4: tokens block missing; insert `tokens.css` after the Tailwind import.
 5. Steps 5 to 6: press recipe: `transition-transform ease-out-strong duration-(--motion-duration-press) active:scale-(--motion-scale-press)` on the shared `Button` component.
@@ -215,7 +220,7 @@ Shared files (rules, tokens, levels, check script) live in the plugin's `motion`
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, check the rules by hand, and say in the reply that the script did not run.
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python.
 
 **Error:** the popup grows from its centre, or from nothing.
 **Cause:** `origin-(--transform-origin)` is missing from the Popup, or the scale starts at 0.

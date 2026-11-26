@@ -47,3 +47,5 @@
 **Levels.** Same at every level. At calm, set `--motion-scale-popup-from` and `--motion-scale-tooltip-from` to 1 in the token block if the project wants a fade only.
 
 **Verify.** `check_motion.py` clean. By eye at 10% speed: the popup grows from its trigger edge, nothing stretches. Open a popover twice quickly: it reverses, it does not restart (procedure I). Tab to the trigger: a tooltip opens at once (`data-instant`).
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Partly seen. A tooltip opened at once on keyboard focus. Popover has not been tried.

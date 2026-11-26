@@ -16,7 +16,7 @@
 ```
 
 - Item hover and highlight are colour only: `data-highlighted:bg-(--color-surface-alt)` with no transition, so keyboard arrow movement feels immediate (S8: arrow keys in menus follow the pointer; a highlight needs no delay).
-- Select: the docs describe a popup that can align over the selected item. When it does, the origin is not the trigger edge. Default: scale and fade. If the popup is aligned over the trigger, use opacity only (drop the scale classes), and check it at 10% speed.
+- Select: the docs describe a popup that can align over the selected item. When it does, the origin is not the trigger edge. By default the popup aligns over the trigger (`alignItemWithTrigger`), and Base UI marks that mode with `data-side="none"`, where it should appear with no motion: add `data-[side=none]:data-starting-style:scale-100 data-[side=none]:data-starting-style:opacity-100 data-[side=none]:data-starting-style:transition-none`. The docs page is `node_modules/@base-ui/react/docs/react/components/select.md`.
 - Do not stagger the items.
 
 **Reduced motion.** Scale tokens become 1; the fade stays.
@@ -24,3 +24,5 @@
 **Levels.** Same at every level.
 
 **Verify.** `check_motion.py` clean. By eye: open with the pointer and with Enter or arrow keys; the motion is the same. Escape closes; focus returns to the trigger (procedure F).
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Not seen.

@@ -40,3 +40,5 @@ export function CopyLabel({ copied }: { copied: boolean }) {
 **Levels.** Same at every level.
 
 **Verify.** `check_motion.py` clean. By eye: click twice quickly: the label returns and flips again without a jump (procedure I).
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Partly seen. A label cross-fade was caught mid-way, with the clipboard call stubbed.

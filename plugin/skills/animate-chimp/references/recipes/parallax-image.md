@@ -41,3 +41,5 @@
 **Levels.** Showpiece only. At other levels, do not add it; say why, offer a still image, and build it only if the user approves in the reply (no script code covers parallax).
 
 **Verify.** `check_motion.py --level showpiece` shows no `M012` over the budget. By eye: scroll the whole page; no edge shows and nothing overlaps text. Without scroll-driven animation the image is simply still.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Not seen.

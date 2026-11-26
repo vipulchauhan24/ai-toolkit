@@ -2,7 +2,7 @@
 
 **Purpose.** Feedback: a text link shows it is interactive. Colour only; no movement. Frequency tier: tens a day.
 
-**Parts.** An `<a>` or Next.js `<Link>`.
+**Parts.** An `<a>` or Next.js `<Link>`. For press feedback on a standalone link, see the press recipe.
 
 **Code.**
 
@@ -28,3 +28,5 @@
 **Levels.** Same at every level.
 
 **Verify.** `check_motion.py` clean. By eye: tab to the link: the outline appears at once.
+
+**Browser status** (2026-11-25, Chrome, checked by script, not by eye). Not seen.

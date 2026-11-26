@@ -15,10 +15,10 @@ description: >-
   spec (use reviewer-chimp), not for tightening one (use trimmer-chimp), and not
   for splitting a spec into phases or building from it.
 license: MIT
-compatibility: Python 3.8 or newer (standard library only) runs the check script. Without Python the checks are done by hand with Grep and the skill says so. No network needed.
+compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.2"
   category: writing
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---
@@ -47,7 +47,7 @@ The spec records requirements and decisions. It does not invent them: a fact the
 | Input | Required | Notes |
 |---|---|---|
 | Source | Yes | Pasted text, a path to a `.md` or `.txt` file, a repo path or a ticket text. A repo is read for facts only (README, manifests, schema files, existing docs). If nothing is given, ask once. |
-| Output path | No | Default: `<project-slug>-spec.md` next to the source file, or in the current directory for pasted text. |
+| Output path | No | Default: `.agent/<project-slug>-spec.md` (see Step 1). |
 | Depth | No | `tiny`, `standard` or `large`. Default: chosen from the source (Step 2). |
 | Quiet | No | Set by a calling skill, or the user says "no questions". Skips the question batch: every gap becomes an open question. |
 
@@ -69,8 +69,8 @@ The spec records requirements and decisions. It does not invent them: a fact the
 
 1. Read the whole source. For a repo, read only what states facts: README, package or build manifests, schema or migration files, API contracts, `docs/`. Note the path of each fact's source for the references section.
 2. Get today's date for the front matter: `date +%F`.
-3. Check Python: `python3 --version` (on Windows `py -3 --version`). Any version from 3.8 up works. If it is missing, continue; the check in Step 6 is then done by hand.
-4. Pick the output path (see Inputs). Do not create it yet.
+3. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing.
+4. Pick the output path (see Inputs). Working files go under `.agent/` in the project root (the git top level, else the current directory), creating the folder if needed. If the project is a git repository and `.gitignore` has no `.agent/` line, add that line. A path the user names wins. Do not create the file yet.
 
 If the source is empty, or is a PDF, Word file or web page, say so and ask for text or a `.md` / `.txt` copy.
 
@@ -139,8 +139,6 @@ python3 scripts/check_spec.py "<output path>"
 
 On Windows use `py -3`. The script compares the output to the template and prints `ERROR` and `WARN` lines and a `SUMMARY`. Fix every `ERROR` in the file with Edit, then run it again, until it prints `OK`. Treat a `WARN` as a prompt to look: fix it unless the text is right as written.
 
-If Python is missing, check by hand with Grep and say so in Step 8: no `<!--`; no `<[A-Za-z]` outside backticks; every `Undecided` is followed by `(Q-` and the same ID is a row in 9.1; every `FR-`, `NFR-`, `G-`, `EC-`, `R-` and `Q-` that is used is defined once in a table; each risk's RPN equals severity x occurrence x detection difficulty.
-
 ### Step 7: Format
 
 Run the markdown-chimp skill on the spec to keep its formatting consistent. It changes whitespace and markers only. If the skill is not installed, skip this step and mention it in Step 8. After it finishes, run Step 6 once more to prove nothing broke.
@@ -156,7 +154,7 @@ Needs an answer before the build starts:
 - Q-<n>: <question, short>
 ```
 
-List at most three open questions, the highest-stakes first. Leave the second line out when there are none. If a check was done by hand or markdown-chimp was skipped, add that on one extra line.
+List at most three open questions, the highest-stakes first. Leave the second line out when there are none. If markdown-chimp was skipped, add that on one extra line.
 
 ## Output
 
@@ -219,7 +217,7 @@ A personal portfolio that lets hiring managers see three case studies and email 
 |---|---|
 | [references/spec-template.md](references/spec-template.md) | Step 5, always. The check script also reads it. |
 | [references/type-guide.md](references/type-guide.md) | Steps 2 to 5: classifying, depth, which sections apply, which questions to ask, how to word the fill |
-| [scripts/check_spec.py](scripts/check_spec.py) | Step 6 and Step 7, always when Python exists |
+| [scripts/check_spec.py](scripts/check_spec.py) | Step 6 and Step 7, always |
 
 ## Troubleshooting
 

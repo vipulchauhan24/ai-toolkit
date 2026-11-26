@@ -1,6 +1,6 @@
 # Report format: motion-review.md
 
-Write the report to `motion-review.md` in the project root, or the next free `motion-review-N.md`, or a path the user gives that ends in `.md`, does not exist and is not one of the scanned files. Never overwrite an existing file. The report is the only file this skill writes.
+Write the report to `.agent/motion-review.md`, or the next free `.agent/motion-review-N.md`, or a path the user gives that ends in `.md`, does not exist and is not one of the scanned files. Never overwrite an existing file. The report is the only file this skill writes.
 
 ## Skeleton
 
@@ -9,7 +9,7 @@ Write the report to `motion-review.md` in the project root, or the next free `mo
 
 Date: <YYYY-MM-DD>. Level: <calm | expressive | showpiece> (<from DESIGN.md | default>).
 Scope: <paths, diff or route reviewed>. Files scanned: <n>.
-Script: check_motion.py <n errors, n warnings, n waived>. Not run: <reason> (when it did not run).
+Script: check_motion.py <n errors, n warnings, n waived>.
 
 ## Verdict: Block | Approve | Approve (<rules> not verified)
 
@@ -21,6 +21,10 @@ Script: check_motion.py <n errors, n warnings, n waived>. Not run: <reason> (whe
 |---|---|---|---|---|---|---|
 | 1 | Q7 / M013 | app/page.tsx:12 | `<h1 className="opacity-0 ...">` starts hidden | Blank page with JavaScript off | `animate-rise` | choreograph-chimp |
 
+## Earlier findings
+
+<Re-review only: each row of the earlier report as resolved, still open or waived, with one line of evidence. Leave the section out on a first review.>
+
 ## Waived
 
 <Errors the user approved over budget, with the code, the file:line and the user's words; and any breach found by hand that the user approved, with the rule, the place and the user's words. "None." when empty.>
@@ -29,13 +33,17 @@ Script: check_motion.py <n errors, n warnings, n waived>. Not run: <reason> (whe
 
 <One line each: the code, file:line and why it is right as written. "None." when empty.>
 
+## Rules read in code
+
+<One line per rule checked by reading: "code read, no miss", the finding's row number, or "none in scope".>
+
 ## Not verified
 
 <Rules that need a browser or a person, each with its procedure. "None." when empty.>
 
 ## By eye
 
-<The manual checks to run, as a short checklist: procedures F, I, J and L from rules.md, and reduced motion on.>
+<The manual checks to run, as a short checklist: procedures F, I, J, L and (with cacheComponents) R from rules.md, and reduced motion on.>
 ```
 
 ## Columns
