@@ -1,0 +1,171 @@
+# AI Toolkit
+
+A Claude Code plugin with 11 skills for writing and checking project documents,
+adding motion to React and Next.js interfaces, and checking resumes.
+
+*   Plugin: `ai-toolkit`
+*   Marketplace: `chimp-lab`
+*   Version: 0.3.0
+
+## Requirements
+
+Claude Code is required. The other tools depend on which skills you use.
+
+| Tool | Needed for |
+|---|---|
+| Python 3.8 or newer | The motion skills and `copywriter-chimp`, `designer-chimp`, `markdown-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
+| `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
+| `pypdf` | `.pdf` input in `reviewer-chimp` |
+| bash | `markdown-chimp` (on Windows, use WSL or Git Bash) |
+| git | Installing from GitHub, and reviewing a diff with `review-animations-chimp` |
+
+The motion skills are written for Next.js 16.4 (App Router), React 19.3,
+Tailwind CSS 4.3 and `@base-ui/react` 1.9. Running your own project needs
+Node.js and npm.
+
+The skills do not install software. If something is missing, they stop and ask
+you to set it up. Ask `setup-chimp` for the commands for your system:
+
+```text
+What do I need to install for these skills?
+```
+
+## Install
+
+Inside a Claude Code session:
+
+```text
+/plugin marketplace add vipulchauhan24/ai-toolkit
+/plugin install ai-toolkit@chimp-lab
+```
+
+Or from your shell:
+
+```bash
+claude plugin marketplace add vipulchauhan24/ai-toolkit
+```
+
+```bash
+claude plugin install ai-toolkit@chimp-lab
+```
+
+Then start a new session, or run `/reload-plugins`.
+
+To install from a local clone, give the path of the repository folder instead of
+`vipulchauhan24/ai-toolkit`.
+
+## Update
+
+Refresh the marketplace, then update the plugin:
+
+```bash
+claude plugin marketplace update chimp-lab
+```
+
+```bash
+claude plugin update ai-toolkit@chimp-lab
+```
+
+Restart Claude Code to load the new version.
+
+Inside a session, you can instead run `/plugin`, open the **Installed** tab,
+select `ai-toolkit` and choose **Update now**. Auto-update is off by default for
+this marketplace. To turn it on, open the **Marketplaces** tab in `/plugin`.
+
+## Uninstall
+
+```bash
+claude plugin uninstall ai-toolkit@chimp-lab
+```
+
+## Use the skills
+
+Describe the task in plain words and Claude picks the skill:
+
+```text
+Poke holes in docs/payments-spec.md
+```
+
+To choose the skill yourself, type its name with the plugin prefix:
+
+```text
+/ai-toolkit:reviewer-chimp docs/payments-spec.md
+```
+
+Most reports and drafts are saved in an `.agent/` folder in your project. Some
+skills edit your files directly: `markdown-chimp`, `animate-chimp` and
+`choreograph-chimp`.
+
+## Skills
+
+### Documents
+
+| Skill | What it does | Try saying | Result |
+|---|---|---|---|
+| `spec-chimp` | Writes a specification from a brief, notes or a repository. Unknowns become open questions | "Turn this brief into a spec" | `.agent/<project>-spec.md` |
+| `designer-chimp` | Writes a `DESIGN.md` with design tokens and rules that coding agents can follow | "Create a design.md for this project" | `.agent/DESIGN.md` |
+| `copywriter-chimp` | Writes copy for sites and apps, using only the facts you give | "Write the copy for my landing page" | Chat reply or `.agent/<product>-copy.md` |
+| `reviewer-chimp` | Finds gaps in specs, skill files and articles (`.md`, `.txt`, `.pdf`, `.docx`) | "What is missing from this spec?" | `.agent/<name>.review.md` |
+| `trimmer-chimp` | Cuts filler from `.md` and `.txt` files without changing the meaning | "Tighten this" | A trimmed copy and a changes table in `.agent/` |
+| `markdown-chimp` | Formats Markdown to the Google style guide without changing the wording | "Format this markdown" | The file, edited in place |
+
+### Motion
+
+These skills work on React, Next.js, Base UI and Tailwind CSS v4 projects. They
+support three motion levels: `calm`, `expressive` (the default) and `showpiece`.
+
+| Skill | What it does | Try saying | Result |
+|---|---|---|---|
+| `animate-chimp` | Adds or fixes the motion of one element or component | "Make this dropdown open smoothly" | Edited code |
+| `choreograph-chimp` | Plans and writes the motion of several elements together | "Stagger these cards" | Edited code |
+| `review-animations-chimp` | Reviews motion and accessibility without editing code | "Review the animations" | `.agent/motion-review.md` |
+
+### Resume and setup
+
+| Skill | What it does | Try saying | Result |
+|---|---|---|---|
+| `resume-chimp` | Checks a resume against 28 rules and suggests fixes. Add a job description to check the match | "Is my resume ready to send?" | `.agent/<name>.resume.md` |
+| `setup-chimp` | Finds missing tools and gives install commands. It installs nothing | "No module named docx" | Commands for you to run |
+
+## A typical flow for a new project
+
+1.  `spec-chimp` turns your brief into a spec.
+2.  `reviewer-chimp` finds the gaps in it.
+3.  `designer-chimp` writes the `DESIGN.md`.
+4.  `copywriter-chimp` writes the page and UI text.
+5.  After the interface is built, `animate-chimp` and `choreograph-chimp` add
+    motion, and `review-animations-chimp` checks it.
+
+## Troubleshooting
+
+*   **A skill does not appear:** run `/reload-plugins` or start a new session,
+    then type `/ai-toolkit:` to list the skills.
+*   **A tool or module is missing:** ask `setup-chimp`. After installing, open a
+    new terminal and restart Claude Code.
+*   **An update does not arrive:** refresh the marketplace before updating the
+    plugin, as shown under [Update](#update).
+
+## Develop
+
+| Path | Contents |
+|---|---|
+| `plugin/skills/` | One folder per skill |
+| `plugin/motion/` | Rules, tokens and scripts shared by the motion skills |
+| `templates/skill-template.md` | Starting point for a new skill |
+| `scripts/` | Skill validator and tests |
+
+Check the skills and run the tests before committing:
+
+```bash
+python3 scripts/skill_validator.py --strict plugin/skills
+```
+
+```bash
+python3 -m unittest scripts/tests/test_motion.py
+```
+
+## License
+
+The plugin is published under the MIT license, as declared in
+`plugin/.claude-plugin/plugin.json`. Sources used by the motion skills are
+credited in the [motion notice](plugin/motion/NOTICE.md).
