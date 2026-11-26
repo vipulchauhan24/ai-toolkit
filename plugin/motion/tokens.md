@@ -1,6 +1,6 @@
 # Motion tokens
 
-Version 1. `tokens.css` holds the values; this file says what each is for and where it comes from. A token with no source here does not go in `tokens.css`. Source keys are explained at the end and in `SOURCES.md`.
+Version 1. `tokens.css` holds the values; this file says what each is for and where it comes from. A token with no source here does not go in `tokens.css`. Source keys are explained at the end.
 
 `tokens.css` is the expressive level. `levels.md` lists the overrides for calm and showpiece.
 
@@ -86,7 +86,7 @@ Under `prefers-reduced-motion: reduce`, `tokens.css` sets every scale to 1, ever
 
 ## Source keys
 
-| Key | Source (details in `SOURCES.md`) |
+| Key | Source |
 |---|---|
 | E-animate | Emil Kowalski, `skills/animate/SKILL.md` |
 | E-animate-R | Emil Kowalski, `skills/animate/RECIPES.md` |

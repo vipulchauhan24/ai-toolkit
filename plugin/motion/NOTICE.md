@@ -1,6 +1,6 @@
 # Notice
 
-The motion rules, tokens and scripts in this folder are written fresh for this plugin. Ideas and numeric values come from the sources below, and each rule and token names its source in `rules.md` and `tokens.md`. `SOURCES.md` has the URLs, dates and what was taken.
+The motion rules, tokens and scripts in this folder are written fresh for this plugin. Ideas and numeric values come from the sources below, and each rule and token names its source in `rules.md` and `tokens.md`.
 
 ## Emil Kowalski's animation skills (MIT)
 

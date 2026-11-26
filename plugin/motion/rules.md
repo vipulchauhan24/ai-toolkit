@@ -2,7 +2,7 @@
 
 Two families. **Quality rules** (Q) are bugs when missed: a skill never ships past one, and a review blocks on one. **Style rules** (S) are defaults: the motion level or an explicit request from the user can change them, and the reply says so when they do.
 
-Each rule has an id, the rule, why, its source, and how `scripts/check_motion.py` finds a miss (a code such as `M003`, or "manual"). Source keys are in `tokens.md`; the full list is in `SOURCES.md`.
+Each rule has an id, the rule, why, its source, and how `scripts/check_motion.py` finds a miss (a code such as `M003`, or "manual"). Source keys are in `tokens.md`.
 
 **Errors and warnings.** An `ERROR` from the script is a confirmed miss. A `WARN` is a finding to confirm by reading the code: it does not fail the run, but the reviewer lists it. A rule marked "manual, procedure X" has that procedure below the table; with no browser available, report it as "not verified", never as passed. A rule marked "manual" or "judged in review" is read in the code and the design, with no procedure.
 
