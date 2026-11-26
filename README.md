@@ -5,7 +5,7 @@ adding motion to React and Next.js interfaces, and checking resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.4.0
+*   Version: 0.4.1
 
 ## Requirements
 
