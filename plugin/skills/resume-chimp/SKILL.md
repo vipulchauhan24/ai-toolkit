@@ -13,7 +13,7 @@ license: MIT
 compatibility: PDF input needs a file reader that can render PDFs. DOCX input needs Python 3.8 or newer with the python-docx module. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: review
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep
 ---
@@ -156,12 +156,15 @@ Use today's date for P3. Do not flag a spelling that is a consistent regional va
 
 ### Step 4: Write the fixes
 
+Read [references/human-writing.md](references/human-writing.md) first, so suggested lines do not sound machine-written.
+
 For every Fail, give the quoted line, the suggested line and the rule IDs it closes. One line that breaks several rules gets one fix. Rearrangements (T2, S6) are described as moves, not rewritten text. Order fixes by impact: honesty first, then fit and achievements, then format and proofreading.
 
 ### Step 5: Verify
 
 - [ ] All 28 rules (L1-L4, C1-C6, S1-S6, T1-T5, H1-H2, P1-P5) have exactly one verdict.
 - [ ] Every quote exists in the resume word for word.
+- [ ] No suggested line has a sign listed in `references/human-writing.md`.
 - [ ] No suggested line contains a fact that is not in the resume or supplied by the user.
 - [ ] Every Confirm has a specific question.
 - [ ] No phone number, address or email appears in the report.
@@ -237,6 +240,13 @@ When a `.agent/<stem>.resume.md` already exists, check all 28 rules again agains
 3. Apply S6, and save the report.
 
 **Result:** A report that asks for team size and testing scope instead of inventing numbers.
+
+## Bundled resources
+
+| File | Load when |
+|---|---|
+| [references/human-writing.md](references/human-writing.md) | Step 4, before writing any suggested line |
+| [references/NOTICE.md](references/NOTICE.md) | Only if asked where the writing rules come from |
 
 ## Troubleshooting
 
