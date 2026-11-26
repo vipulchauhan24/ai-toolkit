@@ -69,7 +69,7 @@ The spec records requirements and decisions. It does not invent them: a fact the
 
 1. Read the whole source. For a repo, read only what states facts: README, package or build manifests, schema or migration files, API contracts, `docs/`. Note the path of each fact's source for the references section.
 2. Get today's date for the front matter: `date +%F`.
-3. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing.
+3. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing. Point the user to the setup-chimp skill for install steps.
 4. Pick the output path (see Inputs). Working files go under `.agent/` in the project root (the git top level, else the current directory), creating the folder if needed. If the project is a git repository and `.gitignore` has no `.agent/` line, add that line. A path the user names wins. Do not create the file yet.
 
 If the source is empty, or is a PDF, Word file or web page, say so and ask for text or a `.md` / `.txt` copy.

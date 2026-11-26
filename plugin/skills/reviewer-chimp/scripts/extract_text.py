@@ -15,8 +15,9 @@ Exit codes:
 
 Modules needed per type (imported only when that type is used):
     .md, .txt  none (standard library only)
-    .pdf       pypdf        pip install pypdf
-    .docx      python-docx  pip install python-docx
+    .pdf       pypdf
+    .docx      python-docx
+The setup-chimp skill has install steps.
 """
 
 import argparse
@@ -38,15 +39,15 @@ def fail(code, message):
     sys.exit(code)
 
 
-def need_module(import_name, pip_name, purpose):
+def need_module(import_name, package_name, purpose):
     try:
         return __import__(import_name)
     except ImportError:
         fail(
             EXIT_MISSING_MODULE,
             f"Python module '{import_name}' is not installed but is required to "
-            f"read {purpose}. Ask the user to set it up (for example "
-            f"pip install --user {pip_name}), then run again.",
+            f"read {purpose}. Ask the user to set up {package_name} (the "
+            f"setup-chimp skill has install steps), then run again.",
         )
 
 

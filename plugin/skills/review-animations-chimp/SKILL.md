@@ -60,7 +60,7 @@ Reads motion code and tells the truth about it: what breaks the rules, how badly
 
 ### Step 1: Check the tools and fix the scope
 
-**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`).
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Point the user to the setup-chimp skill for install steps.
 
 Turn the input into a file list. For a diff, `git diff --name-only --diff-filter=d <base>`; keep `.tsx`, `.jsx`, `.ts`, `.js` and `.css`. For a route, read the page and follow its imports one level for components that animate. If nothing is left, report an empty scope and stop. Note the count.
 
@@ -182,7 +182,7 @@ Shared files (rules, levels, check script) are in the plugin's `motion` folder a
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, stop and ask the user to set up Python.
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python (setup-chimp has the steps).
 
 **Error:** the script exits with code 2.
 **Cause:** a bad `--level`, or nothing to scan (for example a diff of only deleted files).

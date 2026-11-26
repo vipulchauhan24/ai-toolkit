@@ -85,7 +85,7 @@ Read [references/intake.md](references/intake.md) in full: how to read inputs (P
    - **Inline:** up to about five short strings, or one piece under about 150 words. No file is written.
    - **File:** a page, a flow, several surfaces, or the user asked for a file. Output path: `.agent/<product-slug>-copy.md`. Working files go under `.agent/` in the project root (the git top level, else the current directory), creating the folder if needed. If the project is a git repository and `.gitignore` has no `.agent/` line, add that line. A path the user names wins.
    - **Rewrite:** existing copy is the input. It is a File or Inline job whose source is kept verbatim in an Original section.
-6. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing.
+6. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing. Point the user to the setup-chimp skill for install steps.
 
 If the input has no product information at all, do not write generic copy: ask once (Step 2), or if no reply is possible send the Blocked report from `references/intake.md` section 6.
 

@@ -63,7 +63,7 @@ Coordinates motion across a group: which element leads, which follows, who stays
 
 ### Step 1: Check the tools, the project, the level and the tokens
 
-**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`).
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Point the user to the setup-chimp skill for install steps.
 
 Read `package.json`: Next.js, React, Tailwind 4 and `@base-ui/react`. Read `next.config` for `cacheComponents`.
 
@@ -194,4 +194,4 @@ Edited components, an updated `app/globals.css` (the shared keyframes, once), an
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, stop and ask the user to set up Python.
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python (setup-chimp has the steps).
