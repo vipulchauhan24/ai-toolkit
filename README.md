@@ -5,7 +5,7 @@ adding motion to React and Next.js interfaces, and checking resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.3.0
+*   Version: 0.4.0
 
 ## Requirements
 
@@ -53,6 +53,28 @@ Then start a new session, or run `/reload-plugins`.
 
 To install from a local clone, give the path of the repository folder instead of
 `vipulchauhan24/ai-toolkit`.
+
+## Install a single skill
+
+Every skill folder is self-contained, so you can copy one without the plugin.
+From a clone of this repository, into your project:
+
+```bash
+mkdir -p /path/to/project/.claude/skills
+```
+
+```bash
+cp -r plugin/skills/resume-chimp /path/to/project/.claude/skills/
+```
+
+Use `~/.claude/skills/` instead to have it in every project.
+
+A skill installed this way:
+
+*   is called without the plugin prefix, as `/resume-chimp`
+*   does not update itself; copy the folder again
+*   skips optional help from skills you have not installed. `markdown-chimp`
+    tidies some reports, and `setup-chimp` gives install commands
 
 ## Update
 
@@ -150,9 +172,11 @@ support three motion levels: `calm`, `expressive` (the default) and `showpiece`.
 | Path | Contents |
 |---|---|
 | `plugin/skills/` | One folder per skill |
-| `plugin/motion/` | Rules, tokens and scripts shared by the motion skills |
+| `shared/motion/` | Source of the files copied into each motion skill |
 | `templates/skill-template.md` | Starting point for a new skill |
-| `scripts/` | Skill validator and tests |
+| `scripts/` | Skill validator, sync script, spring tool and tests |
+
+The full steps are in the [development guide](DEVELOP.md).
 
 Check the skills and run the tests before committing:
 
@@ -161,11 +185,11 @@ python3 scripts/skill_validator.py --strict plugin/skills
 ```
 
 ```bash
-python3 -m unittest scripts/tests/test_motion.py
+python3 -m unittest scripts/tests/test_motion.py scripts/tests/test_standalone.py
 ```
 
 ## License
 
 The plugin is published under the MIT license, as declared in
 `plugin/.claude-plugin/plugin.json`. Sources used by the motion skills are
-credited in the [motion notice](plugin/motion/NOTICE.md).
+credited in the [motion notice](shared/motion/NOTICE.md).

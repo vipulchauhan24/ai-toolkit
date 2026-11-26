@@ -12,7 +12,7 @@ Version 1. `tokens.css` holds the values; this file says what each is for and wh
 | `--ease-in-out-strong` | `cubic-bezier(0.77, 0, 0.175, 1)` | Something already on screen that moves or morphs: tab indicator, a reposition. | E-animate |
 | `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sheets and drawers. | E-animate |
 | `--ease-hover` | `ease` | Hover and colour changes. | E-animate |
-| `--ease-spring` | `linear(...)`, 30 points | Springy settles on gestures and release. Made by `scripts/spring_curve.py --duration 0.5 --bounce 0.2 --points 30`. Pair with `--motion-duration-spring`. | E-animate (spring values), derived |
+| `--ease-spring` | `linear(...)`, 30 points | Springy settles on gestures and release. Made by `spring_curve.py --duration 0.5 --bounce 0.2 --points 30`, a developer tool in the ai-toolkit repository. Pair with `--motion-duration-spring`. | E-animate (spring values), derived |
 | (none) | `linear` | Constant motion only: a spinner, a hold-to-confirm fill. Use Tailwind's `ease-linear`. | E-animate |
 
 Never use `ease-in` on UI. Emil's reason: it starts slow, so the interface feels late to respond.

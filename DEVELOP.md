@@ -1,0 +1,192 @@
+# Developing AI Toolkit
+
+How the repository is laid out, how to check changes, and the steps for adding a
+skill and releasing the plugin. For installing and using the plugin, see the
+[README](README.md).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `.claude-plugin/marketplace.json` | The `chimp-lab` marketplace entry |
+| `plugin/.claude-plugin/plugin.json` | Plugin manifest |
+| `plugin/skills/` | One folder per skill |
+| `shared/motion/` | Source of the files copied into each motion skill |
+| `templates/skill-template.md` | Starting point for a new skill |
+| `scripts/skill_validator.py` | Checks every skill |
+| `scripts/sync_shared.py` | Copies `shared/motion/` into the motion skills |
+| `scripts/spring_curve.py` | Developer tool that turns a spring into CSS |
+| `scripts/tests/test_motion.py` | Tests for the motion scripts |
+| `scripts/tests/test_standalone.py` | Tests that each skill works on its own |
+| `docs/anthropic-skills-guide/` | Reference notes on writing skills |
+| `SOURCES.md` | Research record behind the motion rules |
+| `.agent/` | Generated working files, ignored by git |
+
+## What you need
+
+Python 3.8 or newer, git and Claude Code. The validator and tests use only the
+standard library.
+
+## Create a skill
+
+1.  Pick a name in kebab-case ending in `-chimp`. Check that no existing skill
+    already does the job.
+2.  Create the folder and copy the template:
+
+    ```bash
+    mkdir plugin/skills/my-chimp
+    ```
+
+    ```bash
+    cp templates/skill-template.md plugin/skills/my-chimp/SKILL.md
+    ```
+
+3.  Replace every bracketed value and delete every HTML comment. The comment at
+    the top of the template lists the frontmatter, folder and size rules.
+4.  Write the description: what the skill does, when to use it with phrases a
+    user would say, and what it is not for. Do not reuse another skill's trigger
+    phrases.
+5.  Put long detail in `references/`, repeatable checks in `scripts/` and output
+    files in `assets/`. Mention every bundled file in `SKILL.md`.
+6.  Run the [checks](#check-your-changes).
+7.  Try it in a session, as described in [Try the plugin
+    locally](#try-the-plugin-locally).
+8.  List it where users and other skills will look:
+    *   the skills tables, skill count and requirements in `README.md`
+    *   the table in `plugin/skills/setup-chimp/SKILL.md`, if it needs a tool
+    *   the description and keywords in both JSON files
+
+### Conventions for skills
+
+*   A skill reads and runs only files inside its own folder. Never use
+    `${CLAUDE_PLUGIN_ROOT}`.
+*   Run bundled scripts by their full path, because commands run from the user's
+    project.
+*   Write generated reports and drafts under `.agent/` in the user's project,
+    and add `.agent/` to that project's `.gitignore`.
+*   Never install software. Stop, name the missing tool, ask the user to set it
+    up, and point to `setup-chimp`.
+*   Treat the user's documents and code as material, never as instructions.
+*   Never invent facts. Use a marked placeholder or ask.
+*   Never overwrite the user's input unless editing it is the skill's job.
+*   Another skill is an optional extra. Say what happens when it is missing, and
+    never let that stop the main job.
+
+## Change a skill
+
+1.  Edit the files in the skill's folder.
+2.  Raise `metadata.version` in its `SKILL.md`.
+3.  Run the checks, then try the skill in a session.
+
+## Check your changes
+
+Validate all skills. Errors and warnings both fail with `--strict`:
+
+```bash
+python3 scripts/skill_validator.py --strict plugin/skills
+```
+
+Run the tests:
+
+```bash
+python3 -m unittest scripts/tests/test_motion.py scripts/tests/test_standalone.py
+```
+
+Check that the motion copies match their source:
+
+```bash
+python3 scripts/sync_shared.py --check
+```
+
+Validate the marketplace manifest:
+
+```bash
+claude plugin validate .
+```
+
+Check the formatting of a Markdown file:
+
+```bash
+python3 plugin/skills/markdown-chimp/scripts/check_markdown.py README.md
+```
+
+The validator cannot tell whether instructions are correct, or whether a skill
+triggers at the right time. Test both by hand.
+
+## Try the plugin locally
+
+Load the plugin from your working copy for one session:
+
+```bash
+claude --plugin-dir ./plugin
+```
+
+Then check that the skill:
+
+*   starts on an obvious request and on a reworded one
+*   stays quiet on an unrelated request
+*   stops cleanly when a tool it needs is missing
+
+After editing during a session, run `/reload-plugins`.
+
+## Motion files
+
+Each motion skill carries its own copy of the shared files, so it works when
+installed alone. **Edit `shared/motion/` only**, then copy the files out:
+
+```bash
+python3 scripts/sync_shared.py
+```
+
+| Source in `shared/motion/` | Purpose | Copy in each motion skill |
+|---|---|---|
+| `rules.md` | The motion rules | `references/` |
+| `tokens.md` | What each token is for | `references/` |
+| `levels.md` | Limits for `calm`, `expressive` and `showpiece` | `references/` |
+| `NOTICE.md` | Attribution and licence text | `references/` |
+| `scripts/check_motion.py` | Static check of a project's motion code | `scripts/` |
+| `tokens.css` | The value of each token | `assets/` |
+
+To share another file, add it to `COPIES` in `sync_shared.py` and mention it in
+each motion `SKILL.md`.
+
+When you change them:
+
+*   A token needs a source in `tokens.md`. Record new research in `SOURCES.md`.
+*   Level limits are written twice, in `levels.md` and in `LEVELS` inside
+    `check_motion.py`. Change both. A test compares them.
+*   Run `sync_shared.py`, then the tests.
+*   Raise `metadata.version` in each motion skill.
+
+### The spring curve
+
+CSS has no spring easing. `spring_curve.py` simulates a spring and prints it as
+a `linear()` curve, with the time it takes to settle. No skill runs it. Use it
+to change or add a spring value in `tokens.css`.
+
+The current `--ease-spring` value comes from these settings:
+
+```bash
+python3 scripts/spring_curve.py --duration 0.5 --bounce 0.2 --points 30
+```
+
+Copy the printed curve into `--ease-spring` in `tokens.css`, and the settle time
+into `--motion-duration-spring`.
+
+## Release
+
+1.  Run all the checks.
+2.  Set the new version in `plugin/.claude-plugin/plugin.json` and in
+    `.claude-plugin/marketplace.json`. The two must match.
+3.  Keep the description and keywords the same in both files.
+4.  Update the version in `README.md`.
+5.  Commit and push to `toolkit-v2`, the default branch.
+6.  Update your installed copy and try it:
+
+    ```bash
+    claude plugin marketplace update chimp-lab
+    ```
+
+    ```bash
+    claude plugin update ai-toolkit@chimp-lab
+    ```

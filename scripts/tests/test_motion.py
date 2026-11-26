@@ -1,4 +1,4 @@
-"""Tests for plugin/motion/scripts/check_motion.py and spring_curve.py.
+"""Tests for shared/motion/scripts/check_motion.py and scripts/spring_curve.py.
 
 Run: python3 -m unittest scripts/tests/test_motion.py -v
 """
@@ -11,9 +11,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MOTION = ROOT / "plugin" / "motion"
+MOTION = ROOT / "shared" / "motion"
 CHECK = MOTION / "scripts" / "check_motion.py"
-SPRING = MOTION / "scripts" / "spring_curve.py"
+SPRING = ROOT / "scripts" / "spring_curve.py"
 
 
 def load(name, path):

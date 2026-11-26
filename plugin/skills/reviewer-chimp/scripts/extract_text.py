@@ -17,7 +17,7 @@ Modules needed per type (imported only when that type is used):
     .md, .txt  none (standard library only)
     .pdf       pypdf
     .docx      python-docx
-The setup-chimp skill has install steps.
+If available, the setup-chimp skill has install steps.
 """
 
 import argparse
@@ -47,7 +47,7 @@ def need_module(import_name, package_name, purpose):
             EXIT_MISSING_MODULE,
             f"Python module '{import_name}' is not installed but is required to "
             f"read {purpose}. Ask the user to set up {package_name} (the "
-            f"setup-chimp skill has install steps), then run again.",
+            f"setup-chimp skill, if available, has install steps), then run again.",
         )
 
 

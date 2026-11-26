@@ -16,7 +16,7 @@ license: MIT
 compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: motion
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep Skill
 ---
@@ -50,7 +50,7 @@ Coordinates motion across a group: which element leads, which follows, who stays
 
 ## Critical rules
 
-- **Read the rules first.** Load [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md), [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md) and [tokens.md](${CLAUDE_PLUGIN_ROOT}/motion/tokens.md). Q7 and S7 matter most here.
+- **Read the rules first.** Load [rules.md](references/rules.md), [levels.md](references/levels.md) and [tokens.md](references/tokens.md). Q7 and S7 matter most here.
 - **Timeline before code.** The table in Step 4 is written, and checked against the level, before any file changes.
 - **The first viewport's main heading is never at opacity 0.** It moves with `animate-rise` or not at all (Q7). Other above-the-fold text may start hidden only when a CSS animation on the same element brings it in.
 - **One entrance per container.** Never animate a parent and stagger its children together.
@@ -63,7 +63,7 @@ Coordinates motion across a group: which element leads, which follows, who stays
 
 ### Step 1: Check the tools, the project, the level and the tokens
 
-**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Point the user to the setup-chimp skill for install steps.
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Give the minimum version where there is one. If the setup-chimp skill is available, point the user to it for install steps.
 
 Read `package.json`: Next.js, React, Tailwind 4 and `@base-ui/react`. Read `next.config` for `cacheComponents`.
 
@@ -72,7 +72,7 @@ Read `package.json`: Next.js, React, Tailwind 4 and `@base-ui/react`. Read `next
 
 Read the level from `.agent/DESIGN.md`, or a root `DESIGN.md` ("Motion level:" in Elevation & Depth). With none, use expressive and say so.
 
-Check the CSS entry file for the marker `/* motion tokens v1 */` (expressive) or `/* motion tokens v1 calm */`, `/* motion tokens v1 showpiece */`. If it is missing, older, or names a different level than the one you read, install it yourself unless the user objected: read [tokens.css](${CLAUDE_PLUGIN_ROOT}/motion/tokens.css), apply the override table in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md) for the level, and insert it after `@import "tailwindcss";`. Say that you did.
+Check the CSS entry file for the marker `/* motion tokens v1 */` (expressive) or `/* motion tokens v1 calm */`, `/* motion tokens v1 showpiece */`. If it is missing, older, or names a different level than the one you read, install it yourself unless the user objected: read [tokens.css](assets/tokens.css), apply the override table in [levels.md](references/levels.md) for the level, and insert it after `@import "tailwindcss";`. Say that you did.
 
 ### Step 2: List every element that moves
 
@@ -84,7 +84,7 @@ Roles: **lead** (moves first and furthest), **support** (follows with smaller mo
 
 Relations for each pair: **together**, **overlap** (a stagger), **sequence** (one finishes first; only when overlap would look wrong), or **carry** (animate the parent so the children follow; then the children do not animate).
 
-Apply the gate from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) (S1, S2) to the whole group. If the group is seen all day, or has no purpose, say so and stop with no motion.
+Apply the gate from [rules.md](references/rules.md) (S1, S2) to the whole group. If the group is seen all day, or has no purpose, say so and stop with no motion.
 
 ### Step 4: Write the timeline and check it
 
@@ -113,8 +113,10 @@ Add the shared CSS from the patterns file to `app/globals.css` once, under the m
 
 ### Step 6: Check
 
+`<skill dir>` is the folder that holds this `SKILL.md`. Run the command from the project, and give the script's full path:
+
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/motion/scripts/check_motion.py <changed files> app/globals.css --level <level> --globals app/globals.css
+python3 "<skill dir>/scripts/check_motion.py" <changed files> app/globals.css --level <level> --globals app/globals.css
 ```
 
 On Windows use `py -3`. Fix every `ERROR`, read every `WARN`, and run again until it prints `OK`. 
@@ -126,7 +128,7 @@ Say, briefly:
 1. The level, and whether it came from `.agent/DESIGN.md` or the default.
 2. The timeline table, with the total length and the budget check.
 3. What does not move, and why.
-4. What to check by eye: procedures J (view source and JavaScript off), I (trigger twice), L and, with `cacheComponents`, R (leave and come back) from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md), plus reduced motion on. Say plainly what you could not verify without a browser. If a pattern's **Browser status** is not "Seen", say that this code has not been proven in a browser.
+4. What to check by eye: procedures J (view source and JavaScript off), I (trigger twice), L and, with `cacheComponents`, R (leave and come back) from [rules.md](references/rules.md), plus reduced motion on. Say plainly what you could not verify without a browser. If a pattern's **Browser status** is not "Seen", say that this code has not been proven in a browser.
 
 ## Output
 
@@ -172,6 +174,12 @@ Edited components, an updated `app/globals.css` (the shared keyframes, once), an
 
 | File | Load when |
 |---|---|
+| [references/rules.md](references/rules.md) | The motion rules: before any other step |
+| [references/levels.md](references/levels.md) | The limits for calm, expressive and showpiece |
+| [references/tokens.md](references/tokens.md) | What each token is for |
+| [assets/tokens.css](assets/tokens.css) | The token block, to install or compare |
+| [scripts/check_motion.py](scripts/check_motion.py) | The check step |
+| [references/NOTICE.md](references/NOTICE.md) | Only if asked where the rules come from |
 | [references/patterns.md](references/patterns.md) | Always at Step 4: the shared CSS, the six patterns, and the timeline table |
 
 ## Troubleshooting
@@ -194,4 +202,4 @@ Edited components, an updated `app/globals.css` (the shared keyframes, once), an
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, stop and ask the user to set up Python (setup-chimp has the steps).
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python 3.8 or newer (setup-chimp, if available, has the steps).

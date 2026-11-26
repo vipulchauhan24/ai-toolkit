@@ -1,6 +1,6 @@
 # Sources
 
-Every rule and token in `plugin/motion/` names its source here, with the stack versions the skills target.
+Every rule and token in `shared/motion/` names its source here, with the stack versions the skills target.
 
 ## Stack versions
 

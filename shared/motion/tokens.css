@@ -16,7 +16,7 @@
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-hover: ease;
-  /* Spring: duration 0.5s, bounce 0.2. Made by scripts/spring_curve.py (30 points). */
+  /* Spring: duration 0.5s, bounce 0.2. Made by spring_curve.py in the ai-toolkit repository (30 points). */
   --ease-spring: linear(0, 0.0214, 0.0759, 0.1517, 0.2393, 0.3317, 0.4237, 0.5118, 0.5936, 0.6675, 0.733, 0.7899, 0.8385, 0.8792, 0.9127, 0.9399, 0.9614, 0.9781, 0.9908, 1.0001, 1.0066, 1.011, 1.0136, 1.0149, 1.0152, 1.0148, 1.0139, 1.0127, 1.0114, 1);
 
   /* Duration */

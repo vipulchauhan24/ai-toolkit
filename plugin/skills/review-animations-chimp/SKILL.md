@@ -16,7 +16,7 @@ license: MIT
 compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: motion
 allowed-tools: Bash(python3:*) Bash(py:*) Bash(date:*) Bash(git diff --name-only:*) Bash(git status:*) Read Write Edit Glob Grep
 ---
@@ -50,7 +50,7 @@ Reads motion code and tells the truth about it: what breaks the rules, how badly
 
 - **Never edit code.** Write only the report: `.agent/motion-review.md`, the next free `.agent/motion-review-N.md` (find N with Glob), or a path the user gives that ends in `.md`, does not exist and is not inside the scanned files. Never overwrite an existing file. The one other change allowed is adding the line `.agent/` to `.gitignore` when it is missing.
 - **Run only `check_motion.py`, `python3 --version`, `git diff --name-only`, `git status` and `date`.** Never `--output`, `-o` or `--ext-diff` on git, never inline Python, never another script. Never invoke another skill: name the owner of each fix, do not call it.
-- **Read the rules first.** Load [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) and [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md).
+- **Read the rules first.** Load [rules.md](references/rules.md) and [levels.md](references/levels.md).
 - **A finding names a rule that the code breaks.** No rule, no finding.
 - **Every fix names a token or a class.** "Make it smoother" is not a fix.
 - **Say what you did not check.** A rule that needs a browser and was not run goes under Not verified. Reading the code is not a pass for it.
@@ -60,7 +60,7 @@ Reads motion code and tells the truth about it: what breaks the rules, how badly
 
 ### Step 1: Check the tools and fix the scope
 
-**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Point the user to the setup-chimp skill for install steps.
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Give the minimum version where there is one. If the setup-chimp skill is available, point the user to it for install steps.
 
 Turn the input into a file list. For a diff, `git diff --name-only --diff-filter=d <base>`; keep `.tsx`, `.jsx`, `.ts`, `.js` and `.css`. For a route, read the page and follow its imports one level for components that animate. If nothing is left, report an empty scope and stop. Note the count.
 
@@ -72,8 +72,10 @@ Use the level the user stated in this request, if any, and say in the report hea
 
 Find the CSS entry file first (`app/globals.css`, `src/app/globals.css` or `styles/globals.css`). Then run:
 
+`<skill dir>` is the folder that holds this `SKILL.md`. Run the command from the project, and give the script's full path:
+
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/motion/scripts/check_motion.py <paths> --level <level> --globals <css entry> --waive <code> --approve <library>
+python3 "<skill dir>/scripts/check_motion.py" <paths> --level <level> --globals <css entry> --waive <code> --approve <library>
 ```
 
 Drop `--globals` when there is no CSS entry file. Add `--waive` once per error code the user approved (the script waives every instance of that code in the scan; to waive one element, scan its file alone with the waiver and the rest without it) and `--approve` once per approved library. Only errors can be waived. After the run, each `--waive` code must appear in a WAIVED line; if it does not (a warning code, or a typo), tell the user and list it as not applied. A warning the user accepts goes under Dismissed warnings. A diff counts as one scan: `M012` adds up across the whole diff.
@@ -86,7 +88,7 @@ Open the file at each `file:line`. For each `WARN`, decide whether it is a real 
 
 ### Step 5: Check what a script cannot
 
-Read the code for each item. For each, write a finding, or write "code read, no miss". A rule marked "manual, procedure X" in [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) is also listed under Not verified, with its procedure, unless a browser ran it.
+Read the code for each item. For each, write a finding, or write "code read, no miss". A rule marked "manual, procedure X" in [rules.md](references/rules.md) is also listed under Not verified, with its procedure, unless a browser ran it.
 
 - **Focus (Q2).** Is the focus ring animated, delayed or removed? Can an element that is hidden or leaving still take focus? Does a popup return focus to its trigger?
 - **Keyboard paths (S8).** Does arrow-key movement animate like the pointer? Is a many-times-a-day keyboard action animated?
@@ -164,10 +166,14 @@ One file: `.agent/motion-review.md` (or the next free name, or the path the user
 
 ## Bundled resources
 
-Shared files (rules, levels, check script) are in the plugin's `motion` folder and are linked above.
-
 | File | Load when |
 |---|---|
+| [references/rules.md](references/rules.md) | The motion rules: before any other step |
+| [references/levels.md](references/levels.md) | The limits for calm, expressive and showpiece |
+| [references/tokens.md](references/tokens.md) | What each token is for |
+| [assets/tokens.css](assets/tokens.css) | The token block, to install or compare |
+| [scripts/check_motion.py](scripts/check_motion.py) | The check step |
+| [references/NOTICE.md](references/NOTICE.md) | Only if asked where the rules come from |
 | [references/report-format.md](references/report-format.md) | Steps 6 and 7, always: the skeleton, the columns, the ranking, the owners and the verdict rule |
 
 ## Troubleshooting
@@ -182,7 +188,7 @@ Shared files (rules, levels, check script) are in the plugin's `motion` folder a
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, stop and ask the user to set up Python (setup-chimp has the steps).
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python 3.8 or newer (setup-chimp, if available, has the steps).
 
 **Error:** the script exits with code 2.
 **Cause:** a bad `--level`, or nothing to scan (for example a diff of only deleted files).

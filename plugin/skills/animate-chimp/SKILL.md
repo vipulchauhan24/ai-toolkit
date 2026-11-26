@@ -17,7 +17,7 @@ license: MIT
 compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: motion
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep Skill
 ---
@@ -51,7 +51,7 @@ No animation library. Motion comes from CSS transitions and keyframes, Tailwind 
 
 ## Critical rules
 
-- **Read the rules first.** Load [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) and [tokens.md](${CLAUDE_PLUGIN_ROOT}/motion/tokens.md) before writing code. A Q rule miss is a bug.
+- **Read the rules first.** Load [rules.md](references/rules.md) and [tokens.md](references/tokens.md) before writing code. A Q rule miss is a bug.
 - **Never invent a value.** Easing, duration, scale, travel and blur come from the tokens. A value the tokens lack is a question for the user, not a guess.
 - **Never remove or replace another animation library.** If the target uses one, stop and report it. A new library needs the user's approval: name the need, the library and the cost, and wait.
 - **Change only the target.** Do not restyle neighbouring components or reformat files.
@@ -62,7 +62,7 @@ No animation library. Motion comes from CSS transitions and keyframes, Tailwind 
 
 ### Step 1: Check the tools and the project
 
-**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Point the user to the setup-chimp skill for install steps.
+**Tools first.** Before reading or writing anything, run `python3 --version` (Windows: `py -3 --version`). If Python 3.8 or newer is not there, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not check by hand, and change no file. The same applies to any other tool the task needs (for example `git`, `node` or `npm`). Give the minimum version where there is one. If the setup-chimp skill is available, point the user to it for install steps.
 
 Read `package.json`. Confirm `next`, `react` and `tailwindcss` (version 4). `@base-ui/react` is needed only for the Base UI recipes (popover, tooltip, menu, select, dialog, disclosure, tabs, toast): without it, continue with the others and stop for those.
 
@@ -72,7 +72,7 @@ Read `package.json`. Confirm `next`, `react` and `tailwindcss` (version 4). `@ba
 
 ### Step 2: Read the level
 
-Look in `.agent/DESIGN.md` (or a `DESIGN.md` in the project root) for the line "Motion level:" in Elevation & Depth. That wins. With none, use expressive and say so. A level the user names in the request applies only to the target, unless they confirm it is a project-wide change; do not rewrite the token block for a one-element request. The level sets the budgets in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md).
+Look in `.agent/DESIGN.md` (or a `DESIGN.md` in the project root) for the line "Motion level:" in Elevation & Depth. That wins. With none, use expressive and say so. A level the user names in the request applies only to the target, unless they confirm it is a project-wide change; do not rewrite the token block for a one-element request. The level sets the budgets in [levels.md](references/levels.md).
 
 ### Step 3: Gate: should it move?
 
@@ -89,9 +89,9 @@ If the gate says no and the user asked explicitly, build the shortest correct fo
 If Step 3 ended in no motion, skip this step. Otherwise find the CSS entry file (`app/globals.css`, `src/app/globals.css` or `styles/globals.css`; note the path, you use it in Step 7) and look for the marker `/* motion tokens v1 */` (expressive), or `/* motion tokens v1 calm */` or `/* motion tokens v1 showpiece */`. If there is no CSS entry file, ask where the Tailwind import lives.
 
 - Present, current version and the project's level: change nothing.
-- Missing: read [tokens.css](${CLAUDE_PLUGIN_ROOT}/motion/tokens.css) and insert it after `@import "tailwindcss";`. Do not touch any other rule in the file.
+- Missing: read [tokens.css](assets/tokens.css) and insert it after `@import "tailwindcss";`. Do not touch any other rule in the file.
 - Older version, or the marker names a different level than the project's level from Step 2 (`.agent/DESIGN.md`, or the default): replace the block with the current one. A level the user named only for this target is a choice for the reply; do not rewrite the block for it, and pass the project's level to the check.
-- Level other than expressive: apply the override table in [levels.md](${CLAUDE_PLUGIN_ROOT}/motion/levels.md): change the listed values, delete the two rows marked remove, and write the level into the first line.
+- Level other than expressive: apply the override table in [levels.md](references/levels.md): change the listed values, delete the two rows marked remove, and write the level into the first line.
 
 The recipes use the project's colour variables (`--color-primary`, `--color-border` and similar). Search the CSS entry file for them. If one a recipe needs is missing, ask which to use; do not invent one.
 
@@ -126,8 +126,10 @@ Edit the target only. Add motion, not design: do not add a hover colour, state o
 
 Run the script on every file you changed, and on the CSS entry file from Step 4. List each file once. Before a scroll-linked recipe, search the project for `animation-timeline` and include those files, so the scroll budget counts effects that already exist:
 
+`<skill dir>` is the folder that holds this `SKILL.md`. Run the command from the project, and give the script's full path:
+
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/motion/scripts/check_motion.py <changed files> <css entry file> --level <level> --globals <css entry file>
+python3 "<skill dir>/scripts/check_motion.py" <changed files> <css entry file> --level <level> --globals <css entry file>
 ```
 
 On Windows use `py -3`. Fix every `ERROR` in code you wrote. A finding in code you did not write (the user's own CSS, a `tw-animate-css` import) is reported in the reply, not fixed: do not change files outside the target. Look at every `WARN`; keep a warning only when the code is right as written, and say so in the reply. Run it again until it prints `OK` and every warning is reviewed. If the same `ERROR` survives two reruns, stop and report it: do not loop, and do not waive it yourself. 
@@ -142,7 +144,7 @@ Say, in this order and briefly:
 2. The gate: frequency tier, purpose, and the result.
 3. The recipe used and the files changed.
 4. The tokens used.
-5. That typecheck and lint were not run by this skill. What to check by eye: the procedures from the recipe, from [rules.md](${CLAUDE_PLUGIN_ROOT}/motion/rules.md) (F, I, J, L, and R for a load entrance with `cacheComponents`). Say plainly what you could not verify without a browser. If the recipe's **Browser status** is not "Seen" for the form you used, say that this code has not been proven in a browser.
+5. That typecheck and lint were not run by this skill. What to check by eye: the procedures from the recipe, from [rules.md](references/rules.md) (F, I, J, L, and R for a load entrance with `cacheComponents`). Say plainly what you could not verify without a browser. If the recipe's **Browser status** is not "Seen" for the form you used, say that this code has not been proven in a browser.
 
 ## Output
 
@@ -188,10 +190,16 @@ Edited components and, when needed, an updated `app/globals.css`. No new files u
 
 ## Bundled resources
 
-Shared files (rules, tokens, levels, check script) live in the plugin's `motion` folder and are linked above. The recipes below belong to this skill. Read only the one you need.
+Read only the recipe you need.
 
 | File | Load when |
 |---|---|
+| [references/rules.md](references/rules.md) | The motion rules: before any other step |
+| [references/levels.md](references/levels.md) | The limits for calm, expressive and showpiece |
+| [references/tokens.md](references/tokens.md) | What each token is for |
+| [assets/tokens.css](assets/tokens.css) | The token block, to install or compare |
+| [scripts/check_motion.py](scripts/check_motion.py) | The check step |
+| [references/NOTICE.md](references/NOTICE.md) | Only if asked where the rules come from |
 | [references/recipes/press.md](references/recipes/press.md) | Buttons, icon buttons and pressable cards |
 | [references/recipes/link.md](references/recipes/link.md) | Text links and hover colour |
 | [references/recipes/focus.md](references/recipes/focus.md) | Any focusable control, or a focus ring that is wrong |
@@ -220,7 +228,7 @@ Shared files (rules, tokens, levels, check script) live in the plugin's `motion`
 
 **Error:** `python3` is not found.
 **Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, stop and ask the user to set up Python (setup-chimp has the steps).
+**Solution:** try `py -3`. With none, stop and ask the user to set up Python 3.8 or newer (setup-chimp, if available, has the steps).
 
 **Error:** the popup grows from its centre, or from nothing.
 **Cause:** `origin-(--transform-origin)` is missing from the Popup, or the scale starts at 0.

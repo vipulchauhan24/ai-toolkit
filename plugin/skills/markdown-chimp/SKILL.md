@@ -15,7 +15,7 @@ license: MIT
 compatibility: Needs bash and Python 3.8 or newer (standard library only), on Linux, WSL, macOS, or Git Bash on Windows. If either is missing the skill stops and asks the user to set it up.
 metadata:
   author: vipulchauhan24
-  version: "0.0.2"
+  version: "0.0.3"
   category: editing
 allowed-tools: Bash(bash:*) Bash(python3:*) Bash(cp:*) Bash(git:*) Read Edit Write Glob Grep
 ---
@@ -66,8 +66,8 @@ If the target is missing, ask once. Do not guess a path.
 
 *   Bash and Python 3.8 or newer are required. If either is missing, stop: name
     what is missing, ask the user to set it up, wait, and write nothing. Never
-    install anything. Point the user to the setup-chimp skill for install
-    steps.
+    install anything. If the setup-chimp skill is available, point the user to it
+    for install steps.
 *   Formatting only. After a fix, the sequence of words in the file must be
     identical to the original. The one exception is a language name added to a
     code fence. Step 5 proves it with the script, and a failed check means undo
@@ -301,7 +301,7 @@ and rule, grouped by rule.
 **Error:** `bash: command not found`, or the shell is PowerShell or cmd.
 **Cause:** The skill needs bash, and this machine has none on the path.
 **Solution:** Stop and write nothing. Tell the user to run the skill from WSL or
-Git Bash. The setup-chimp skill has install steps.
+Git Bash. If available, the setup-chimp skill has install steps.
 
 **Error:** The script prints `CONTENT CHANGED` with a list of words.
 **Cause:** A fix reworded text, dropped a character, or a wrap split a token.

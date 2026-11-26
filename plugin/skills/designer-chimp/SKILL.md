@@ -17,7 +17,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the preset tool and the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: design
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---
@@ -75,7 +75,7 @@ Read [references/flavor-guide.md](references/flavor-guide.md) sections 1 to 3 an
 1. Read the whole input. A spec written by spec-chimp answers most of it: summary (1.1), users (2), user interface (3.3), presentation layer (4.2), accessibility (6). For a repo, read only what shows the design: theme and token files, the shared UI folder, one real screen. List the paths you read.
 2. Build a context card in your working notes: product in one sentence, primary user and how often they use it, the surface the agent builds first, one representative screen (its purpose, the decisions made there, an error state), platform, brand assets, existing tokens, feel words or references, accessibility needs.
 3. Pick the mode: **Create** (nothing exists), **Brand** (the user gave colors or fonts), **Extract** (a theme or style guide exists). Extract wins when both exist.
-4. Check Python first: `python3 --version` (Windows: `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing. Point the user to the setup-chimp skill for install steps.
+4. Check Python first: `python3 --version` (Windows: `py -3 --version`). If it is missing or older than 3.8, stop: name what is missing, ask the user to set it up, and wait. Do not install it, do not do the check by hand, and write nothing. Give the minimum version where there is one. If the setup-chimp skill is available, point the user to it for install steps.
 5. Output path: `.agent/DESIGN.md`. If it exists, use `.agent/DESIGN-2.md` and say so. Working files go under `.agent/` in the project root (the git top level, else the current directory), creating the folder if needed. If the project is a git repository and `.gitignore` has no `.agent/` line, add that line. A path the user names wins.
 
 ### Step 2: Fill the gaps, once

@@ -20,7 +20,7 @@ Scroll-linked effects (M012) are counted across everything scanned: scan one rou
 
 Scans .tsx, .jsx, .ts, .js and .css files; skips node_modules, .next, .git, dist and build.
 
-Codes (rules are in ../rules.md). Errors fail the run; warnings are findings to confirm.
+Codes (rules are in rules.md). Errors fail the run; warnings are findings to confirm.
     M001 error  transition: all / transition-all                          Q5
     M002 error  layout property animated (height only with panel variables)  Q4
     M003 error  ease-in on UI                                             Q10
@@ -52,9 +52,12 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# shared/motion/ keeps tokens.css beside scripts/; a skill keeps it in assets/.
 TOKENS_CSS = HERE.parent / "tokens.css"
+if not TOKENS_CSS.is_file():
+    TOKENS_CSS = HERE.parent / "assets" / "tokens.css"
 
-# Keep in step with ../levels.md (a test compares them).
+# Keep in step with levels.md (a test compares them).
 LEVELS = {
     "calm": {"max_ms": 300, "scroll_linked": 0, "bounce": 0.0, "route": False},
     "expressive": {"max_ms": 600, "scroll_linked": 1, "bounce": 0.2, "route": False},
@@ -560,7 +563,7 @@ def main(argv=None):
                     break
     if state["motion"] or state["token_refs"]:
         if not markers:
-            rep.warn(args.globals_path or str(files[0]), 1, "M011", "no motion token block found (/* motion tokens vN */); copy plugin/motion/tokens.css into app/globals.css (Q12)")
+            rep.warn(args.globals_path or str(files[0]), 1, "M011", "no motion token block found (/* motion tokens vN */); copy the tokens.css that ships with the motion skills into app/globals.css (Q12)")
         else:
             for name, version, mlevel in markers:
                 if current is not None and version < current:

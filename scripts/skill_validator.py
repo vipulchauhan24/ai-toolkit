@@ -16,9 +16,9 @@ What it checks (rule ids are printed next to each finding):
                  unknown fields
     Body         line and token budget, one H1, required sections, two or more examples, leftover
                  template placeholders, HTML comments, TODO markers
-    Files        every linked or mentioned file exists, no link leaves the skill folder (except
-                 ${CLAUDE_PLUGIN_ROOT}/ links, checked against the plugin root), every bundled
-                 file is mentioned in SKILL.md, references are one level deep, scripts parse
+    Files        every linked or mentioned file exists, no link leaves the skill folder, no file
+                 uses ${CLAUDE_PLUGIN_ROOT} (a skill must work on its own), every bundled file is
+                 mentioned in SKILL.md, references are one level deep, scripts parse
     Across       duplicate skill names, trigger phrases shared by two skills
 
 Severity: error (fails the run), warn (fails only with --strict), info (shown only with -v).
@@ -517,17 +517,13 @@ def validate_skill(skill_dir: Path, known_skills: set) -> SkillResult:
                 path_part = target.split("#", 1)[0]
                 if not path_part:
                     continue
-                if path_part.startswith("${CLAUDE_PLUGIN_ROOT}/"):
-                    # shared plugin files: resolved against the plugin root (two levels above the skill)
-                    shared = (skill_dir.parent.parent / path_part[len("${CLAUDE_PLUGIN_ROOT}/"):]).resolve()
-                    if not shared.exists():
-                        res.add(ERROR, "link-broken", f"linked plugin file does not exist: {path_part}", line=no)
-                    continue
+                if "CLAUDE_PLUGIN_ROOT" in path_part:
+                    continue  # reported by the plugin-root check below
                 resolved = (skill_dir / path_part).resolve()
                 try:
                     rel = resolved.relative_to(skill_dir.resolve()).as_posix()
                 except ValueError:
-                    res.add(WARN, "link-outside", f"link '{target}' leaves the skill folder", line=no)
+                    res.add(ERROR, "link-outside", f"link '{target}' leaves the skill folder", line=no)
                     continue
                 if not resolved.exists():
                     res.add(ERROR, "link-broken", f"linked file does not exist: {path_part}", line=no)
@@ -554,6 +550,15 @@ def validate_skill(skill_dir: Path, known_skills: set) -> SkillResult:
                 if target != rel and target.startswith("references/") and (skill_dir / target).exists():
                     res.add(WARN, "reference-chain", f"{rel} points to {target}; keep references one level deep (SKILL.md -> reference)", file=rel)
                     break
+
+    # a skill copied on its own has no plugin root
+    for f in [skill_dir / "SKILL.md"] + bundled:
+        content = f.read_text(encoding="utf-8", errors="replace")
+        for no, line in enumerate(content.splitlines(), 1):
+            if "CLAUDE_PLUGIN_ROOT" in line:
+                res.add(ERROR, "plugin-root", "uses CLAUDE_PLUGIN_ROOT, which breaks a skill installed on its own; bundle the file in the skill",
+                        file=f.relative_to(skill_dir).as_posix(), line=no)
+                break
 
     # ---- scripts
     for f in bundled:
