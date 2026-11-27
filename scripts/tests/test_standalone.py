@@ -30,7 +30,7 @@ class Standalone(unittest.TestCase):
         return Path(shutil.copytree(skill, self.alone / skill.name, ignore=shutil.ignore_patterns("__pycache__")))
 
     def test_skills_are_found(self):
-        self.assertGreaterEqual(len(SKILLS), 11)
+        self.assertGreaterEqual(len(SKILLS), 12)
 
     def test_each_copy_validates(self):
         for skill in SKILLS:

@@ -1,6 +1,6 @@
 # AI Toolkit
 
-A Claude Code plugin with 11 skills and 1 agent for writing and checking
+A Claude Code plugin with 12 skills and 1 agent for writing and checking
 project documents, adding motion to React and Next.js interfaces, and checking
 resumes.
 
@@ -14,7 +14,7 @@ Claude Code is required. The other tools depend on which skills you use.
 
 | Tool | Needed for |
 |---|---|
-| Python 3.8 or newer | The motion skills and `copywriter-chimp`, `designer-chimp`, `markdown-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
+| Python 3.8 or newer | The motion skills and `copywriter-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
 | `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
 | bash | `markdown-chimp` (on Windows, use WSL or Git Bash) |
@@ -126,6 +126,7 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
 | `spec-chimp` | Writes a specification from a brief, notes or a repository. Unknowns become open questions | "Turn this brief into a spec" | `.agent/<project>-spec.md` |
+| `planner-chimp` | Splits a spec into decisions, phases and tasks. Deployment and cloud work is always yours | "Break this spec into phases" | `.agent/<project>-plan.md` |
 | `designer-chimp` | Writes a `DESIGN.md` with design tokens and rules that coding agents can follow | "Create a design.md for this project" | `.agent/DESIGN.md` |
 | `copywriter-chimp` | Writes copy for sites and apps, using only the facts you give | "Write the copy for my landing page" | Chat reply or `.agent/<product>-copy.md` |
 | `reviewer-chimp` | Finds gaps in specs, skill files and articles (`.md`, `.txt`, `.pdf`, `.docx`) | "What is missing from this spec?" | `.agent/<name>.review.md` |
@@ -191,7 +192,9 @@ flowchart TD
     review --> gaps{Gaps that matter?}
     gaps -- Yes --> fix[Answer questions and fix the spec]
     fix --> review
-    gaps -- No --> ui{Has a visual interface?}
+    gaps -- No --> plan["planner-chimp<br/>phases and tasks"]
+    plan --> planreview["reviewer-chimp<br/>check the plan"]
+    planreview --> ui{Has a visual interface?}
 
     ui -- Yes --> design["designer-chimp<br/>write DESIGN.md"]
     design --> copy["copywriter-chimp<br/>write page and UI text"]
@@ -200,7 +203,8 @@ flowchart TD
     copy --> build[Build and test the project]
 
     build --> motion{"Needs motion, on the<br/>supported web stack?"}
-    motion -- No --> done([Done])
+    motion -- No --> ship["You: deploy and set up the cloud"]
+    ship --> done([Done])
     motion -- "One element" --> animate["animate-chimp"]
     motion -- "Several elements together" --> choreo["choreograph-chimp"]
     animate --> check["review-animations-chimp<br/>review the motion"]
@@ -208,11 +212,15 @@ flowchart TD
     check --> verdict{Verdict?}
     verdict -- "Block: one element" --> animate
     verdict -- "Block: several elements" --> choreo
-    verdict -- Approve --> done
+    verdict -- Approve --> ship
 ```
 
 The supported web stack for motion is React or Next.js (App Router) with Base UI
 and Tailwind CSS v4.
+
+If the plan review finds gaps that matter, fix the plan before you go on.
+Deployment and cloud tasks in the plan are yours, including any the plan needs
+before the build ends.
 
 `designer-chimp` saves to `.agent/DESIGN.md`, which no tool reads on its own.
 Before you build, tell your agent to read it, for example in `CLAUDE.md`.
@@ -253,7 +261,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 ```
 
 ```bash
-python3 -m unittest scripts/tests/test_motion.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
 ```
 
 ## License
