@@ -151,12 +151,50 @@ support three motion levels: `calm`, `expressive` (the default) and `showpiece`.
 
 ## A typical flow for a new project
 
-1.  `spec-chimp` turns your brief into a spec.
-2.  `reviewer-chimp` finds the gaps in it.
-3.  `designer-chimp` writes the `DESIGN.md`.
-4.  `copywriter-chimp` writes the page and UI text.
-5.  After the interface is built, `animate-chimp` and `choreograph-chimp` add
-    motion, and `review-animations-chimp` checks it.
+Use this order for software, a website or any other project. Skip the steps
+your project does not need. Boxes that name a skill use this toolkit; the rest
+is work for you and Claude Code.
+
+```mermaid
+flowchart TD
+    start([Brief, notes or repository]) --> spec["spec-chimp<br/>write the spec"]
+    spec --> review["reviewer-chimp<br/>find the gaps"]
+    review --> gaps{Gaps that matter?}
+    gaps -- Yes --> fix[Answer questions and fix the spec]
+    fix --> review
+    gaps -- No --> ui{Has a visual interface?}
+
+    ui -- Yes --> design["designer-chimp<br/>write DESIGN.md"]
+    design --> copy["copywriter-chimp<br/>write page and UI text"]
+    ui -- "No, but has user-facing text" --> copy
+    ui -- "No text either" --> build
+    copy --> build[Build and test the project]
+
+    build --> motion{"Needs motion, on the<br/>supported web stack?"}
+    motion -- No --> done([Done])
+    motion -- "One element" --> animate["animate-chimp"]
+    motion -- "Several elements together" --> choreo["choreograph-chimp"]
+    animate --> check["review-animations-chimp<br/>review the motion"]
+    choreo --> check
+    check --> verdict{Verdict?}
+    verdict -- "Block: one element" --> animate
+    verdict -- "Block: several elements" --> choreo
+    verdict -- Approve --> done
+```
+
+The supported web stack for motion is React or Next.js (App Router) with Base UI
+and Tailwind CSS v4.
+
+`designer-chimp` saves to `.agent/DESIGN.md`, which no tool reads on its own.
+Before you build, tell your agent to read it, for example in `CLAUDE.md`.
+
+These skills fit in at any point:
+
+*   `trimmer-chimp` tightens a spec or other `.md` or `.txt` file
+*   `markdown-chimp` formats Markdown files
+*   `setup-chimp` helps when a skill reports a missing tool
+
+`resume-chimp` is not part of this flow.
 
 ## Troubleshooting
 
