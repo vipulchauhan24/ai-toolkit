@@ -1,11 +1,12 @@
 # AI Toolkit
 
-A Claude Code plugin with 11 skills for writing and checking project documents,
-adding motion to React and Next.js interfaces, and checking resumes.
+A Claude Code plugin with 11 skills and 1 agent for writing and checking
+project documents, adding motion to React and Next.js interfaces, and checking
+resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.4.2
+*   Version: 0.5.0
 
 ## Requirements
 
@@ -149,6 +150,34 @@ support three motion levels: `calm`, `expressive` (the default) and `showpiece`.
 | `resume-chimp` | Checks a resume against 28 rules and suggests fixes. Add a job description to check the match | "Is my resume ready to send?" | `.agent/<name>.resume.md` |
 | `setup-chimp` | Finds missing tools and gives install commands. It installs nothing | "No module named docx" | Commands for you to run |
 
+## Agents
+
+| Agent | What it does | Result |
+|---|---|---|
+| `runner-chimp` | Runs one skill in the background, for you or an orchestrator | A status report: `DONE`, `NEEDS_INPUT`, `BLOCKED` or `FAILED` |
+
+Ask for it in plain words:
+
+```text
+Use runner-chimp to run reviewer-chimp on docs/payments-spec.md in the background
+```
+
+To call it from an orchestrator, use the agent type `ai-toolkit:runner-chimp`
+and give it:
+
+```text
+Skill: ai-toolkit:reviewer-chimp
+Task: Find the gaps in this spec
+Inputs: docs/payments-spec.md
+Project: /path/to/project
+```
+
+The agent cannot talk to you. When a skill has questions, it returns
+`NEEDS_INPUT`; send the answers back to the same agent to continue. Do not run
+two at once on skills that edit the same files.
+
+It comes with the plugin, not with a single copied skill.
+
 ## A typical flow for a new project
 
 Use this order for software, a website or any other project. Skip the steps
@@ -210,6 +239,7 @@ These skills fit in at any point:
 | Path | Contents |
 |---|---|
 | `plugin/skills/` | One folder per skill |
+| `plugin/agents/` | One file per agent |
 | `shared/motion/` | Source of the files copied into each motion skill |
 | `templates/skill-template.md` | Starting point for a new skill |
 | `scripts/` | Skill validator, sync script, spring tool and tests |

@@ -11,6 +11,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `.claude-plugin/marketplace.json` | The `chimp-lab` marketplace entry |
 | `plugin/.claude-plugin/plugin.json` | Plugin manifest |
 | `plugin/skills/` | One folder per skill |
+| `plugin/agents/` | One file per agent |
 | `shared/motion/` | Source of the files copied into each motion skill |
 | `templates/skill-template.md` | Starting point for a new skill |
 | `scripts/skill_validator.py` | Checks every skill |
@@ -77,6 +78,13 @@ standard library.
 1.  Edit the files in the skill's folder.
 2.  Raise `metadata.version` in its `SKILL.md`.
 3.  Run the checks, then try the skill in a session.
+
+## Agents
+
+Each file in `plugin/agents/` is one agent, found by the plugin without a
+manifest entry. The skill validator does not check agents, so run
+`claude plugin validate ./plugin` and try the agent in a session. Plugin agents
+ignore the `hooks`, `mcpServers` and `permissionMode` frontmatter fields.
 
 ## Check your changes
 
