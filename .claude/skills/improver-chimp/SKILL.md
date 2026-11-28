@@ -16,7 +16,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only). Runs inside the ai-toolkit repository.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.2"
   category: maintenance
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep
 ---
@@ -86,7 +86,8 @@ For each skill with open feedback:
 1. Read every feedback file for it in full, then the skill's `SKILL.md` and the files the
    feedback points to (a reference, a script, a template).
 2. Group the reports that share a cause. Name the cause as one of: unclear instruction,
-   missing rule, wrong fact, script bug, check too broad, check too narrow.
+   missing rule, wrong fact, script bug, check too broad, check too narrow, wasteful
+   reading (for token use: a file read in full, read twice, or read by many helpers).
 3. For a wrong fact about a library or service, check the official documentation and
    cite it. Do not change a fact from memory.
 4. Decide per group: change, or no change with the reason (one-off, user changed their

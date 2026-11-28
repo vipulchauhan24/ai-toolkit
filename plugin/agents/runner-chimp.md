@@ -81,6 +81,8 @@ Skill: <full skill name>
 Summary: <what happened, in one to three sentences>
 Files:
 - <absolute path>: <created or edited>
+Reads:
+- <file or command>: <approximate lines>, <times read>  (the five largest)
 Questions:
 1. <question> (default: <value>)
 Notes:

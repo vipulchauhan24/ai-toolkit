@@ -30,9 +30,9 @@ Status is one of: pending, running, waiting for you, done, skipped.
 
 ## Agents
 
-| Task or stage | Agent ID | Last status |
-| ------------- | -------- | ----------- |
-| T-001 | a1b2c3 | built |
+| Task or stage | Agent ID | Last status | Tokens | Tool uses | Largest reads |
+| ------------- | -------- | ----------- | ------ | --------- | ------------- |
+| T-001 | a1b2c3 | built | not reported | not reported | plan (300 lines, once) |
 
 ## Feedback written
 

@@ -156,13 +156,24 @@ class CollectFeedback(unittest.TestCase):
     def test_orchestrator_template_is_valid_feedback(self):
         template = (SKILL / "references" / "feedback-template.md").read_text(encoding="utf-8")
         filled = template.replace(
-            "| Kind | failed / wrong output / check misfired / user correction / rule broken / plan conflict |",
+            "| Kind | failed / wrong output / check misfired / user correction / rule broken / plan conflict / token use |",
             "| Kind | check misfired |").replace("| Severity | high / medium / low |", "| Severity | medium |")
         self.write("2026-11-28-coder-chimp-sort.md", filled)
         proc = run(COLLECT, ".", "--json", cwd=self.dir)
         self.assertEqual(proc.returncode, 0, proc.stdout)
         data = json.loads(proc.stdout)
         self.assertEqual(data["groups"]["coder-chimp"][0]["kind"], "check misfired")
+
+    def test_token_use_is_accepted(self):
+        self.write("2026-11-28-orchestrator-chimp-tokens.md",
+                   "# Feedback: token use\n\n| Field | Value |\n| -- | -- |\n| Skill | orchestrator-chimp |\n"
+                   "| Skill version | unknown |\n| Plugin version | unknown |\n| Date | 2026-11-28 |\n"
+                   "| Stage | Retrospective |\n| Kind | token use |\n| Severity | low |\n\n"
+                   "## What went wrong\n\nHelpers re-read the plan.\n")
+        proc = run(COLLECT, ".", "--json", cwd=self.dir)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["groups"]["orchestrator-chimp"][0]["kind"], "token use")
 
     def test_invalid_and_handled(self):
         self.write("bad.md", "# Notes\n\nnothing\n")

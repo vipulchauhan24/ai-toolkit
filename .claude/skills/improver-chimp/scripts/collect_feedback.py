@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 FIELDS = ("Skill", "Skill version", "Plugin version", "Date", "Stage", "Kind", "Severity")
-KINDS = ("failed", "wrong output", "check misfired", "user correction", "rule broken", "plan conflict")
+KINDS = ("failed", "wrong output", "check misfired", "user correction", "rule broken", "plan conflict", "token use")
 SEVERITY = {"high": 0, "medium": 1, "low": 2}
 
 
