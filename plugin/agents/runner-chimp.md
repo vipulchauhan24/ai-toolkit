@@ -59,6 +59,9 @@ not stop the run. Put it under Notes.
 
 ## Limits
 
+*   Run each shell command on its own, one per call: no `&&`, `;`, pipes, `cd`
+    or shell variables. Permission rules match single commands, so a chained call
+    is denied even when each part is allowed. Use absolute paths instead of `cd`.
 *   Never install software. If a tool or module is missing, return `BLOCKED`,
     name it and point to `setup-chimp`.
 *   If a tool call is denied, do not work around it. Return `BLOCKED` and name

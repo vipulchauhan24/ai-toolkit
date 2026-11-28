@@ -13,8 +13,8 @@ scope  lists changed files outside the task's Touches, and fails on any deployme
        pipeline, infrastructure or secret file, whatever the task says.
 
 Records are one Markdown file per task in --records (default: build/<plan name>/ next to the
-plan), each with a "| Status | ... |" row: done, needs-review, blocked or failed. Only done
-counts as finished.
+plan), each with a "| Status | ... |" row: done, built, blocked or failed. Only done counts
+as finished; built means the code is written and waits for the user's checks.
 
 Standard library only. Python 3.8 or newer.
 Exit 0: ready or in scope. Exit 1: not ready or out of scope. Exit 2: bad arguments.
@@ -189,8 +189,8 @@ def main():
         human = [t["id"] for t in open_ if t["owner"] == "human"
                  and all(status.get(d) == "done" for d in t["deps"])
                  and not [b for b in blockers(t["id"], phases, tasks, status) if b.startswith("waiting")]]
-        review = [tid for tid, s in status.items() if s == "needs-review"]
-        result = {"records": str(records), "ready": ready, "human": human, "needs_review": review,
+        review = sorted(tid for tid, s in status.items() if s == "built")
+        result = {"records": str(records), "ready": ready, "human": human, "built": review,
                   "done": sorted(t for t, s in status.items() if s == "done"), "total": len(tasks)}
         if args.json:
             print(json.dumps(result, indent=2))
@@ -202,7 +202,7 @@ def main():
             for tid in human:
                 print(f"HUMAN  {tid}: {tasks[tid]['task']} (the user does this, then confirms)")
             for tid in review:
-                print(f"REVIEW {tid}: built, waiting for the user to confirm its check")
+                print(f"BUILT  {tid}: waiting for the user to run its steps (and merge its branch)")
             if not (ready or human or review):
                 print("ALL DONE" if len(result["done"]) == len(tasks) else "NOTHING READY: run check on a task to see why")
         sys.exit(0 if ready else 1)

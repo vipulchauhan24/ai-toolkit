@@ -6,6 +6,8 @@
 | Date | <YYYY-MM-DD> |
 | Spec | <path of the source> |
 | Spec status | <draft / in review / approved / not stated> |
+| Parallel | <yes / no> |
+| Default branch | <branch name, or "none: not a git repository"> |
 
 ## Summary
 

@@ -12,6 +12,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `plugin/.claude-plugin/plugin.json` | Plugin manifest |
 | `plugin/skills/` | One folder per skill |
 | `plugin/agents/` | One file per agent |
+| `.claude/skills/improver-chimp/` | Maintainer skill that improves the skills from feedback. Not part of the plugin |
 | `shared/motion/` | Source of the files copied into each motion skill |
 | `templates/skill-template.md` | Starting point for a new skill |
 | `scripts/skill_validator.py` | Checks every skill |
@@ -20,6 +21,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/tests/test_motion.py` | Tests for the motion scripts |
 | `scripts/tests/test_architecture.py` | Tests for the architecture check script |
 | `scripts/tests/test_coder.py` | Tests for the coder-chimp task status and React check scripts |
+| `scripts/tests/test_orchestrator.py` | Tests for the orchestrator scripts and the feedback collector |
 | `scripts/tests/test_planner.py` | Tests for the plan check script |
 | `scripts/tests/test_standalone.py` | Tests that each skill works on its own |
 | `docs/anthropic-skills-guide/` | Reference notes on writing skills |
@@ -89,6 +91,25 @@ manifest entry. The skill validator does not check agents, so run
 `claude plugin validate ./plugin` and try the agent in a session. Plugin agents
 ignore the `hooks`, `mcpServers` and `permissionMode` frontmatter fields.
 
+## Improve the skills from feedback
+
+`orchestrator-chimp` writes a feedback file to a project's `.agent/feedback/`
+when a skill fails, a check misfires or you correct a skill's output. To use
+them:
+
+1.  Copy the files into `.agent/feedback-inbox/` in this repository.
+2.  In a session in this repository, ask: "Improve the skills from the feedback
+    inbox." `improver-chimp` groups the feedback, writes a proposal to
+    `.agent/improvements/`, and changes nothing until you approve.
+3.  Run the checks below, try the changed skills, and commit.
+
+`improver-chimp` lives in `.claude/skills/`, so it loads only in sessions in
+this repository and is never installed with the plugin. Validate it with:
+
+```bash
+python3 scripts/skill_validator.py --strict .claude/skills/improver-chimp
+```
+
 ## Check your changes
 
 Validate all skills. Errors and warnings both fail with `--strict`:
@@ -100,7 +121,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 Run the tests:
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
 ```
 
 Check that the motion copies match their source:

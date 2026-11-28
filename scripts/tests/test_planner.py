@@ -37,9 +37,12 @@ STEPS = """### T-004: Create the hosting project
 """
 
 
-def plan(rows=ROWS, steps=STEPS, not_planned="| None | - |", exempt="| None | - |"):
+def plan(rows=ROWS, steps=STEPS, not_planned="| None | - |", exempt="| None | - |", parallel="yes"):
+    header = ["| Field | Value |", "| -- | -- |"]
+    if parallel is not None:
+        header += [f"| Parallel | {parallel} |", "| Default branch | main |"]
     return "\n".join([
-        "# Notes - Plan", "",
+        "# Notes - Plan", "", *header, "",
         "## Summary", "", "One phase.", "",
         "## Decisions", "", "None", "",
         "## Phases", "",
@@ -86,6 +89,30 @@ class CheckPlan(unittest.TestCase):
         self.assertIn("| 1 | P1 | T-001, T-002 | - |", written)
         self.assertIn("| 2 | P1 | T-003 | T-004 |", written)
         self.assertEqual(self.rerun().returncode, 0)
+
+    def test_sequential_plan_runs_one_agent_task_per_wave(self):
+        proc = self.check(plan(parallel="no"))
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        written = (self.dir / "plan.md").read_text(encoding="utf-8")
+        self.assertIn("| 1 | P1 | T-001 | - |", written)
+        self.assertIn("| 2 | P1 | T-002 | T-004 |", written)
+        self.assertIn("one agent task at a time", written)
+
+    def test_parallel_plan_names_the_default_branch(self):
+        self.check(plan())
+        self.assertIn("made from\n`main`", (self.dir / "plan.md").read_text(encoding="utf-8"))
+
+    def test_shared_files_never_run_alongside_another_task(self):
+        rows = [ROWS[0].replace("src/store.py (new)", "package.json"), *ROWS[1:]]
+        self.check(plan(rows))
+        written = (self.dir / "plan.md").read_text(encoding="utf-8")
+        self.assertIn("| 1 | P1 | T-001 | - |", written)
+        self.assertIn("| 2 | P1 | T-002 | T-004 |", written)
+
+    def test_parallel_row_is_required(self):
+        proc = self.check(plan(parallel=None))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("Parallel", proc.stdout)
 
     def test_run_order_must_be_written(self):
         proc = self.check(plan(), "--spec", "spec.md")

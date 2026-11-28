@@ -3,7 +3,8 @@ name: planner-chimp
 description: >-
   Turns a spec or written requirements into a build plan: the open technical
   decisions, phases that each end in something that runs, small tasks with
-  dependencies, files touched and a done check, and the order they can run in.
+  dependencies, files touched and a done check, and the order they can run in,
+  with optional parallel tasks on separate git branches.
   Deployment and cloud setup are always assigned to a human, with steps to
   follow. A check script proves every requirement is covered. Use when the user
   says "plan this project", "break this spec into phases", "split this into
@@ -16,9 +17,9 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: planning
-allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
+allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git rev-parse:*) Bash(git symbolic-ref:*) Bash(git branch:*) Read Write Edit Glob Grep Skill
 ---
 
 # Planner Chimp
@@ -50,6 +51,8 @@ and tasks, and says who does each task.
 | Spec | Yes | A `.md` or `.txt` spec or requirements file, or pasted requirements. spec-chimp output is best. If there is only a one-line idea, point to spec-chimp and stop. |
 | Architecture | No | An architect-chimp document. Default: the `.agent/*-architecture.md` made from this spec, if there is one. |
 | Repo | No | An existing codebase, read for its structure, stack and commands. |
+| Parallel | No | `yes` or `no`. Default: `no`. With `yes`, independent tasks run at the same time, each on its own git branch. Needs a git repository with at least one commit. |
+| Default branch | No | The branch task branches start from and merge into. Default: found from git (Step 1). |
 | Output path | No | Default: `.agent/<project-slug>-plan.md`. |
 | Quiet | No | The user or caller says "no questions". Gaps become open questions. |
 
@@ -89,6 +92,17 @@ and tasks, and says who does each task.
    (the git top level, else the current directory), creating the folder if
    needed. If the project is a git repository and `.gitignore` has no `.agent/`
    line, add that line.
+5. With Parallel `yes`, check git:
+   - `git rev-parse --is-inside-work-tree` must print `true`, and
+     `git rev-parse --verify HEAD` must succeed (there is a first commit).
+   - If either fails, ask the user once to set it up, with the commands:
+     `git init`, `git add -A`, `git commit -m "Initial commit"`. If they do,
+     check again. If they decline, or no reply is possible, set Parallel to `no`
+     and warn in the plan's Summary and in the reply that tasks will run one at
+     a time because there is no git repository.
+   - Find the default branch: `git symbolic-ref --short refs/remotes/origin/HEAD`
+     (drop the `origin/` part), else the branch of that name among `main` and
+     `master` in `git branch --list`, else ask. A Default branch input wins.
 
 ### Step 2: List what must be settled
 
@@ -142,6 +156,28 @@ Tasks:
 - `Done when` is a command, test or visible result, with the expected outcome.
 - `Requirements` lists the IDs the task serves, or `-` for groundwork.
 
+Parallel tasks (only with Parallel `yes`):
+
+- Two tasks can run at the same time only if neither needs the other's result
+  and their `Touches` do not overlap. The check script groups them into waves.
+- The real link between frontend and backend, or between code and database, is
+  a contract. Make a **contract task** first: the API shape, shared types or the
+  database schema, as a file. The parallel tasks then depend only on it, for
+  example the API endpoints, the screens against a mock of the API, and the
+  migration.
+- Make an **integration task** that depends on the parallel tasks: wire the
+  screens to the real API, and give it the end-to-end Done when.
+- Put package changes, lockfiles, shared config and migrations in a **groundwork
+  task** before the parallel ones. The check script never runs a task that
+  touches them alongside another agent task, because those files cause merge
+  conflicts.
+- Each agent task becomes one branch made from the default branch, and the next
+  wave starts only after the user has merged the whole wave. Prefer a few wide
+  waves to many narrow ones.
+
+With Parallel `no`, plan as usual. The check script runs one agent task at a
+time.
+
 Owner:
 
 - `deploy` and `cloud` types are always `human`.
@@ -180,7 +216,8 @@ say so. Then run the Step 5 command once more.
 Reply with this and nothing more:
 
 ```text
-Wrote <path>: <n> phases, <n> agent tasks, <n> human tasks. Checks passed.
+Wrote <path>: <n> phases, <n> agent tasks, <n> human tasks, <n> waves. Checks passed.
+Parallel: <yes, on branches from <default branch> / no, with the reason>
 Yours to do (deployment, cloud and other human work):
 - T-<n>: <title> (needed before <task or phase>)
 Approve before the build:

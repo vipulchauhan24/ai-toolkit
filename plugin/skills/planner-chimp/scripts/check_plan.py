@@ -13,8 +13,10 @@ Checks (errors fail the run, warnings do not):
     - every requirement (from --spec, else from the plan) has a task or a row in "Not planned",
       and no "must" requirement is left unplanned
 
---write-order rewrites the "Run order" section. Tasks share a wave only when they are in the same
-phase, none depends on another, and their "Touches" paths do not overlap.
+--write-order rewrites the "Run order" section. With "| Parallel | yes |" in the header, agent
+tasks share a wave only when they are in the same phase, none depends on another, their "Touches"
+paths do not overlap, and none touches a shared file (package manifests, lockfiles, root config,
+migrations). With "| Parallel | no |", each wave has one agent task.
 
 Standard library only. Python 3.8 or newer.
 Exit 0: no errors. Exit 1: errors found. Exit 2: bad arguments or unreadable file.
@@ -36,6 +38,16 @@ TASK_ID_RE = re.compile(r"^T-\d+$")
 PHASE_ID_RE = re.compile(r"^P\d+$")
 REQ_RE = re.compile(r"\b(?:NFR|FR)-\d+\b")
 PLACEHOLDER_RE = re.compile(r"<(?!br\s*/?>)[A-Za-z\"][^<>\n]*>")
+
+# Files that cause merge conflicts when two branches change them.
+SHARED_RE = re.compile(
+    r"(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|"
+    r"yarn\.lock|bun\.lockb?|requirements[^/]*\.txt|pyproject\.toml|poetry\.lock|uv\.lock|Pipfile(\.lock)?|"
+    r"go\.(mod|sum)|Cargo\.(toml|lock)|Gemfile(\.lock)?|composer\.(json|lock)|tsconfig[^/]*\.json|"
+    r"(next|vite|tailwind|postcss|eslint|jest|vitest|drizzle|webpack|babel)\.config\.[a-z]+|\.eslintrc[^/]*|"
+    r"\.env\.example|schema\.prisma|migrations?)(/|$)",
+    re.I,
+)
 
 # Words that mark work on an environment, a cloud account or a release.
 INFRA_RE = re.compile(
@@ -142,7 +154,11 @@ def overlap(a, b):
     return False
 
 
-def run_order(phases, tasks):
+def shared(touches):
+    return any(SHARED_RE.search(re.sub(r"\s*\(new\)$", "", t.strip())) for t in touches)
+
+
+def run_order(phases, tasks, parallel=True):
     """Return rows (wave, phase, agent task IDs, human task IDs)."""
     rows, done, wave = [], set(), 0
     for phase in phases:
@@ -151,12 +167,14 @@ def run_order(phases, tasks):
             ready = [t for t in left if all(d in done for d in t["deps"])]
             if not ready:
                 break
-            picked, paths = [], []
+            picked, paths, solo = [], [], False
             for t in ready:
                 if t["owner"] == "agent":
-                    if paths and overlap(paths, t["touches"]):
+                    alone = not parallel or shared(t["touches"])
+                    if paths and (solo or alone or overlap(paths, t["touches"])):
                         continue
-                    paths += t["touches"]
+                    paths += t["touches"] or [""]
+                    solo = alone
                 picked.append(t)
             wave += 1
             agent = ", ".join(t["id"] for t in picked if t["owner"] == "agent") or "-"
@@ -167,14 +185,24 @@ def run_order(phases, tasks):
     return rows
 
 
-def write_order(path, text, rows):
+def write_order(path, text, rows, parallel, branch):
     lines = text.splitlines()
     start = next(i for i, l in enumerate(lines) if re.fullmatch(r"##\s+Run order\s*", l, re.I))
     end = next((i for i in range(start + 1, len(lines)) if re.match(r"#{1,2}\s", lines[i])), len(lines))
-    block = [
-        "",
-        "Waves run top to bottom. Agent tasks in one wave can run at the same time.",
-        "A wave with a human task is finished only when the human says so.",
+    if parallel:
+        intro = [
+            "Waves run top to bottom. Each agent task runs on its own branch, made from",
+            f"`{branch}`, and agent tasks in one wave run at the same time. Merge every",
+            f"branch of a wave into `{branch}`, and update your local `{branch}`, before the",
+            "next wave starts. A wave with a human task is finished only when the human",
+            "says so.",
+        ]
+    else:
+        intro = [
+            "Waves run top to bottom, one agent task at a time in the working folder. A",
+            "wave with a human task is finished only when the human says so.",
+        ]
+    block = [""] + intro + [
         "",
         "| Wave | Phase | Agent tasks | Human tasks |",
         "| ---- | ----- | ----------- | ----------- |",
@@ -338,14 +366,23 @@ def main():
             errors.append(f"ERROR: {r} is used by a task but is not a requirement in the source")
 
     # Dependency loops, and the order tasks can run in
-    rows = run_order(phase_order, tasks)
+    head = "\n".join(text.splitlines()[:40])
+    pm = re.search(r"^\|\s*Parallel\s*\|\s*([^|]*?)\s*\|", head, re.M | re.I)
+    bm = re.search(r"^\|\s*Default branch\s*\|\s*([^|]*?)\s*\|", head, re.M | re.I)
+    parallel = bool(pm) and pm.group(1).lower().startswith("yes")
+    branch = bm.group(1).strip("` ") if bm else ""
+    if not pm or not re.match(r"(yes|no)\b", pm.group(1), re.I):
+        errors.append("ERROR: the header needs a '| Parallel | yes |' or '| Parallel | no |' row")
+    if parallel and (not branch or branch.lower().startswith("none")):
+        errors.append("ERROR: Parallel is yes, so the header needs '| Default branch | <name> |'")
+    rows = run_order(phase_order, tasks, parallel)
     placed = {i.strip() for _, _, a, h in rows for i in (a + "," + h).split(",")}
     stuck = [t for t in tasks if t not in placed and tasks[t]["phase"] in phases]
     if stuck:
         errors.append(f"ERROR: these tasks can never start (dependency loop or missing task): {', '.join(stuck)}")
 
     if not errors and args.write_order:
-        write_order(args.plan, text, rows)
+        write_order(args.plan, text, rows, parallel, branch)
     elif not errors:
         body = "\n".join(l for _, l in order_heading["body"])
         written = [tuple(cells(l)) for l in body.splitlines() if re.match(r"\|\s*\d", l.strip())]

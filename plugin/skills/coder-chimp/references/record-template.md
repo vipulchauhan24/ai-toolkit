@@ -2,18 +2,28 @@
 
 | Field | Value |
 | ----- | ----- |
-| Status | done |
+| Status | built |
 | Date | YYYY-MM-DD |
 | Plan | .agent/example-plan.md |
 | Owner | agent |
+| Branch | coder/T-001 at abc1234, or "working folder" |
 
 ## Done when
 
 The check from the plan, word for word.
 
+## Steps for you
+
+Run in: the project folder, or the worktree folder in branch mode.
+
+1. `npm install zod` (only if a package was added)
+2. `npm test -- notes`: the new test "rejects an empty note" passes
+3. `npm test`: all tests pass
+4. `npm run lint` and `npm run typecheck`: no errors
+
 ## Result
 
-What was run to prove it, and what it printed or showed.
+Filled when the user reports back: "Confirmed by the user on YYYY-MM-DD", or what failed.
 
 ## Files
 
@@ -25,13 +35,12 @@ What was run to prove it, and what it printed or showed.
 
 None
 
-## Checks
+## Automatic checks
 
-| Check | Command | Result |
-| ----- | ------- | ------ |
-| Done when | npm test -- example | passed |
-| Tests | npm test | passed |
-| React check | python3 scripts/check_react.py ... | 0 findings |
+| Check | Result |
+| ----- | ------ |
+| React check | 0 findings |
+| Scope | no problems |
 
 ## React rules
 

@@ -1,12 +1,12 @@
 # AI Toolkit
 
-A Claude Code plugin with 14 skills and 1 agent for writing and checking
+A Claude Code plugin with 15 skills and 1 agent for writing and checking
 project documents, adding motion to React and Next.js interfaces, and checking
 resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.7.0
+*   Version: 0.8.0
 
 ## Requirements
 
@@ -14,11 +14,11 @@ Claude Code is required. The other tools depend on which skills you use.
 
 | Tool | Needed for |
 |---|---|
-| Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
+| Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `orchestrator-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
 | `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
 | bash | `markdown-chimp` (on Windows, use WSL or Git Bash) |
-| git | Installing from GitHub, and reviewing a diff with `review-animations-chimp` |
+| git | Installing from GitHub, reviewing a diff with `review-animations-chimp`, and parallel branches in `planner-chimp` and `orchestrator-chimp` |
 
 The motion skills are written for Next.js 16.4 (App Router), React 19.3,
 Tailwind CSS 4.3 and `@base-ui/react` 1.9. Running your own project needs
@@ -138,7 +138,8 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
-| `coder-chimp` | Builds one plan task in your stack, runs its check and the tests, and records the result. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
+| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Stops for your approvals, tasks and merges | "Run this project" | `.agent/run/<project>.md` and checklists |
+| `coder-chimp` | Builds one plan task in your stack and lists the tests, lint and build for you to run. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
 
 ### Motion
 
@@ -210,9 +211,14 @@ flowchart TD
     ui -- "No text either" --> build
     copy --> build["coder-chimp<br/>build one task, then the next"]
 
-    build --> motion{"Needs motion, on the<br/>supported web stack?"}
-    motion -- No --> ship["You: deploy and set up the cloud"]
-    ship --> done([Done])
+    build --> yours["You: run the listed checks,<br/>merge branches"]
+    yours --> more{More tasks?}
+    more -- Yes --> build
+    more -- No --> motion{"Needs motion, on the<br/>supported web stack?"}
+    motion -- No --> finish["You: review and verify<br/>from the checklists"]
+    finish --> ship["You: deploy and set up the cloud"]
+    ship --> retro["Feedback files for<br/>what went wrong"]
+    retro --> done([Done])
     motion -- "One element" --> animate["animate-chimp"]
     motion -- "Several elements together" --> choreo["choreograph-chimp"]
     animate --> check["review-animations-chimp<br/>review the motion"]
@@ -220,20 +226,50 @@ flowchart TD
     check --> verdict{Verdict?}
     verdict -- "Block: one element" --> animate
     verdict -- "Block: several elements" --> choreo
-    verdict -- Approve --> ship
+    verdict -- Approve --> finish
 ```
 
 The supported web stack for motion is React or Next.js (App Router) with Base UI
 and Tailwind CSS v4.
 
 If the plan review finds gaps that matter, fix the plan before you go on.
-`coder-chimp` stops at tasks the plan gives to you. Do them, tell it they are
-done, and it carries on. It does not commit unless you ask.
+`coder-chimp` does not run your tests, lint or build. After each task it lists
+the exact steps; run them, then tell it the task passed. It also stops at tasks
+the plan gives to you.
 Deployment and cloud tasks in the plan are yours, including any the plan needs
 before the build ends.
 
 `designer-chimp` saves to `.agent/DESIGN.md`, which no tool reads on its own.
 Before you build, tell your agent to read it, for example in `CLAUDE.md`.
+
+## Run the whole flow
+
+`orchestrator-chimp` runs the flow above for you. Ask it to start a project and
+it saves a blank input file to `.agent/orchestrator-input.md`. Fill it in and
+give it back:
+
+```text
+Here is my project input: .agent/orchestrator-input.md
+```
+
+The input file sets:
+
+*   **The profile:** `full` runs every stage. `standard` skips architecture and
+    motion. `quick` builds a task list you write in the file. `custom` lets you
+    turn each stage on or off.
+*   **Parallel branches:** with `yes`, `planner-chimp` groups independent tasks,
+    such as an API and the screens that use it, after a task that fixes the
+    contract between them. Each task runs in its own git worktree, on a branch
+    made from your default branch, and is committed there. You push, open pull
+    requests and merge, in the order it suggests. The next wave starts only
+    after the branches are merged and your local default branch is up to date.
+    Without a git repository it asks you to run `git init`, or plans every task
+    one at a time.
+*   **Approvals** after the spec, the architecture and the plan.
+
+It keeps its state in `.agent/run/`, so "continue the project" picks up where it
+stopped. When something goes wrong, it writes a short feedback file to
+`.agent/feedback/`. Nothing is sent anywhere.
 
 These skills fit in at any point:
 
@@ -271,7 +307,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 ```
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
 ```
 
 ## License

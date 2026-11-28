@@ -67,7 +67,7 @@ class TaskStatus(unittest.TestCase):
         proc = self.status("check", "plan.md", "--task", "T-002")
         self.assertEqual(proc.returncode, 1)
         self.assertIn("waiting for T-001", proc.stdout)
-        self.record("T-001", "needs-review")
+        self.record("T-001", "built")
         self.assertEqual(self.status("check", "plan.md", "--task", "T-002").returncode, 1)
         self.record("T-001", "done")
         self.assertEqual(self.status("check", "plan.md", "--task", "T-002").returncode, 0)
