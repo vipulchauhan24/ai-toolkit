@@ -17,6 +17,8 @@ Claude Code is required. The other tools depend on which skills you use.
 | Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `orchestrator-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
 | `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
+| npm and network access | Looking up package versions in `planner-chimp` and `coder-chimp`, for npm projects |
+| curl, unzip and network access | Downloading fonts and other free assets in `coder-chimp` |
 | bash | `markdown-chimp` (on Windows, use WSL or Git Bash) |
 | git | Installing from GitHub, reviewing a diff with `review-animations-chimp`, and parallel branches in `planner-chimp` and `orchestrator-chimp` |
 

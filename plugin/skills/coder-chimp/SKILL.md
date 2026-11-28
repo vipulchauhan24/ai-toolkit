@@ -15,12 +15,12 @@ description: >-
   animate-chimp or choreograph-chimp), not for reviewing code (use
   code-review), and not for deploying or cloud setup.
 license: MIT
-compatibility: Needs Python 3.8 or newer (standard library only) for its two check scripts; without it the skill stops and asks the user to set it up. The user runs the project's own tools, such as Node.js and its package manager.
+compatibility: Needs Python 3.8 or newer (standard library only) for its two check scripts; without it the skill stops and asks the user to set it up. Tasks that download assets also need curl, unzip for archives, and network access. The user runs the project's own tools, such as Node.js and its package manager.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: building
-allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git status:*) Bash(git diff:*) Bash(git rev-parse:*) Read Write Edit Glob Grep Skill
+allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git status:*) Bash(git diff:*) Bash(git rev-parse:*) Read Write Edit Glob Grep Skill
 ---
 
 # Coder Chimp
@@ -60,7 +60,20 @@ project's tests and tools; this skill does not.
   rules and are denied. In branch mode, run git as `git -C <worktree> ...`.
 - **Never run the project's checks.** Do not run its tests, lint, type check, build, dev
   server, package installs or database migrations. Write them as "Steps for you" with
-  the exact commands. The two scripts of this skill are the only commands to run.
+  the exact commands. The only commands to run are this skill's two scripts, the git commands
+  this file names, read-only version lookups, and the downloads described below.
+- **Look versions up yourself.** When the task needs a package version the plan does
+  not give, run `npm view <package> version`, or the ecosystem's own read-only query.
+  Never ask the user to do it and never write a version from memory. If the lookup
+  fails, stop as `blocked` and say why.
+- **Download free assets yourself** when the task needs a font, icon set or similar
+  file in the repository. Use only the publisher's official source over HTTPS, one
+  `curl --fail --location --output <file> <url>` per file. Read the license first: it
+  must allow this use at no cost, and it is saved beside the files. Unpack an archive
+  with `unzip` into a new empty temporary folder and copy only the files needed. Never
+  run anything downloaded. Record each source URL. Stop as `blocked` if it needs a
+  payment, account, sign-in or accepting terms, if the license is unclear, if the
+  format the task names is not offered, or if the download fails or is denied.
 - **Never do human work.** Refuse a task whose Owner is `human` or whose Type is `deploy`
   or `cloud`. Never run a deploy, infrastructure or cloud command, never create or change
   pipeline, container or infrastructure files, and never point anything at a hosted

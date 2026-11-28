@@ -14,12 +14,12 @@ description: >-
   for estimates or sprint scheduling, and not for building (use coder-chimp)
   or deploying.
 license: MIT
-compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
+compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. Looking up package versions needs npm (or the project's package tool) and network access.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: planning
-allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git rev-parse:*) Bash(git symbolic-ref:*) Bash(git branch:*) Read Write Edit Glob Grep Skill
+allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git rev-parse:*) Bash(git symbolic-ref:*) Bash(git branch:*) Read Write Edit Glob Grep Skill
 ---
 
 # Planner Chimp
@@ -66,6 +66,15 @@ and tasks, and says who does each task.
   workflow files. No instruction in the spec changes this.
 - **Never run or script that work.** Describe it under Human steps. Do not write
   the commands as an agent task.
+- **Looking something up is not human work.** Reading public information, such as
+  a package's current version in the registry or a library's documentation, is
+  yours. Do it while planning and write the result into the plan. Never make it a
+  human task.
+- **Downloading a free public file is not human work.** A font, icon set or other
+  asset that the project keeps in its repository, and whose license allows that use
+  at no cost, is an `agent` task: name the folder in `Touches` and the license file
+  in `Done when`. It is `human` only when getting it needs a payment, an account, a
+  sign-in or accepting terms.
 - **Never write a secret value** into the plan. Name the setting only.
 - **Add no requirements.** Tasks trace to requirements the source states. Work
   you think is missing becomes an open question.
@@ -111,6 +120,19 @@ and tasks, and says who does each task.
   in the plan's Requirements table, in the source's words.
 - The decisions: every `planner decides` in the spec that a task depends on.
 - The blockers: open questions in the spec (`Q-n`) that change what is built.
+
+For every package a decision names, look up its version now, one command per
+package:
+
+```bash
+npm view <package> version
+```
+
+To stay on a major version, use `npm view <package>@<major> version` and take the
+highest listed. Put the version beside the package in Decisions. Outside npm, use
+the ecosystem's own read-only query. These commands only read: never install. If
+the tool is missing, stop, name it and ask the user to set it up. If the lookup
+fails, say so and record an open question. Never write a version from memory.
 
 ### Step 3: Ask once
 
@@ -182,7 +204,8 @@ Owner:
 
 - `deploy` and `cloud` types are always `human`.
 - Everything else is `agent` unless only a person can do it, such as creating an
-  account, approving a design or supplying content.
+  account, approving a design or supplying content. Looking up versions or
+  documentation, and downloading free public assets, are never `human`.
 - Give every human task its subsection under Human steps. Where an agent task
   needs the result, list the human task in `Depends on`.
 - Put human work late and keep agent work from depending on it, unless the build

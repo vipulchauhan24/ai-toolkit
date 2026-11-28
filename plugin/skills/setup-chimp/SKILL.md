@@ -13,7 +13,7 @@ license: MIT
 compatibility: Linux, WSL, macOS or Windows. Runs read-only checks and needs none of the tools it checks for. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.5"
+  version: "0.0.6"
   category: setup
 allowed-tools: Read
 ---
@@ -54,8 +54,9 @@ If a skill or error message named the tool, check only that one. If the user nam
 | pypdf | reviewer-chimp, `.pdf` input only | any |
 | bash | markdown-chimp (on Windows: WSL or Git Bash) | any |
 | git | review-animations-chimp when reviewing a diff; parallel branches in planner-chimp and orchestrator-chimp; markdown-chimp uses it to skip backups of tracked files | any |
+| curl and unzip | coder-chimp, only for tasks that download fonts or other free assets | any |
 | poppler | Optional. Only if reading a PDF in resume-chimp fails and the message names poppler or `pdftoppm` | any |
-| Node.js and npm | No skill script uses them. Only to run the user's own React or Next.js project that coder-chimp and the motion skills edit | Node 20.9 for Next.js 16 |
+| Node.js and npm | planner-chimp and coder-chimp use `npm view` to look up package versions. Also to run the user's own React or Next.js project | Node 20.9 for Next.js 16 |
 
 ### Step 2: Check
 
@@ -69,6 +70,8 @@ python3 -c "import docx"
 python3 -c "import pypdf"
 bash --version
 git --version
+curl --version
+unzip -v
 pdftoppm -v
 node --version
 npm --version
@@ -88,10 +91,12 @@ System tools:
 |---|---|---|---|---|
 | Python | `sudo apt update && sudo apt install python3` | `sudo dnf install python3` | `brew install python` | `winget install --id Python.Python.3.14` |
 | git (includes Git Bash on Windows) | `sudo apt install git` | `sudo dnf install git` | `brew install git` | `winget install --id Git.Git` |
+| curl and unzip | `sudo apt install curl unzip` | `sudo dnf install curl unzip` | Included with macOS | See below |
 | poppler | `sudo apt install poppler-utils` | `sudo dnf install poppler-utils` | `brew install poppler` | `winget install --id oschwartz10612.Poppler` |
 | Node.js and npm | See below | See below | `brew install node` | `winget install --id OpenJS.NodeJS.LTS` |
 
 - **Node.js on Linux and WSL:** distribution packages can be old. Send the user to <https://nodejs.org/en/download>, which gives current commands for a version manager. npm comes with Node.js.
+- **curl and unzip on Windows:** Windows 10 and newer include `curl`, and Git Bash includes `unzip`.
 - **Homebrew or winget missing:** point to <https://brew.sh>, or to the installers at <https://www.python.org/downloads/>, <https://git-scm.com/downloads> and <https://nodejs.org/en/download>.
 - **Other systems:** name the package and let the user use their package manager.
 
