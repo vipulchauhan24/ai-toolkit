@@ -18,6 +18,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/sync_shared.py` | Copies `shared/motion/` into the motion skills |
 | `scripts/spring_curve.py` | Developer tool that turns a spring into CSS |
 | `scripts/tests/test_motion.py` | Tests for the motion scripts |
+| `scripts/tests/test_architecture.py` | Tests for the architecture check script |
 | `scripts/tests/test_planner.py` | Tests for the plan check script |
 | `scripts/tests/test_standalone.py` | Tests that each skill works on its own |
 | `docs/anthropic-skills-guide/` | Reference notes on writing skills |
@@ -98,7 +99,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 Run the tests:
 
 ```bash
-python3 -m unittest scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
 ```
 
 Check that the motion copies match their source:

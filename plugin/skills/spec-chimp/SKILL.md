@@ -18,7 +18,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: writing
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---
@@ -39,7 +39,8 @@ The spec records requirements and decisions. It does not invent them: a fact the
 
 - Reviewing or attacking an existing spec -> use reviewer-chimp.
 - Making a spec shorter or less wordy -> use trimmer-chimp.
-- Splitting a spec into phases, choosing the stack or ordering the build -> use planner-chimp. The spec states constraints and open decisions; it does not settle them.
+- Choosing the stack, services or code pattern -> use architect-chimp. The spec states constraints and open decisions; it does not settle them.
+- Splitting a spec into phases or ordering the build -> use planner-chimp.
 - Building from the spec.
 - One-line tasks that need no document ("add a button").
 

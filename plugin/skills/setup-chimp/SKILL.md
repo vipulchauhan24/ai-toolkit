@@ -13,7 +13,7 @@ license: MIT
 compatibility: Linux, WSL, macOS or Windows. Runs read-only checks and needs none of the tools it checks for. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.2"
+  version: "0.0.3"
   category: setup
 allowed-tools: Read
 ---
@@ -49,7 +49,7 @@ If a skill or error message named the tool, check only that one. If the user nam
 
 | Tool | Needed by | Minimum |
 |---|---|---|
-| Python | animate-chimp, choreograph-chimp, review-animations-chimp, copywriter-chimp, designer-chimp, markdown-chimp, planner-chimp, reviewer-chimp, spec-chimp, trimmer-chimp; resume-chimp for `.docx` | 3.8 |
+| Python | animate-chimp, architect-chimp, choreograph-chimp, review-animations-chimp, copywriter-chimp, designer-chimp, markdown-chimp, planner-chimp, reviewer-chimp, spec-chimp, trimmer-chimp; resume-chimp for `.docx` | 3.8 |
 | python-docx | reviewer-chimp and resume-chimp, `.docx` input only | any |
 | pypdf | reviewer-chimp, `.pdf` input only | any |
 | bash | markdown-chimp (on Windows: WSL or Git Bash) | any |

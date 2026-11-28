@@ -15,7 +15,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.1"
+  version: "0.0.2"
   category: planning
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---
@@ -36,6 +36,8 @@ and tasks, and says who does each task.
 ## When not to use
 
 - Turning a brief or an idea into requirements -> use spec-chimp.
+- Choosing cloud services or the code pattern, or drawing diagrams -> use
+  architect-chimp.
 - Finding holes in a plan that exists -> use reviewer-chimp.
 - Estimating effort, setting dates or filling sprints. The plan has none.
 - Writing the code, or running any deployment or cloud command.
@@ -45,6 +47,7 @@ and tasks, and says who does each task.
 | Input | Required | Notes |
 |---|---|---|
 | Spec | Yes | A `.md` or `.txt` spec or requirements file, or pasted requirements. spec-chimp output is best. If there is only a one-line idea, point to spec-chimp and stop. |
+| Architecture | No | An architect-chimp document. Default: the `.agent/*-architecture.md` made from this spec, if there is one. |
 | Repo | No | An existing codebase, read for its structure, stack and commands. |
 | Output path | No | Default: `.agent/<project-slug>-plan.md`. |
 | Quiet | No | The user or caller says "no questions". Gaps become open questions. |
@@ -74,7 +77,7 @@ and tasks, and says who does each task.
 
 ### Step 1: Read the source
 
-1. Read the whole spec. For a repo, read only what states facts: README, package
+1. Read the whole spec, and the architecture document if there is one. For a repo, read only what states facts: README, package
    and build manifests, folder layout, test commands, `docs/`.
 2. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it
    is missing or older than 3.8, stop: name what is missing, ask the user to set
@@ -109,6 +112,15 @@ said "no questions", or when no reply is possible. Unanswered items stay
 
 Read [references/plan-template.md](references/plan-template.md) in full and
 follow its headings and table columns exactly.
+
+With an architecture document:
+
+- Take its services, pattern and other choices into Decisions. Do not choose
+  again. Mark them `proposed` unless the user has approved the document.
+- Make an early agent task that writes `ARCHITECTURE.md` in the project root, or
+  updates it, with the folder layout, rules and diagrams. The `.agent/` folder is
+  not committed, so this file is what later work reads.
+- Turn each item under "Setup the human does" into a human task.
 
 Phases:
 
