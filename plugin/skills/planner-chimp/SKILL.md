@@ -10,12 +10,13 @@ description: >-
   tasks", "make an implementation plan", "create a build plan" or "what do we
   build first", or shares a spec and wants the work ordered. Not for writing the
   spec (use spec-chimp), not for finding gaps in a plan (use reviewer-chimp), not
-  for estimates or sprint scheduling, and not for building or deploying.
+  for estimates or sprint scheduling, and not for building (use coder-chimp)
+  or deploying.
 license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.2"
+  version: "0.0.3"
   category: planning
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---

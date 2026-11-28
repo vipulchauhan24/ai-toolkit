@@ -1,12 +1,12 @@
 # AI Toolkit
 
-A Claude Code plugin with 13 skills and 1 agent for writing and checking
+A Claude Code plugin with 14 skills and 1 agent for writing and checking
 project documents, adding motion to React and Next.js interfaces, and checking
 resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.6.0
+*   Version: 0.7.0
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Claude Code is required. The other tools depend on which skills you use.
 
 | Tool | Needed for |
 |---|---|
-| Python 3.8 or newer | The motion skills and `architect-chimp`, `copywriter-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
+| Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
 | `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
 | bash | `markdown-chimp` (on Windows, use WSL or Git Bash) |
@@ -134,6 +134,12 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 | `trimmer-chimp` | Cuts filler from `.md` and `.txt` files without changing the meaning | "Tighten this" | A trimmed copy and a changes table in `.agent/` |
 | `markdown-chimp` | Formats Markdown to the Google style guide without changing the wording | "Format this markdown" | The file, edited in place |
 
+### Building
+
+| Skill | What it does | Try saying | Result |
+|---|---|---|---|
+| `coder-chimp` | Builds one plan task in your stack, runs its check and the tests, and records the result. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
+
 ### Motion
 
 These skills work on React, Next.js, Base UI and Tailwind CSS v4 projects. They
@@ -202,7 +208,7 @@ flowchart TD
     design --> copy["copywriter-chimp<br/>write page and UI text"]
     ui -- "No, but has user-facing text" --> copy
     ui -- "No text either" --> build
-    copy --> build[Build and test the project]
+    copy --> build["coder-chimp<br/>build one task, then the next"]
 
     build --> motion{"Needs motion, on the<br/>supported web stack?"}
     motion -- No --> ship["You: deploy and set up the cloud"]
@@ -221,6 +227,8 @@ The supported web stack for motion is React or Next.js (App Router) with Base UI
 and Tailwind CSS v4.
 
 If the plan review finds gaps that matter, fix the plan before you go on.
+`coder-chimp` stops at tasks the plan gives to you. Do them, tell it they are
+done, and it carries on. It does not commit unless you ask.
 Deployment and cloud tasks in the plan are yours, including any the plan needs
 before the build ends.
 
@@ -263,11 +271,14 @@ python3 scripts/skill_validator.py --strict plugin/skills
 ```
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
 ```
 
 ## License
 
 The plugin is published under the MIT license, as declared in
 `plugin/.claude-plugin/plugin.json`. Sources used by the motion skills are
-credited in the [motion notice](shared/motion/NOTICE.md).
+credited in the [motion notice](shared/motion/NOTICE.md). The React rules in
+`coder-chimp` come from Vercel's MIT-licensed `react-best-practices` skill,
+with the corrections listed in its
+[notice](plugin/skills/coder-chimp/references/NOTICE.md).
