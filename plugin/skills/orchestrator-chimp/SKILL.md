@@ -3,8 +3,8 @@ name: orchestrator-chimp
 description: >-
   Runs a whole project through the ai-toolkit skills from a project input file
   the user fills in: spec, review, architecture, plan, design, copy, build,
-  motion, then review, verify and release checklists. It runs each skill in the
-  background through runner-chimp, stops for approvals and for the user's own
+  motion, then review, verify and release checklists. It runs each skill in this
+  session, uses runner-chimp only for tasks that run in parallel, stops for approvals and for the user's own
   tasks, skips the stages the profile leaves out, and remembers where the
   project stands. With parallel branches on, independent tasks run at the same
   time in git worktrees made from the default branch; the user pushes, opens
@@ -15,10 +15,10 @@ description: >-
   build". Not for one skill on its own (use that skill), and not for deploying,
   cloud setup, running the project's tests, pushing or merging.
 license: MIT
-compatibility: Needs Python 3.8 or newer (standard library only) for its scripts, and git for parallel branches. Works best with the ai-toolkit plugin installed, which provides runner-chimp. No network needed.
+compatibility: Needs Python 3.8 or newer (standard library only) for its scripts, and git for parallel branches. Works best with the ai-toolkit plugin installed, which provides runner-chimp for parallel tasks. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git status:*) Bash(git rev-parse:*) Bash(git log:*) Read Write Edit Glob Grep Skill
 ---
@@ -62,6 +62,11 @@ tests itself.
 - **Git:** never push, pull, merge, rebase, reset, force or open a pull request. Create
   worktree branches only from the default branch, and only after `git_state.py ready`
   prints `READY`. Commit only on task branches, never on the default branch.
+- **Helpers only for parallel work.** Run every skill in this session with the Skill
+  tool. Start runner-chimp only when two or more agent tasks run at the same time: a
+  helper starts with nothing and reads the documents again.
+- **Read once.** Do not read a file again that is already in this conversation and has
+  not changed since.
 - **The next wave waits.** Start a task or phase only when everything before it is `done`:
   in branch mode, merged into the default branch and pulled into the local copy.
 - **One command per call.** Run each shell command on its own, with no `&&`, `;`, pipes,
@@ -118,41 +123,38 @@ session can resume. Make sure `.gitignore` has `.agent/` when the folder is a re
 
 ### Step 4: Run the stages
 
-Take the first stage that is not `done` or `skipped`, and run it with runner-chimp:
-the Agent tool with the agent type `ai-toolkit:runner-chimp`, and a prompt of `Skill`,
-`Task`, `Inputs` and `Project`, as in [references/stages.md](references/stages.md).
-Record the agent ID, and from the result its tokens, tool uses and `Reads`. Then act on
-its report:
+Take the first stage that is not `done` or `skipped`, and run its skill in this session
+with the Skill tool, giving it what [references/stages.md](references/stages.md) lists.
+The skill asks the user its own questions. When it finishes, come back here:
 
-- `DONE`: record the output. If the stage has an approval set to `yes`, show the output
-  path, its open questions and proposed choices, set the stage to `waiting for you`, and
-  wait. Otherwise mark it `done` and go on.
-- `NEEDS_INPUT`: ask the user the questions, then send the answers to the same agent with
-  SendMessage, so it carries on where it stopped.
-- `BLOCKED`: show what is missing (a tool, a denied command, a human task) and wait.
-- `FAILED`: stop this stage, show the output, write feedback, and ask how to go on. Run a
-  stage again at most once without new input from the user.
+- **Finished:** record the output. If the stage has an approval set to `yes`, show the
+  output path, its open questions and proposed choices, set the stage to
+  `waiting for you`, and wait. Otherwise mark it `done` and go on.
+- **Blocked:** show what is missing (a tool, a denied command, a human task) and wait.
+- **Failed:** stop this stage, show the output, write feedback, and ask how to go on. Run
+  a stage again at most once without new input from the user.
 
-If runner-chimp is not available (a single skill was copied without the plugin), run the
-skill directly in this session with the Skill tool, one at a time.
+The state file lets a new session carry on, so when the conversation has grown long, say
+at an approval that the user may start a new one and say "continue the project".
 
 ### Step 5: Build
 
 **Folder mode:** for each task in the plan's Run order, or each Quick task, in order:
 
-1. Run coder-chimp through runner-chimp with the plan path and the task ID (or the Quick
+1. Run coder-chimp in this session with the plan path and the task ID (or the Quick
    task text).
 2. When it reports `built`, show its Steps for you and wait.
 3. When the user says the steps passed, set the record's Status to `done` with the
-   confirmation, and take the next task. When a step failed, send the user's output to
-   the same agent and ask it to fix the task.
+   confirmation, and take the next task. When a step failed, fix the task with
+   coder-chimp from the user's output.
 
 Human tasks: show their Human steps from the plan and wait for the user to say they are
 done. Then write the record as coder-chimp does, with Owner `human`.
 
 **Branch mode:** follow [references/branch-mode.md](references/branch-mode.md) wave by
-wave: check `ready`, create one worktree per agent task from the default branch, run the
-wave's coder-chimp agents together (at most Max agents at once), report the branches,
+wave: check `ready`, create one worktree per agent task from the default branch, build
+the wave (in this session when it has one agent task, otherwise with one runner-chimp per
+task, at most Max agents at once), report the branches,
 Steps for you and the merge order from `git_state.py merge-order`, and wait until the
 user has merged and pulled. Then mark the records `done` and start the next wave.
 
@@ -175,7 +177,8 @@ Write a feedback file only when one of these happens, one file per problem:
 Never for: a stage that went well, a normal question, a missing tool, a single command
 denied by the user's permission settings, or the user changing their own requirements.
 The one exception: when the run finishes or the user stops it, write one `token use` file
-(Skill `orchestrator-chimp`, Severity `low`) if any helper ran. Fill the Token
+(Skill `orchestrator-chimp`, Severity `low`) if any helper ran. Work done in this session has no figures of
+its own. Fill the Token
 consumption section of every other feedback file too.
 
 Write `.agent/feedback/<date>-<skill>-<short-slug>.md` from
@@ -214,7 +217,7 @@ files written.
 
 **Actions:**
 1. `git_state.py ready --base main --branches coder/T-001` prints READY.
-2. Create two worktrees from `main`, and run both coder-chimp agents in one message.
+2. Create two worktrees from `main`, and start both runner-chimp helpers in one message.
 3. Both report `built`. `merge-order` finds no shared files.
 4. Tell the user the branches, the steps and the order, and wait for the merge.
 
@@ -256,6 +259,6 @@ changes, or is behind.
 **Solution:** Stop and ask. Never reuse, reset or delete a branch on your own.
 
 **Error:** A background agent waits for a permission prompt.
-**Cause:** Its command is not allowed in advance.
+**Cause:** A parallel helper's command is not allowed in advance.
 **Solution:** The prompt shows in the user's session. Never change the permission
 settings yourself.

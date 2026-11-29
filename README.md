@@ -6,7 +6,7 @@ resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.8.0
+*   Version: 0.8.3
 
 ## Requirements
 
@@ -141,7 +141,7 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
 | `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Stops for your approvals, tasks and merges | "Run this project" | `.agent/run/<project>.md` and checklists |
-| `coder-chimp` | Builds one plan task in your stack and lists the tests, lint and build for you to run. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
+| `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`, for you to run. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
 
 ### Motion
 
@@ -165,7 +165,10 @@ support three motion levels: `calm`, `expressive` (the default) and `showpiece`.
 
 | Agent | What it does | Result |
 |---|---|---|
-| `runner-chimp` | Runs one skill in the background, for you or an orchestrator | A status report: `DONE`, `NEEDS_INPUT`, `BLOCKED` or `FAILED` |
+| `runner-chimp` | Runs one skill in the background, for work that runs in parallel | A status report: `DONE`, `NEEDS_INPUT`, `BLOCKED` or `FAILED` |
+
+`orchestrator-chimp` uses it only when two or more tasks run at the same time.
+Everything else runs in your session, so documents are not read again.
 
 Ask for it in plain words:
 

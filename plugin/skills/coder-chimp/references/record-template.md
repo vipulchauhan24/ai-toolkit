@@ -17,9 +17,13 @@ The check from the plan, word for word.
 Run in: the project folder, or the worktree folder in branch mode.
 
 1. `npm install zod` (only if a package was added)
-2. `npm test -- notes`: the new test "rejects an empty note" passes
-3. `npm test`: all tests pass
-4. `npm run lint` and `npm run typecheck`: no errors
+2. `bash .agent/checks.sh`: ends with "All checks passed.", including the new test
+   "rejects an empty note"
+
+## New checks
+
+Lines added to the check script, or in branch mode still to be added. "None" when the
+script did not need to change.
 
 ## Result
 

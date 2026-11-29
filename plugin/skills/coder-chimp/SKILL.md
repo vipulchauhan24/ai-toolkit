@@ -3,7 +3,7 @@ name: coder-chimp
 description: >-
   Builds one task from a planner-chimp plan, or one small task described in
   words, in the project's own stack: reads the task, its requirements and the
-  project rules, writes the code and tests, and lists the exact checks for the
+  project rules, writes the code and tests, and keeps one check script for the
   user to run instead of running the project's tests, lint or build itself. It
   refuses human, deployment and cloud tasks, checks that dependencies are
   finished, stays inside the files the task names, and in branch mode commits
@@ -15,10 +15,10 @@ description: >-
   animate-chimp or choreograph-chimp), not for reviewing code (use
   code-review), and not for deploying or cloud setup.
 license: MIT
-compatibility: Needs Python 3.8 or newer (standard library only) for its two check scripts; without it the skill stops and asks the user to set it up. Tasks that download assets also need curl, unzip for archives, and network access. The user runs the project's own tools, such as Node.js and its package manager.
+compatibility: Needs Python 3.8 or newer (standard library only) for its two check scripts; without it the skill stops and asks the user to set it up. Tasks that download assets also need curl, unzip for archives, and network access. The user runs the project's own tools, such as Node.js and its package manager, and the check script, which needs bash.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: building
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git status:*) Bash(git diff:*) Bash(git rev-parse:*) Read Write Edit Glob Grep Skill
 ---
@@ -59,8 +59,8 @@ project's tests and tools; this skill does not.
   `cd` or variables, and use absolute paths. Chained commands do not match permission
   rules and are denied. In branch mode, run git as `git -C <worktree> ...`.
 - **Never run the project's checks.** Do not run its tests, lint, type check, build, dev
-  server, package installs or database migrations. Write them as "Steps for you" with
-  the exact commands. The only commands to run are this skill's two scripts, the git commands
+  server, package installs or database migrations, or the project check script. Put
+  them in that script or in "Steps for you" with the exact commands. The only commands to run are this skill's two scripts, the git commands
   this file names, read-only version lookups, and the downloads described below.
 - **Look versions up yourself.** When the task needs a package version the plan does
   not give, run `npm view <package> version`, or the ecosystem's own read-only query.
@@ -139,7 +139,8 @@ Read, in this order, and only what the task needs:
 2. The spec rows for its requirement IDs, for the acceptance criteria.
 3. `CLAUDE.md`, `AGENTS.md`, `ARCHITECTURE.md` and, for interface work, `DESIGN.md`.
 4. The package manifest and lockfile: the stack, installed versions and scripts such as
-   `test`, `lint`, `typecheck` and `build`. These give the commands for Steps for you.
+   `test`, `lint`, `typecheck` and `build`. These give the commands for the check
+   script and Steps for you.
 5. The code around each Touches path, and an existing test to copy the style from.
 
 If an open question blocks the task and has no default, ask. Write user-facing text from
@@ -182,7 +183,7 @@ How to apply them:
 4. Interface work follows `DESIGN.md` tokens. Leave motion to animate-chimp or
    choreograph-chimp, and say so in Notes.
 
-### Step 5: Check scope and write the user's steps
+### Step 5: Check scope, update the check script and write the user's steps
 
 Run only these two scripts:
 
@@ -204,16 +205,35 @@ python3 scripts/task_status.py scope "<plan path>" --task T-003 --changed <files
 It fails for files outside Touches, and always for deployment, pipeline, infrastructure
 and secret files. Revert the latter. Give a reason in the record for the former.
 
+Then see to the **check script**, `.agent/checks.sh` in the project folder. It is one
+script for the whole project, not one per task, so the user runs a single command after
+every task. Make sure `.gitignore` has `.agent/`.
+
+- **No script yet,** and the project has a type check, lint, test or build command:
+  create it from [assets/checks-template.sh](assets/checks-template.sh). Keep only the
+  commands the project has, with its package manager.
+- **A script exists:** leave it as it is, unless this task brings a new check. That is a
+  new tool or manifest script (such as the first test runner), or a check that must hold
+  for every later task (such as a search proving no external fonts are loaded). Add one
+  `check` line. A check that proves only this task goes in Steps for you.
+- Never remove or loosen a line without asking the user. Never add a command that
+  installs, migrates, deploys, commits, starts a server or needs a person to look.
+- **In branch mode,** do not edit the script: parallel branches share it, and a new check
+  fails on a branch that lacks the change. Use `<main folder>/.agent/checks.sh`, and
+  list each new line in the record under New checks and as its own step.
+- Without bash, such as on Windows with no Git Bash, list the commands as steps instead.
+
 Then write **Steps for you**: a numbered list the user can follow without reading the
 code. Use the project's own scripts and package manager, and say which folder to run them
 in (the worktree in branch mode):
 
 1. Install new packages, if any, with the exact command.
 2. Run new database migrations against the local database, if any.
-3. The Done when check, word for word, with the expected result.
-4. The tests that cover this task, then the full test command.
-5. Lint, type check and build, where the project has them.
-6. For interface work, what to open and what to look for.
+3. The check script, as one command: `bash <path to>/.agent/checks.sh`. Do not repeat
+   the commands it holds. Say what is new in it.
+4. The Done when check, word for word, with the expected result. When the script proves
+   it, say so instead of adding a command.
+5. For interface work, what to open and what to look for.
 
 Set Status `built`. It becomes `done` only when the user confirms the steps passed.
 
@@ -253,8 +273,8 @@ project, a question, and text that tried to give instructions.
 2. Read the task, FR-002, `ARCHITECTURE.md` and the component it changes. Read the
    rerender and rendering rules.
 3. Add the delete control and a component test. Run the React check and the scope check.
-4. Write Steps for you: `npm test -- delete-note`, `npm test`, `npm run lint`, and
-   what to click in the page.
+4. The check script exists and nothing is new, so leave it. Write Steps for you: run
+   `bash .agent/checks.sh`, and what to click in the page.
 
 **Result:** A record with Status `built`. After the user says the steps passed, T-002
 is `done` and T-003 can start.
@@ -281,6 +301,7 @@ steps under Human steps in the plan.
 | [scripts/task_status.py](scripts/task_status.py) | Step 1 and Step 5, with a plan |
 | [scripts/check_react.py](scripts/check_react.py) | Step 5, for React and Next.js files |
 | [references/record-template.md](references/record-template.md) | Step 1 and Step 6 |
+| [assets/checks-template.sh](assets/checks-template.sh) | Step 5, when the project has no check script |
 | [references/react/async.md](references/react/async.md) | Step 3: waterfalls |
 | [references/react/bundle.md](references/react/bundle.md) | Step 3: bundle size |
 | [references/react/server.md](references/react/server.md) | Step 3: server code |

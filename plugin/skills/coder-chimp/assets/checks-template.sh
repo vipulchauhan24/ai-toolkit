@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Project checks, kept by coder-chimp.
+# Run from the project folder:  bash <path to>/.agent/checks.sh
+# Stops at the first check that fails.
+
+check() {
+  local name="$1"
+  shift
+  echo "== $name"
+  if ! "$@"; then
+    echo "FAILED: $name"
+    exit 1
+  fi
+}
+
+# For a search that must find nothing. It fails when the folder is missing, so a
+# build that produced no output cannot pass.
+no_match() {
+  local pattern="$1" folder="$2"
+  [ -d "$folder" ] || { echo "missing folder: $folder"; return 1; }
+  grep -rlE -- "$pattern" "$folder"
+  [ $? -eq 1 ]
+}
+
+# Keep only the checks this project has, in this order, with its own commands.
+check "Type check" npm run typecheck
+check "Lint"       npm run lint
+check "Tests"      npm test
+check "Build"      npm run build
+
+# Project checks added later go here, after the build they depend on. Example:
+# check "No Google Fonts" no_match 'fonts\.googleapis|fonts\.gstatic' out
+
+echo "All checks passed."

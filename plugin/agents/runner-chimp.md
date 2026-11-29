@@ -2,11 +2,11 @@
 name: runner-chimp
 description: >-
   Runs one named skill from start to finish in the background and returns a
-  fixed status report: DONE, NEEDS_INPUT, BLOCKED or FAILED. Use when an
-  orchestrator or the main session wants to hand a skill off, run a skill in the
-  background, or run independent skills side by side. Give it the skill name,
-  the task, the input paths and the project folder. Not for work that no skill
-  covers, and not for running a chain of skills.
+  fixed status report: DONE, NEEDS_INPUT, BLOCKED or FAILED. Use only when two or
+  more independent skill runs must happen at the same time, or when the user asks
+  for a background run by name. Give it the skill name, the task, the input paths
+  and the project folder. Not for one skill or skills that run one after another
+  (run those in the main session), and not for work that no skill covers.
 background: true
 ---
 

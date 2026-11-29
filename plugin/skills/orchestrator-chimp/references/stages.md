@@ -1,7 +1,7 @@
 # Stages
 
-Each stage runs one skill through runner-chimp, or writes a checklist for the user.
-Stages run top to bottom. A skipped stage is marked `skipped` in the state file.
+Each stage runs one skill in this session, or writes a checklist for the user. Only
+parallel build tasks go to runner-chimp. Stages run top to bottom. A skipped stage is marked `skipped` in the state file.
 
 | Stage | Skill | Gives the skill | Produces | Stops for the user |
 | ----- | ----- | --------------- | -------- | ------------------ |
@@ -37,8 +37,8 @@ Stages run top to bottom. A skipped stage is marked `skipped` in the state file.
 ## Approvals
 
 When an approval is `yes`, stop after the stage, show the output path and its open
-questions and proposed decisions, and wait for "approved" or changes. Changes go back to
-the same runner-chimp agent with SendMessage. Record the date of approval. When it is
+questions and proposed decisions, and wait for "approved" or changes. Make changes with
+the same skill, without reading its inputs again. Record the date of approval. When it is
 `no`, carry on and note that the choices stay proposals.
 
 ## The checklists
@@ -49,7 +49,7 @@ with the exact commands. Take commands from the package manifest scripts and the
 - **Review:** run `/code-review` on the changes (say that it costs tokens and the user picks
   the level); for interface work, run review-animations-chimp if Motion was skipped but
   the code animates.
-- **Verify:** install, migrate locally, the full test command, lint, type check, build;
-  then each `must` requirement with the task that serves it and its Done when.
+- **Verify:** install, migrate locally, run `.agent/checks.sh` (or, without it, tests,
+  lint, type check and build); then each `must` requirement with the task that serves it and its Done when.
 - **Release:** each human task of type `deploy` or `cloud` that is not done, with its
   Human steps from the plan; then the "Success check after release" from the spec.

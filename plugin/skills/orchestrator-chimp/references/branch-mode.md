@@ -38,14 +38,22 @@ For each agent task, up to Max agents at once at a time:
 git worktree add -b coder/T-003 ../shop-worktrees/T-003 main
 ```
 
-4. Start runner-chimp with coder-chimp in branch mode: the plan path in the main folder,
-   the task ID, the worktree folder as Project, the branch, the default branch, and the
-   records folder `<main folder>/.agent/build/<plan name>/`. Start the tasks of one wave
-   in the same message, so they run at the same time.
+4. Run coder-chimp in branch mode with: the plan path in the main folder, the task ID,
+   the worktree folder as Project, the branch, the default branch, and the records folder
+   `<main folder>/.agent/build/<plan name>/`.
+   - **One agent task in the wave:** run it in this session with the Skill tool.
+   - **Two or more:** start one runner-chimp per task (agent type
+     `ai-toolkit:runner-chimp`, with a prompt of `Skill`, `Task`, `Inputs` and
+     `Project`), all in the same message, so they run at the same time. If runner-chimp
+     is not available, run the tasks in this session one at a time.
 
 Human tasks in the wave are shown to the user with their Human steps at the same time.
 
-## When the agents report
+## When the tasks report
+
+For a helper, record its agent ID, tokens, tool uses and `Reads`. On `NEEDS_INPUT`, ask
+the user and send the answers to the same agent with SendMessage. On `BLOCKED` or
+`FAILED`, act as for a stage. A failed step in its branch goes back to the same agent.
 
 For each `built` task, coder-chimp has committed on its branch. Then:
 
@@ -66,9 +74,11 @@ Tell the user, in one message:
 1. Run `ready` with the wave's branches.
 2. For each merged branch, set its record's Status to `done` with Result "Merged into
    `<default>`, confirmed by the user on `<date>`".
-3. Offer to remove the worktrees with `git worktree remove <folder>`. Remove the branch
+3. Add each line under New checks in those records to `.agent/checks.sh`, creating it
+   from coder-chimp's template if it is missing.
+4. Offer to remove the worktrees with `git worktree remove <folder>`. Remove the branch
    only with `git branch -d`, which refuses unmerged branches, and only if the user agrees.
-4. Start the next wave.
+5. Start the next wave.
 
 ## Without git
 
