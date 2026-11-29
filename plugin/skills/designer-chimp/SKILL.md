@@ -17,7 +17,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the preset tool and the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: design
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---
@@ -80,7 +80,16 @@ Read [references/flavor-guide.md](references/flavor-guide.md) sections 1 to 3 an
 
 ### Step 2: Fill the gaps, once
 
-A blocker is something the file cannot be written without: what the product is, who uses it, or the platform. Everything else is a proposal. If there are blockers or the feel is unknown, send one message and nothing else:
+A blocker is something the file cannot be written without: what the product is, who uses it, or the platform. Everything else is a proposal. The visual style is unknown unless the input names brand colors, fonts, an existing
+design, or a reference site or app. A loose phrase such as "clean" or "modern" does not
+settle it. If there are blockers, the visual style is unknown or the content is thin,
+send one message and nothing else, then wait. A calling skill or a long run is no reason
+to skip it: skip only when the user said "no questions" or no reply is possible.
+
+**Thin content** is too little to fill the screen the design would make, such as one card
+in a grid, a section with only a line or two, or a portfolio with no image or detail.
+Say what is thin and what would fill it. If the user adds nothing, design for the content
+there is (such as one wide feature in place of a grid) and never invent content.
 
 ```text
 I read <source> and am treating it as: <product> for <users> on <platform>, mode <Create|Brand|Extract>.
@@ -88,9 +97,11 @@ If that is wrong, say so first.
 
 Questions (answer what you can):
 1. <question> (likely: <default>)
+
+Thin content: <what is thin and what would fill it, or leave this line out>
 ```
 
-Take the questions from `references/flavor-guide.md` section 7, at most six, each with a default so one word answers it. Never ask about radius, padding or shadows: propose them. If the user said "no questions", Quiet is set, or no reply is possible, use the defaults and list each under Open decisions.
+Take the questions from `references/flavor-guide.md` section 7, at most six, each with a default so one word answers it. When the visual style is unknown, always ask for the feel and a site or app the user likes. Never ask about radius, padding or shadows: propose them. If the user said "no questions", Quiet is set, or no reply is possible, use the defaults and list each under Open decisions.
 
 ### Step 3: Choose the flavor
 

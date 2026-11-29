@@ -2,10 +2,10 @@
 name: orchestrator-chimp
 description: >-
   Runs a whole project through the ai-toolkit skills from a project input file
-  the user fills in: spec, review, architecture, plan, design, copy, build,
+  the user fills in: spec, review, architecture, design, copy, plan, build,
   motion, then review, verify and release checklists. It runs each skill in this
   session, uses runner-chimp only for tasks that run in parallel, can run checks
-  and commit in opt-in auto mode, stops for approvals and for the user's own
+  and commit in opt-in auto mode, stops after the first screen, for approvals and for the user's own
   tasks, skips the stages the profile leaves out, and remembers where the
   project stands. With parallel branches on, independent tasks run at the same
   time in git worktrees made from the default branch; the user pushes, opens
@@ -19,7 +19,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) for its scripts, and git for parallel branches. Works best with the ai-toolkit plugin installed, which provides runner-chimp for parallel tasks. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.6"
+  version: "0.0.7"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git status:*) Bash(git rev-parse:*) Bash(git log:*) Read Write Edit Glob Grep Skill
 ---
@@ -146,6 +146,17 @@ at an approval that the user may start a new one and say "continue the project".
 
 Pass the Run mode to every coder-chimp run.
 
+**First screen, in every mode.** When the first screen task is built (its Task starts
+with `Screen:`, or it is the first to build a whole page), stop, also in auto mode. Tell
+the user how to open it and ask whether the look is right. Set First screen in the state
+file to `waiting for you`, and build no other screen until they approve. In branch mode,
+build the first screen task alone in its wave.
+
+- **Approved:** record the date and go on.
+- **Rejected:** ask what is wrong, and for a site or screenshot they like. If the design
+  is the cause, run designer-chimp for a revision, record the new file's path and pass it
+  to later runs. Then fix the screen with coder-chimp and ask again.
+
 **Folder mode, auto:** for each task in order, run coder-chimp. When it reports `done`,
 take the next task without waiting. Stop for a human task, `failed`, `blocked`, or a
 task it left `built`. Keep every "For you to check" item for the Verify checklist.
@@ -214,9 +225,9 @@ files written.
 **Actions:**
 1. No input file: copy the template to `.agent/orchestrator-input.md` and stop.
 2. The user fills it in: standard profile, Parallel branches no. `check_input.py` passes.
-3. Run Spec, stop for approval, run Spec review, Plan, stop for approval, then Design and
-   Copy.
-4. Build task by task. After each, the user runs the steps and says they passed. With
+3. Run Spec, stop for approval, run Spec review, Design and Copy, then Plan, and stop
+   for approval.
+4. Build task by task, stopping after the first screen for the user to look. After each, the user runs the steps and says they passed. With
    Run mode `auto`, tasks follow each other and each passing one is committed.
 5. Write the checklists.
 

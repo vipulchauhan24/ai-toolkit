@@ -74,6 +74,11 @@ class CheckInput(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(any("Plan review needs the Plan stage" in e for e in data["errors"]))
 
+    def test_design_and_copy_come_before_plan(self):
+        stages = self.check()[1]["stages"]
+        self.assertLess(stages.index("Design"), stages.index("Plan"))
+        self.assertLess(stages.index("Copy"), stages.index("Plan"))
+
     def test_run_mode(self):
         code, data = self.check()
         self.assertEqual(data["run_mode"], "manual")

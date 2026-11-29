@@ -30,10 +30,10 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 | Spec | yes | spec-chimp writes the spec from the source |
 | Spec review | yes | reviewer-chimp finds gaps in the spec |
 | Architecture | no | architect-chimp picks services, the code pattern and draws diagrams |
-| Plan | yes | planner-chimp splits the work into phases and tasks |
-| Plan review | yes | reviewer-chimp finds gaps in the plan |
 | Design | yes | designer-chimp writes DESIGN.md (skipped when there is no interface) |
 | Copy | yes | copywriter-chimp writes the interface text (skipped when there is none) |
+| Plan | yes | planner-chimp splits the work into phases and tasks |
+| Plan review | yes | reviewer-chimp finds gaps in the plan |
 | Build | yes | coder-chimp builds the tasks; Run mode says who runs the checks |
 | Motion | no | animate-chimp, choreograph-chimp and review-animations-chimp (React and Next.js only) |
 | Review | yes | a list of review steps for you, such as /code-review |

@@ -17,7 +17,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. Looking up package versions needs npm (or the project's package tool) and network access.
 metadata:
   author: vipulchauhan24
-  version: "0.0.5"
+  version: "0.0.6"
   category: planning
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git rev-parse:*) Bash(git symbolic-ref:*) Bash(git branch:*) Read Write Edit Glob Grep Skill
 ---
@@ -51,6 +51,7 @@ and tasks, and says who does each task.
 | Spec | Yes | A `.md` or `.txt` spec or requirements file, or pasted requirements. spec-chimp output is best. If there is only a one-line idea, point to spec-chimp and stop. |
 | Architecture | No | An architect-chimp document. Default: the `.agent/*-architecture.md` made from this spec, if there is one. |
 | Repo | No | An existing codebase, read for its structure, stack and commands. |
+| Design and copy | No | `DESIGN.md` and the copy file. Default: `.agent/DESIGN.md` and the `.agent/*-copy.md` made for this spec, if they exist. |
 | Parallel | No | `yes` or `no`. Default: `no`. With `yes`, independent tasks run at the same time, each on its own git branch. Needs a git repository with at least one commit. |
 | Default branch | No | The branch task branches start from and merge into. Default: found from git (Step 1). |
 | Output path | No | Default: `.agent/<project-slug>-plan.md`. |
@@ -90,7 +91,8 @@ and tasks, and says who does each task.
 
 ### Step 1: Read the source
 
-1. Read the whole spec, and the architecture document if there is one. For a repo, read only what states facts: README, package
+1. Read the whole spec, and the architecture, design and copy documents if there are
+   any. Plan what the design and copy call for on each screen. For a repo, read only what states facts: README, package
    and build manifests, folder layout, test commands, `docs/`.
 2. Check Python first: `python3 --version` (on Windows `py -3 --version`). If it
    is missing or older than 3.8, stop: name what is missing, ask the user to set
@@ -171,7 +173,13 @@ Phases:
 Tasks:
 
 - One task is one change an agent can finish and verify in one session. Split a
-  task that has two unrelated done conditions.
+  task that has two unrelated done conditions, except that a screen stays whole.
+- **One task builds one whole screen.** A screen is a page or app view a person looks
+  at. Its task covers every section and component on it, so that it is composed as one
+  piece. Never split a screen by section or component. Start the Task text with
+  `Screen:` and the screen's name. Setup, design tokens, data, content rules and logic
+  with nothing to see stay small tasks that come before it. Put the main screen first.
+  Motion is its own later task.
 - `Depends on` lists only real needs. An invented dependency stops tasks from
   running side by side.
 - `Touches` names files or folders. Mark one that does not exist yet `(new)`.

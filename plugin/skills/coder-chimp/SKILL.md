@@ -19,7 +19,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) for its two check scripts; without it the skill stops and asks the user to set it up. Tasks that download assets also need curl, unzip for archives, and network access. The user runs the project's own tools, such as Node.js and its package manager, and the check script, which needs bash.
 metadata:
   author: vipulchauhan24
-  version: "0.0.6"
+  version: "0.0.7"
   category: building
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git status:*) Bash(git diff:*) Bash(git rev-parse:*) Read Write Edit Glob Grep Skill
 ---
@@ -149,6 +149,12 @@ Read, in this order, and only what the task needs:
    `test`, `lint`, `typecheck` and `build`. These give the commands for the check
    script and Steps for you.
 5. The code around each Touches path, and an existing test to copy the style from.
+
+**A screen task** (its Task starts with `Screen:`, or it builds a whole page) is composed
+as one piece. Before writing, read all of `DESIGN.md` (or the design path given) and the
+screen's copy, and decide the layout of the whole screen: order, hierarchy, widths,
+spacing and what draws the eye first. Build every part of it. List "look at the whole
+screen" for the user to check, at phone and desktop width.
 
 If an open question blocks the task and has no default, ask. Write user-facing text from
 the project's copy file if there is one (for example `.agent/*-copy.md`); otherwise use

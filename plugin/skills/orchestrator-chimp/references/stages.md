@@ -1,18 +1,19 @@
 # Stages
 
 Each stage runs one skill in this session, or writes a checklist for the user. Only
-parallel build tasks go to runner-chimp. Stages run top to bottom. A skipped stage is marked `skipped` in the state file.
+parallel build tasks go to runner-chimp. Stages run top to bottom. A skipped stage is
+marked `skipped` in the state file.
 
 | Stage | Skill | Gives the skill | Produces | Stops for the user |
 | ----- | ----- | --------------- | -------- | ------------------ |
 | Spec | spec-chimp | Source, Source text, Kind, Constraints | `.agent/<name>-spec.md` | After spec approval, and its questions |
 | Spec review | reviewer-chimp | The spec | `.agent/<name>-spec.review.md` | When it finds gaps that matter |
 | Architecture | architect-chimp | The spec, Cloud provider, Budget, Personal data | `.agent/<name>-architecture.md` | After architecture approval |
-| Plan | planner-chimp | The spec (or Source), the architecture, Parallel branches, Default branch | `.agent/<name>-plan.md` | After plan approval |
-| Plan review | reviewer-chimp | The plan | `.agent/<name>-plan.review.md` | When it finds gaps that matter |
-| Design | designer-chimp | The spec or Source | `.agent/DESIGN.md` | Its questions |
+| Design | designer-chimp | The spec or Source | `.agent/DESIGN.md` | Its questions, and thin content |
 | Copy | copywriter-chimp | The spec or Source, DESIGN.md | `.agent/<name>-copy.md` | Its questions |
-| Build | coder-chimp, one task per run | Plan path and task, or a Quick task | Code, records in `.agent/build/` | Manual: after every task or wave. Auto: on a failure, and after a wave to merge |
+| Plan | planner-chimp | The spec (or Source), the architecture, DESIGN.md, the copy, Parallel branches, Default branch | `.agent/<name>-plan.md` | After plan approval |
+| Plan review | reviewer-chimp | The plan | `.agent/<name>-plan.review.md` | When it finds gaps that matter |
+| Build | coder-chimp, one task per run | Plan path and task, or a Quick task | Code, records in `.agent/build/` | After the first screen. Manual: after every task or wave. Auto: on a failure, and after a wave to merge |
 | Motion | animate-chimp or choreograph-chimp, then review-animations-chimp | The interface files | Code, `.agent/motion-review.md` | A Block verdict |
 | Review | none | Records and changed files | A review list in the checklist file | The user does it |
 | Verify | none | The plan's requirements and the records | A verify checklist | The user runs it |
@@ -36,7 +37,8 @@ parallel build tasks go to runner-chimp. Stages run top to bottom. A skipped sta
 
 ## Auto run mode
 
-Approvals, human tasks, merges and pushes still wait for the user. After the Motion stage
+Approvals, the first screen, human
+tasks, merges and pushes still wait for the user. After the Motion stage
 run the check script, fix at most twice, and in folder mode commit the motion files as
 `Motion: <what changed>` only when it passes.
 

@@ -6,6 +6,7 @@
 | Profile | standard |
 | Mode | branch, from main / folder |
 | Run mode | manual / auto |
+| First screen | not built / waiting for you / approved YYYY-MM-DD |
 | Started | YYYY-MM-DD |
 | Updated | YYYY-MM-DD |
 

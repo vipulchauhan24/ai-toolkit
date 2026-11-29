@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-STAGES = ("Spec", "Spec review", "Architecture", "Plan", "Plan review", "Design", "Copy", "Build",
+STAGES = ("Spec", "Spec review", "Architecture", "Design", "Copy", "Plan", "Plan review", "Build",
           "Motion", "Review", "Verify", "Release", "Retrospective")
 PROFILES = {
     "full": set(STAGES),

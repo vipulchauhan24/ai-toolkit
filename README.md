@@ -206,15 +206,15 @@ flowchart TD
     gaps -- Yes --> fix[Answer questions and fix the spec]
     fix --> review
     gaps -- No --> arch["architect-chimp<br/>services, diagrams, code pattern"]
-    arch --> plan["planner-chimp<br/>phases and tasks"]
-    plan --> planreview["reviewer-chimp<br/>check the plan"]
-    planreview --> ui{Has a visual interface?}
+    arch --> ui{Has a visual interface?}
 
     ui -- Yes --> design["designer-chimp<br/>write DESIGN.md"]
     design --> copy["copywriter-chimp<br/>write page and UI text"]
     ui -- "No, but has user-facing text" --> copy
-    ui -- "No text either" --> build
-    copy --> build["coder-chimp<br/>build one task, then the next"]
+    ui -- "No text either" --> plan
+    copy --> plan["planner-chimp<br/>phases and tasks"]
+    plan --> planreview["reviewer-chimp<br/>check the plan"]
+    planreview --> build["coder-chimp<br/>build one task, then the next"]
 
     build --> yours["You: run the listed checks,<br/>merge branches"]
     yours --> more{More tasks?}
@@ -270,7 +270,9 @@ The input file sets:
     after the branches are merged and your local default branch is up to date.
     Without a git repository it asks you to run `git init`, or plans every task
     one at a time.
-*   **Approvals** after the spec, the architecture and the plan.
+*   **Approvals** after the spec, the architecture and the plan. It also stops
+    after the first screen is built, even in auto mode, so you can check the
+    look before more screens are built.
 
 It keeps its state in `.agent/run/`, so "continue the project" picks up where it
 stopped. When something goes wrong, it writes a short feedback file to
