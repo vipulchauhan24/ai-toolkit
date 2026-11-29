@@ -4,7 +4,8 @@ description: >-
   Builds one task from a planner-chimp plan, or one small task described in
   words, in the project's own stack: reads the task, its requirements and the
   project rules, writes the code and tests, and keeps one check script for the
-  user to run instead of running the project's tests, lint or build itself. It
+  user to run instead of running the project's tests, lint or build itself; in
+  opt-in auto mode it runs that script and commits when it passes. It
   refuses human, deployment and cloud tasks, checks that dependencies are
   finished, stays inside the files the task names, and in branch mode commits
   to the task branch only. For React and Next.js code it follows 70
@@ -18,7 +19,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) for its two check scripts; without it the skill stops and asks the user to set it up. Tasks that download assets also need curl, unzip for archives, and network access. The user runs the project's own tools, such as Node.js and its package manager, and the check script, which needs bash.
 metadata:
   author: vipulchauhan24
-  version: "0.0.5"
+  version: "0.0.6"
   category: building
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git status:*) Bash(git diff:*) Bash(git rev-parse:*) Read Write Edit Glob Grep Skill
 ---
@@ -26,8 +27,9 @@ allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm v
 # Coder Chimp
 
 Builds one task, lists the checks that prove it, and writes down what happened, so the
-user, the next run or an orchestrator knows where the plan stands. The user runs the
-project's tests and tools; this skill does not.
+user, the next run or an orchestrator knows where the plan stands. In
+manual mode, the default, the user runs the project's tests and tools; in auto mode this
+skill runs the check script.
 
 ## When to use
 
@@ -49,10 +51,15 @@ project's tests and tools; this skill does not.
 | Plan | No | A planner-chimp plan. Default: the only `.agent/*-plan.md`; ask if there are several. |
 | Task | No | A task ID such as `T-003`. Default: the next ready task. Without a plan: a description of one change. |
 | Branch mode | No | Set by orchestrator-chimp: the worktree folder, the task branch, the default branch and the records folder. Work happens only in the worktree, and the result is committed to the task branch. |
-| Commit | No | Outside branch mode, commit only when the user asks. |
+| Run mode | No | `manual` (default) or `auto`. Set by the user or orchestrator-chimp. |
+| Commit | No | Outside branch mode, manual mode commits only when the user asks. |
 | Quiet | No | The user or caller says "no questions". A question becomes `blocked`. |
 
 ## Critical rules
+
+In auto mode, first read [references/auto-mode.md](references/auto-mode.md). It changes
+the rules below on running checks, installing packages, commits and Status, and nothing
+else.
 
 - **One task per run.** Never start the next task, even if it looks small.
 - **One command per call.** Run each shell command on its own, with no `&&`, `;`, pipes,
@@ -302,6 +309,7 @@ steps under Human steps in the plan.
 | [scripts/check_react.py](scripts/check_react.py) | Step 5, for React and Next.js files |
 | [references/record-template.md](references/record-template.md) | Step 1 and Step 6 |
 | [assets/checks-template.sh](assets/checks-template.sh) | Step 5, when the project has no check script |
+| [references/auto-mode.md](references/auto-mode.md) | Before anything else, in auto mode |
 | [references/react/async.md](references/react/async.md) | Step 3: waterfalls |
 | [references/react/bundle.md](references/react/bundle.md) | Step 3: bundle size |
 | [references/react/server.md](references/react/server.md) | Step 3: server code |

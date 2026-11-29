@@ -34,7 +34,7 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 | Plan review | yes | reviewer-chimp finds gaps in the plan |
 | Design | yes | designer-chimp writes DESIGN.md (skipped when there is no interface) |
 | Copy | yes | copywriter-chimp writes the interface text (skipped when there is none) |
-| Build | yes | coder-chimp builds the tasks; you run the checks it lists |
+| Build | yes | coder-chimp builds the tasks; Run mode says who runs the checks |
 | Motion | no | animate-chimp, choreograph-chimp and review-animations-chimp (React and Next.js only) |
 | Review | yes | a list of review steps for you, such as /code-review |
 | Verify | yes | a checklist of tests, lint and build for you to run on the finished work |
@@ -45,6 +45,7 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 
 | Field | Value | Options |
 | ----- | ----- | ------- |
+| Run mode | manual | manual, auto. auto: Claude runs the checks and commits each passing task |
 | Parallel branches | no | yes, no. yes needs a plan and a git repository with a first commit |
 | Max agents at once | 2 | 1, 2 or 3 |
 | Default branch | | The branch to start task branches from. Empty: found from git |

@@ -55,7 +55,8 @@ For a helper, record its agent ID, tokens, tool uses and `Reads`. On `NEEDS_INPU
 the user and send the answers to the same agent with SendMessage. On `BLOCKED` or
 `FAILED`, act as for a stage. A failed step in its branch goes back to the same agent.
 
-For each `built` task, coder-chimp has committed on its branch. Then:
+For each `built` task, coder-chimp has committed on its branch. In auto mode it
+committed only after the checks passed; a `failed` task has no commit. Then:
 
 ```bash
 python3 scripts/git_state.py merge-order --base <default> --branches <branches of this wave>
@@ -64,7 +65,8 @@ python3 scripts/git_state.py merge-order --base <default> --branches <branches o
 Tell the user, in one message:
 
 - each branch, its worktree folder and its commit
-- the Steps for you from each record, to run in that worktree
+- the Steps for you from each record, to run in that worktree; in auto mode, the check
+  result and only the For you to check items
 - the suggested merge order, and each `MAY CONFLICT` line with what to do
 - that they push, open the pull requests and merge, then pull the default branch, and
   tell you when it is done
@@ -104,4 +106,5 @@ at a time in the working folder, and record the reason in the state file.
 
 Motion work in branch mode also gets a worktree and a branch, such as `coder/motion`. The
 motion skills do not commit, so the orchestrator commits their files on that branch with
-the message `Motion: <what changed>`, and the user merges it like a task branch.
+the message `Motion: <what changed>`, and the user merges it like a task branch. In auto
+mode, run the check script first and commit only when it passes.

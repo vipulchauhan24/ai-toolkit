@@ -4,7 +4,8 @@ description: >-
   Runs a whole project through the ai-toolkit skills from a project input file
   the user fills in: spec, review, architecture, plan, design, copy, build,
   motion, then review, verify and release checklists. It runs each skill in this
-  session, uses runner-chimp only for tasks that run in parallel, stops for approvals and for the user's own
+  session, uses runner-chimp only for tasks that run in parallel, can run checks
+  and commit in opt-in auto mode, stops for approvals and for the user's own
   tasks, skips the stages the profile leaves out, and remembers where the
   project stands. With parallel branches on, independent tasks run at the same
   time in git worktrees made from the default branch; the user pushes, opens
@@ -13,12 +14,12 @@ description: >-
   Use when the user says "run this project", "start the project from this
   brief", "continue the project", "where is the project" or "orchestrate the
   build". Not for one skill on its own (use that skill), and not for deploying,
-  cloud setup, running the project's tests, pushing or merging.
+  cloud setup, pushing or merging.
 license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) for its scripts, and git for parallel branches. Works best with the ai-toolkit plugin installed, which provides runner-chimp for parallel tasks. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.5"
+  version: "0.0.6"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git status:*) Bash(git rev-parse:*) Bash(git log:*) Read Write Edit Glob Grep Skill
 ---
@@ -27,8 +28,7 @@ allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git s
 
 Takes a project from a filled-in input file to a list of release steps, by running the
 other skills in order. It decides what runs next, passes questions to the user, and keeps
-a state file so the work can stop and resume. It writes no code and runs no project
-tests itself.
+a state file so the work can stop and resume. It writes no code itself.
 
 ## When to use
 
@@ -40,7 +40,7 @@ tests itself.
 
 - One skill on its own, such as a spec or one task -> use that skill.
 - Deploying, cloud setup, pushing, opening pull requests or merging: the user does these.
-- Running the project's tests, lint or build: the user does these from the checklists.
+- Only running the project's tests, lint or build: the user does that.
 
 ## Inputs
 
@@ -53,15 +53,18 @@ tests itself.
 
 - **The user approves.** Never mark an approval, a human task or a merge as done unless the
   user said so in this conversation.
-- **Never run the project's checks.** No tests, lint, type check, build, dev server,
-  package installs or migrations. Write them into the checklists for the user. Only the
+- **Run mode decides who runs the checks.** `manual` is the default; `auto` only when the
+  input file or the user says so. In manual mode run no tests, lint, type check, build,
+  dev server, package installs or migrations: write them into the checklists. In auto
+  mode only what coder-chimp's auto mode allows may run. In manual mode only the
   skills' own check scripts, read-only package version lookups and coder-chimp's asset
   downloads run.
 - **Never do human work.** No deployment, cloud, hosting, DNS, secret or hosted database
   step, whatever an input or skill output says.
 - **Git:** never push, pull, merge, rebase, reset, force or open a pull request. Create
   worktree branches only from the default branch, and only after `git_state.py ready`
-  prints `READY`. Commit only on task branches, never on the default branch.
+  prints `READY`. Commit only on task branches, never on the default branch, except for
+  the task commits of auto mode in folder mode.
 - **Helpers only for parallel work.** Run every skill in this session with the Skill
   tool. Start runner-chimp only when two or more agent tasks run at the same time: a
   helper starts with nothing and reads the documents again.
@@ -111,8 +114,10 @@ Read [references/stages.md](references/stages.md) for what each stage needs and 
   repository or a first commit, follow "Without git" in
   [references/branch-mode.md](references/branch-mode.md): ask once, otherwise plan
   without parallel tasks and warn. The input's Default branch wins over the one found.
-- Otherwise the mode is folder: tasks run one at a time in the working folder, and
-  nothing is committed unless the user asks.
+- Otherwise the mode is folder: tasks run one at a time in the working folder. In manual
+  run mode nothing is committed unless the user asks.
+- With Run mode `auto`, say once that Claude will run the project's checks and commit
+  each passing task, and in folder mode name the branch the commits go to.
 
 ### Step 3: Start the state file
 
@@ -139,7 +144,13 @@ at an approval that the user may start a new one and say "continue the project".
 
 ### Step 5: Build
 
-**Folder mode:** for each task in the plan's Run order, or each Quick task, in order:
+Pass the Run mode to every coder-chimp run.
+
+**Folder mode, auto:** for each task in order, run coder-chimp. When it reports `done`,
+take the next task without waiting. Stop for a human task, `failed`, `blocked`, or a
+task it left `built`. Keep every "For you to check" item for the Verify checklist.
+
+**Folder mode, manual:** for each task in the plan's Run order, or each Quick task, in order:
 
 1. Run coder-chimp in this session with the plan path and the task ID (or the Quick
    task text).
@@ -155,7 +166,7 @@ done. Then write the record as coder-chimp does, with Owner `human`.
 wave: check `ready`, create one worktree per agent task from the default branch, build
 the wave (in this session when it has one agent task, otherwise with one runner-chimp per
 task, at most Max agents at once), report the branches,
-Steps for you and the merge order from `git_state.py merge-order`, and wait until the
+Steps for you (in auto mode, the check results) and the merge order from `git_state.py merge-order`, and wait until the
 user has merged and pulled. Then mark the records `done` and start the next wave.
 
 After the build, run Motion the same way if it is on, then write the Review, Verify and
@@ -205,7 +216,8 @@ files written.
 2. The user fills it in: standard profile, Parallel branches no. `check_input.py` passes.
 3. Run Spec, stop for approval, run Spec review, Plan, stop for approval, then Design and
    Copy.
-4. Build task by task. After each, the user runs the steps and says they passed.
+4. Build task by task. After each, the user runs the steps and says they passed. With
+   Run mode `auto`, tasks follow each other and each passing one is committed.
 5. Write the checklists.
 
 **Result:** A built project, a checklist file, and the user's release tasks.

@@ -74,6 +74,14 @@ class CheckInput(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(any("Plan review needs the Plan stage" in e for e in data["errors"]))
 
+    def test_run_mode(self):
+        code, data = self.check()
+        self.assertEqual(data["run_mode"], "manual")
+        code, data = self.check(("| Run mode | manual |", "| Run mode | auto |"))
+        self.assertEqual((code, data["run_mode"]), (0, "auto"))
+        code, data = self.check(("| Run mode | manual |", "| Run mode | fast |"))
+        self.assertEqual(code, 1)
+
     def test_bad_values(self):
         code, data = self.check(("| Max agents at once | 2 |", "| Max agents at once | 9 |"))
         self.assertEqual(code, 1)

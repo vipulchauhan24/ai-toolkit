@@ -5,6 +5,7 @@
 | Input | .agent/orchestrator-input.md |
 | Profile | standard |
 | Mode | branch, from main / folder |
+| Run mode | manual / auto |
 | Started | YYYY-MM-DD |
 | Updated | YYYY-MM-DD |
 

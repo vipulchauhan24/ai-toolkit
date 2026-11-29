@@ -25,9 +25,14 @@ Run in: the project folder, or the worktree folder in branch mode.
 Lines added to the check script, or in branch mode still to be added. "None" when the
 script did not need to change.
 
+## For you to check
+
+Auto mode only: what needs a person, such as how a page looks. "None" otherwise.
+
 ## Result
 
 Filled when the user reports back: "Confirmed by the user on YYYY-MM-DD", or what failed.
+In auto mode, filled by coder-chimp.
 
 ## Files
 

@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Project checks, kept by coder-chimp.
 # Run from the project folder:  bash <path to>/.agent/checks.sh
-# Stops at the first check that fails.
+# or name the folder to check:   bash <path to>/.agent/checks.sh <folder>
+# Stops at the first check that fails. Prints output only for that check.
+
+cd "${1:-.}" || exit 1
 
 check() {
-  local name="$1"
+  local name="$1" output
   shift
-  echo "== $name"
-  if ! "$@"; then
+  if ! output=$("$@" 2>&1); then
     echo "FAILED: $name"
+    printf '%s\n' "$output" | tail -n 40
     exit 1
   fi
+  echo "ok: $name"
 }
 
 # For a search that must find nothing. It fails when the folder is missing, so a

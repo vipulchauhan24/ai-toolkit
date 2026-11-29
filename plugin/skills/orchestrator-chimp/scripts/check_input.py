@@ -6,7 +6,7 @@ Usage:
 
 Checks (errors fail the run, warnings do not):
     - Name and Source are filled; Source text is there when Source is "below"
-    - Profile, yes/no fields and Max agents at once have allowed values
+    - Profile, Run mode, yes/no fields and Max agents at once have allowed values
     - the stages fit together: a review needs the stage it reviews, Build needs a plan or
       Quick tasks, Parallel branches needs a plan, Motion needs Build
 
@@ -28,7 +28,7 @@ PROFILES = {
 }
 YES_NO = ("yes", "no")
 DEFAULTS = {
-    "Existing code": "no", "Profile": "standard", "Parallel branches": "no", "Max agents at once": "2",
+    "Existing code": "no", "Profile": "standard", "Run mode": "manual", "Parallel branches": "no", "Max agents at once": "2",
     "Branch prefix": "coder/", "After spec": "yes", "After architecture": "yes", "After plan": "yes",
 }
 
@@ -112,6 +112,11 @@ def main():
     if fields["Max agents at once"] not in ("1", "2", "3"):
         errors.append(f"Max agents at once must be 1, 2 or 3, found {fields['Max agents at once']!r}")
 
+    run_mode = fields["Run mode"].lower()
+    if run_mode not in ("manual", "auto"):
+        errors.append(f"Run mode must be manual or auto, found {fields['Run mode']!r}")
+        run_mode = "manual"
+
     quick = [c for c in rows(parts.get("quick tasks", [])) if len(c) >= 2 and c[1]]
     for need, stage in (("Spec", "Spec review"), ("Plan", "Plan review"), ("Build", "Motion")):
         if stage in stages and need not in stages:
@@ -133,7 +138,7 @@ def main():
         "name": fields.get("Name", ""), "source": fields.get("Source", ""), "kind": fields.get("Kind", ""),
         "existing_code": fields["Existing code"].lower() == "yes", "profile": profile,
         "stages": [s for s in STAGES if s in stages], "skipped": [s for s in STAGES if s not in stages],
-        "parallel": parallel, "max_agents": int(fields["Max agents at once"]) if fields["Max agents at once"] in ("1", "2", "3") else 1,
+        "run_mode": run_mode, "parallel": parallel, "max_agents": int(fields["Max agents at once"]) if fields["Max agents at once"] in ("1", "2", "3") else 1,
         "default_branch": fields.get("Default branch", ""), "branch_prefix": fields["Branch prefix"],
         "worktree_folder": fields.get("Worktree folder", ""),
         "approvals": {k: fields[k].lower() == "yes" for k in ("After spec", "After architecture", "After plan")},
@@ -149,6 +154,7 @@ def main():
         for w in warnings:
             print(f"WARN:  {w}")
         print(f"Profile: {profile}")
+        print(f"Run mode: {run_mode}")
         print(f"Stages: {', '.join(result['stages'])}")
         print(f"Skipped: {', '.join(result['skipped']) or 'none'}")
         print(f"Parallel branches: {'yes, up to ' + str(result['max_agents']) + ' at once' if parallel else 'no'}")

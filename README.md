@@ -6,7 +6,7 @@ resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.8.3
+*   Version: 0.9.0
 
 ## Requirements
 
@@ -140,8 +140,8 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
-| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Stops for your approvals, tasks and merges | "Run this project" | `.agent/run/<project>.md` and checklists |
-| `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`, for you to run. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
+| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Stops for your approvals, tasks and merges. Set `Run mode` to `auto` to have checks run and tasks committed for you | "Run this project" | `.agent/run/<project>.md` and checklists |
+| `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`, for you to run. In auto mode it runs the script and commits when it passes. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
 
 ### Motion
 

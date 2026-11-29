@@ -12,7 +12,7 @@ parallel build tasks go to runner-chimp. Stages run top to bottom. A skipped sta
 | Plan review | reviewer-chimp | The plan | `.agent/<name>-plan.review.md` | When it finds gaps that matter |
 | Design | designer-chimp | The spec or Source | `.agent/DESIGN.md` | Its questions |
 | Copy | copywriter-chimp | The spec or Source, DESIGN.md | `.agent/<name>-copy.md` | Its questions |
-| Build | coder-chimp, one task per run | Plan path and task, or a Quick task | Code, records in `.agent/build/` | After every task or wave: the user runs the steps, and merges in branch mode |
+| Build | coder-chimp, one task per run | Plan path and task, or a Quick task | Code, records in `.agent/build/` | Manual: after every task or wave. Auto: on a failure, and after a wave to merge |
 | Motion | animate-chimp or choreograph-chimp, then review-animations-chimp | The interface files | Code, `.agent/motion-review.md` | A Block verdict |
 | Review | none | Records and changed files | A review list in the checklist file | The user does it |
 | Verify | none | The plan's requirements and the records | A verify checklist | The user runs it |
@@ -34,6 +34,12 @@ parallel build tasks go to runner-chimp. Stages run top to bottom. A skipped sta
 - **Never skipped:** the human ownership of deployment and cloud work, and coder-chimp's
   own scope and React checks.
 
+## Auto run mode
+
+Approvals, human tasks, merges and pushes still wait for the user. After the Motion stage
+run the check script, fix at most twice, and in folder mode commit the motion files as
+`Motion: <what changed>` only when it passes.
+
 ## Approvals
 
 When an approval is `yes`, stop after the stage, show the output path and its open
@@ -49,7 +55,8 @@ with the exact commands. Take commands from the package manifest scripts and the
 - **Review:** run `/code-review` on the changes (say that it costs tokens and the user picks
   the level); for interface work, run review-animations-chimp if Motion was skipped but
   the code animates.
-- **Verify:** install, migrate locally, run `.agent/checks.sh` (or, without it, tests,
+- **Verify:** in auto mode, start with every "For you to check" item from the records.
+  Then install, migrate locally, run `.agent/checks.sh` (or, without it, tests,
   lint, type check and build); then each `must` requirement with the task that serves it and its Done when.
 - **Release:** each human task of type `deploy` or `cloud` that is not done, with its
   Human steps from the plan; then the "Success check after release" from the spec.
