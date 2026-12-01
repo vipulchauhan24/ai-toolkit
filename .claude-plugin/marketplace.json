@@ -43,6 +43,34 @@
         "cv",
         "ats"
       ]
+    },
+    {
+      "name": "taste-skill",
+      "source": {
+        "source": "github",
+        "repo": "vipulchauhan24/taste-skill",
+        "sha": "952435f63acece7d2fcb4b4d3c1786c1c43603e0"
+      },
+      "description": "Vipul Chauhan's fork of taste-skill by leonxlnx (MIT): professional marketing and landing pages, checked in a real browser. Pairs with ai-toolkit, which covers app screens.",
+      "version": "2.5.1",
+      "category": "design",
+      "license": "MIT",
+      "author": {
+        "name": "leonxlnx",
+        "email": "hello@tasteskill.dev"
+      },
+      "homepage": "https://github.com/vipulchauhan24/taste-skill",
+      "repository": "https://github.com/vipulchauhan24/taste-skill",
+      "keywords": [
+        "frontend",
+        "design",
+        "landing-page",
+        "websites"
+      ],
+      "strict": false,
+      "skills": [
+        "./skills/taste-skill"
+      ]
     }
   ]
 }

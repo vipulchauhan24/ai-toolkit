@@ -54,6 +54,16 @@ claude plugin install ai-toolkit@chimp-lab
 
 Then start a new session, or run `/reload-plugins`.
 
+The same marketplace also offers `taste-skill`, a fork of
+[taste-skill](https://github.com/Leonxlnx/taste-skill) by leonxlnx (MIT), for
+marketing and landing pages. `ai-toolkit` covers app screens. To add it:
+
+```bash
+claude plugin install taste-skill@chimp-lab
+```
+
+It needs Node.js 22 or newer and Chrome, Edge or Chromium.
+
 To install from a local clone, give the path of the repository folder instead of
 `vipulchauhan24/ai-toolkit`.
 
