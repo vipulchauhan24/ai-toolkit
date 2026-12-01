@@ -12,7 +12,7 @@
       "name": "ai-toolkit",
       "source": "./plugin",
       "description": "Skills for writing and polishing a software project's documents (an orchestrator that runs a project end to end, specs, architecture documents, build plans with parallel branches, task-by-task builds with React and Next.js rules, DESIGN.md files, product copy and Markdown, with tools to trim and review them) and for motion in React, Next.js, Base UI and Tailwind CSS v4 projects: animate one element, choreograph a group, and review motion. Also checks a resume against a validation checklist and suggests fixes.",
-      "version": "0.9.1",
+      "version": "0.9.2",
       "category": "workflow",
       "license": "MIT",
       "author": {

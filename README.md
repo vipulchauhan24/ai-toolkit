@@ -6,7 +6,7 @@ resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.9.0
+*   Version: 0.9.2
 
 ## Requirements
 
@@ -150,8 +150,8 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
-| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Stops for your approvals, tasks and merges. Set `Run mode` to `auto` to have checks run and tasks committed for you | "Run this project" | `.agent/run/<project>.md` and checklists |
-| `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`, for you to run. In auto mode it runs the script and commits when it passes. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
+| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Runs the checks and commits each passing task, and stops for your approvals, tasks and merges. Set `Run mode` to `manual` to run the checks and commit yourself | "Run this project" | `.agent/run/<project>.md` and checklists |
+| `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`. By default it runs the script and commits when it passes; in manual mode you run it. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
 
 ### Motion
 
@@ -269,9 +269,10 @@ Here is my project input: .agent/orchestrator-input.md
 
 The input file sets:
 
-*   **The profile:** `full` runs every stage. `standard` skips architecture and
-    motion. `quick` builds a task list you write in the file. `custom` lets you
-    turn each stage on or off.
+*   **The profile:** `full` runs every stage. `standard`, the default, skips
+    architecture; motion runs for React and Next.js interfaces. `quick` builds a
+    task list you write in the file. `custom` lets you turn each stage on or
+    off.
 *   **Parallel branches:** with `yes`, `planner-chimp` groups independent tasks,
     such as an API and the screens that use it, after a task that fixes the
     contract between them. Each task runs in its own git worktree, on a branch
@@ -280,6 +281,8 @@ The input file sets:
     after the branches are merged and your local default branch is up to date.
     Without a git repository it asks you to run `git init`, or plans every task
     one at a time.
+*   **Run mode:** `auto`, the default, runs the checks and commits each task
+    that passes. `manual` lists the checks for you to run, and you commit.
 *   **Approvals** after the spec, the architecture and the plan. It also stops
     after the first screen is built, even in auto mode, so you can check the
     look before more screens are built.

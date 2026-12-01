@@ -50,6 +50,7 @@ class CheckInput(unittest.TestCase):
         self.assertEqual(code, 0, data["errors"])
         self.assertNotIn("Architecture", data["stages"])
         self.assertIn("Build", data["stages"])
+        self.assertIn("Motion", data["stages"])
         self.assertFalse(data["parallel"])
 
     def test_quick_profile_needs_tasks(self):
@@ -81,10 +82,10 @@ class CheckInput(unittest.TestCase):
 
     def test_run_mode(self):
         code, data = self.check()
-        self.assertEqual(data["run_mode"], "manual")
-        code, data = self.check(("| Run mode | manual |", "| Run mode | auto |"))
-        self.assertEqual((code, data["run_mode"]), (0, "auto"))
-        code, data = self.check(("| Run mode | manual |", "| Run mode | fast |"))
+        self.assertEqual(data["run_mode"], "auto")
+        code, data = self.check(("| Run mode | auto |", "| Run mode | manual |"))
+        self.assertEqual((code, data["run_mode"]), (0, "manual"))
+        code, data = self.check(("| Run mode | auto |", "| Run mode | fast |"))
         self.assertEqual(code, 1)
 
     def test_bad_values(self):

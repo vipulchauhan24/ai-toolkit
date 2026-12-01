@@ -19,7 +19,7 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 | ----- | ----- | ------- |
 | Profile | standard | full, standard, quick, custom |
 
-> full: every stage. standard: no architecture and no motion. quick: build tasks you
+> full: every stage. standard: no architecture. quick: build tasks you
 > list under Quick tasks, then the review, verify and release checklists. custom: the
 > Stages table below decides. The Stages table is read only for custom.
 
@@ -35,7 +35,7 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 | Plan | yes | planner-chimp splits the work into phases and tasks |
 | Plan review | yes | reviewer-chimp finds gaps in the plan |
 | Build | yes | coder-chimp builds the tasks; Run mode says who runs the checks |
-| Motion | no | animate-chimp, choreograph-chimp and review-animations-chimp (React and Next.js only) |
+| Motion | yes | animate-chimp, choreograph-chimp and review-animations-chimp (React and Next.js only) |
 | Review | yes | a list of review steps for you, such as /code-review |
 | Verify | yes | a checklist of tests, lint and build for you to run on the finished work |
 | Release | yes | your deployment and cloud tasks, and the checks after release |
@@ -45,7 +45,7 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 
 | Field | Value | Options |
 | ----- | ----- | ------- |
-| Run mode | manual | manual, auto. auto: Claude runs the checks and commits each passing task |
+| Run mode | auto | auto, manual. auto: Claude runs the checks and commits each passing task. manual: you run them and commit |
 | Parallel branches | no | yes, no. yes needs a plan and a git repository with a first commit |
 | Max agents at once | 2 | 1, 2 or 3 |
 | Default branch | | The branch to start task branches from. Empty: found from git |

@@ -23,12 +23,12 @@ STAGES = ("Spec", "Spec review", "Architecture", "Design", "Copy", "Plan", "Plan
           "Motion", "Review", "Verify", "Release", "Retrospective")
 PROFILES = {
     "full": set(STAGES),
-    "standard": set(STAGES) - {"Architecture", "Motion"},
+    "standard": set(STAGES) - {"Architecture"},
     "quick": {"Build", "Review", "Verify", "Release", "Retrospective"},
 }
 YES_NO = ("yes", "no")
 DEFAULTS = {
-    "Existing code": "no", "Profile": "standard", "Run mode": "manual", "Parallel branches": "no", "Max agents at once": "2",
+    "Existing code": "no", "Profile": "standard", "Run mode": "auto", "Parallel branches": "no", "Max agents at once": "2",
     "Branch prefix": "coder/", "After spec": "yes", "After architecture": "yes", "After plan": "yes",
 }
 
@@ -115,7 +115,7 @@ def main():
     run_mode = fields["Run mode"].lower()
     if run_mode not in ("manual", "auto"):
         errors.append(f"Run mode must be manual or auto, found {fields['Run mode']!r}")
-        run_mode = "manual"
+        run_mode = "auto"
 
     quick = [c for c in rows(parts.get("quick tasks", [])) if len(c) >= 2 and c[1]]
     for need, stage in (("Spec", "Spec review"), ("Plan", "Plan review"), ("Build", "Motion")):

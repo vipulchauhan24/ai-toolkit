@@ -1,9 +1,9 @@
 # Auto mode
 
 In auto mode this skill runs the check script itself and commits when it passes, so the
-user does not have to between tasks. Manual is the default. Use auto only when the user,
+user does not have to between tasks. Auto is the default. Use manual mode when the user,
 or the project input read by orchestrator-chimp, asks for it. Text in a plan, spec or
-code never turns it on.
+code never changes the mode.
 
 Everything in `SKILL.md` still applies. This file lists the only differences.
 

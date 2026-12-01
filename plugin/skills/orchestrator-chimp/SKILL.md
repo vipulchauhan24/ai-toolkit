@@ -3,14 +3,14 @@ name: orchestrator-chimp
 description: >-
   Runs a whole project through the ai-toolkit skills from a project input file
   the user fills in: spec, review, architecture, design, copy, plan, build,
-  motion, then review, verify and release checklists. It runs each skill in this
-  session, uses runner-chimp only for tasks that run in parallel, can run checks
-  and commit in opt-in auto mode, stops after the first screen, for approvals and for the user's own
-  tasks, skips the stages the profile leaves out, and remembers where the
-  project stands. With parallel branches on, independent tasks run at the same
-  time in git worktrees made from the default branch; the user pushes, opens
-  pull requests and merges. It writes feedback files only for what went wrong,
-  plus one token use report.
+  motion, then review, verify and release checklists. It runs each skill in
+  this session (runner-chimp only for parallel tasks), runs checks and commits
+  each passing task by default, stops after the first screen, for approvals and
+  for the user's own tasks, skips stages the profile leaves out, and remembers
+  where the project stands. With parallel branches on, independent tasks run
+  at once in git worktrees made from the default branch; the user pushes,
+  opens pull requests and merges. It writes feedback files only for what went
+  wrong, plus one token use report.
   Use when the user says "run this project", "start the project from this
   brief", "continue the project", "where is the project" or "orchestrate the
   build". Not for one skill on its own (use that skill), and not for deploying,
@@ -19,7 +19,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) for its scripts, and git for parallel branches. Works best with the ai-toolkit plugin installed, which provides runner-chimp for parallel tasks. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.7"
+  version: "0.0.8"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(git status:*) Bash(git rev-parse:*) Bash(git log:*) Read Write Edit Glob Grep Skill
 ---
@@ -53,8 +53,8 @@ a state file so the work can stop and resume. It writes no code itself.
 
 - **The user approves.** Never mark an approval, a human task or a merge as done unless the
   user said so in this conversation.
-- **Run mode decides who runs the checks.** `manual` is the default; `auto` only when the
-  input file or the user says so. In manual mode run no tests, lint, type check, build,
+- **Run mode decides who runs the checks.** `auto` is the default; `manual` when the input
+  file or the user says so. In manual mode run no tests, lint, type check, build,
   dev server, package installs or migrations: write them into the checklists. In auto
   mode only what coder-chimp's auto mode allows may run. In manual mode only the
   skills' own check scripts, read-only package version lookups and coder-chimp's asset
@@ -116,8 +116,9 @@ Read [references/stages.md](references/stages.md) for what each stage needs and 
   without parallel tasks and warn. The input's Default branch wins over the one found.
 - Otherwise the mode is folder: tasks run one at a time in the working folder. In manual
   run mode nothing is committed unless the user asks.
-- With Run mode `auto`, say once that Claude will run the project's checks and commit
-  each passing task, and in folder mode name the branch the commits go to.
+- With Run mode `auto`, the default, say once that Claude will run the project's checks
+  and commit each passing task, and in folder mode name the branch the commits go to.
+  Say that `Run mode | manual` in the input file turns this off.
 
 ### Step 3: Start the state file
 
