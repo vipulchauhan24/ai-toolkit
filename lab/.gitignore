@@ -1,0 +1,6 @@
+node_modules/
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
+# a copy of ../shared/kit, made by scripts/sync-kit.mjs, so the lab is a project that holds the kit's files
+kit/

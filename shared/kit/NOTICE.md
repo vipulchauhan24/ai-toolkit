@@ -21,7 +21,7 @@ What is taken, and where it lands:
 | The 5 shells, 25 screen patterns and 13 kinds of product | `skills/taste-skill/library/app.json` | `kinds.json` (data; the same) |
 | The measured ranges of the study of 23 real product screens | `skills/taste-skill/references/app-screens.md` | `quality-bar.json`, `quality-bar.md` |
 | The thresholds of the 23 app checks | `skills/taste-skill/scripts/lib/rules.mjs` | `quality-bar.md` (the app checks table) |
-| The in-page measurements: shell, panels, shadows, borders, ragged rows, blank bands, icon chips, figures, chart hues, type | `skills/taste-skill/scripts/lib/probe.mjs` | `scripts/measure.mjs` (logic ported from Chrome DevTools calls to Playwright, then extended) |
+| The in-page measurements: shell, panels, shadows, borders, ragged rows, blank bands, icon chips, figures, chart hues, type, and the colour and ground logic behind a contrast check | `skills/taste-skill/scripts/lib/probe.mjs` | `scripts/measure.mjs` and `scripts/check_ui.mjs` (logic ported from Chrome DevTools calls to Playwright, then extended) |
 | The rules of the app chapter, the testing warning, the house rules and the tells of generated dashboards | `skills/taste-skill/references/app-screens.md` | `app-rules.md` (rewritten in our own words, with the numbers kept) |
 
 The study's screenshots stayed private in the source and its products are not named there or here. Its numbers

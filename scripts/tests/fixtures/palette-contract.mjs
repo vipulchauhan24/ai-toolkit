@@ -33,8 +33,7 @@ for (const p of palettes) {
         need(`${s}-soft-text on ${s}-soft`, contrast(r[`${s}-soft-text`], r[`${s}-soft`]), 4.5);
         need(`${s}-text on ${s}`, contrast(r[`${s}-text`], r[s]), 4.5);
       }
-      need('focus on page', contrast(r.focus, r.page), 3);
-      need('focus on surface', contrast(r.focus, r.surface), 3);
+      for (const g of grounds) need(`focus on ${g}`, contrast(r.focus, g), 3);
       for (const c of ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-muted']) need(`${c} on surface`, contrast(r[c], r.surface), 3);
       const border = contrast(r.border, r.surface);
       const [low, high] = theme === 'light' ? [1.05, 1.45] : [1.1, 1.9];

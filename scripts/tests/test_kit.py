@@ -246,6 +246,106 @@ class Tokens(unittest.TestCase):
             self.assertLessEqual(float(compact[name]), float(comfortable[name]), name)
 
 
+def kebab(name):
+    import re
+    return re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower()
+
+
+COMPONENT_GROUPS = ("foundations", "basic", "structure", "data", "feedback")
+
+
+def components():
+    """Every component file: its group, its name and the files it must have a partner for."""
+    found = []
+    for group in COMPONENT_GROUPS:
+        for path in sorted((KIT / "components" / group).glob("*.tsx")):
+            found.append((group, path.stem))
+    return found
+
+
+class Components(unittest.TestCase):
+    """Naming rule: Button.tsx in basic/ has recipes/basic/button.md and lab/matrix/button.matrix.tsx."""
+
+    def test_every_component_has_a_recipe_and_a_matrix_page(self):
+        found = components()
+        self.assertGreaterEqual(len(found), 6)
+        for group, name in found:
+            with self.subTest(component=name):
+                self.assertTrue((KIT / "recipes" / group / f"{kebab(name)}.md").is_file(), f"recipes/{group}/{kebab(name)}.md is missing")
+                self.assertTrue((ROOT / "lab" / "matrix" / f"{kebab(name)}.matrix.tsx").is_file(), f"lab/matrix/{kebab(name)}.matrix.tsx is missing")
+
+    def test_every_recipe_and_matrix_page_belongs_to_a_component(self):
+        names = {(g, kebab(n)) for g, n in components()}
+        for group in COMPONENT_GROUPS:
+            for recipe in (KIT / "recipes" / group).glob("*.md") if (KIT / "recipes" / group).is_dir() else []:
+                self.assertIn((group, recipe.stem), names, f"{recipe.name} has no component")
+        matrix = {p.name.removesuffix(".matrix.tsx") for p in (ROOT / "lab" / "matrix").glob("*.matrix.tsx")}
+        self.assertEqual(matrix, {k for _, k in names})
+
+    def test_the_lab_registry_and_the_recipe_index_list_every_component(self):
+        registry = (ROOT / "lab" / "matrix" / "registry.ts").read_text(encoding="utf-8")
+        index = (KIT / "recipes" / "index.md").read_text(encoding="utf-8")
+        for group, name in components():
+            self.assertIn(f'"{kebab(name)}"', registry.replace("  ", " "), name) if "-" in kebab(name) else self.assertIn(f"{kebab(name)}:", registry, name)
+            self.assertIn(f"{group}/{kebab(name)}.md", index, f"{name} is not in recipes/index.md")
+
+    def test_every_recipe_has_the_sections_a_builder_needs(self):
+        for group, name in components():
+            text = (KIT / "recipes" / group / f"{kebab(name)}.md").read_text(encoding="utf-8")
+            with self.subTest(recipe=name):
+                self.assertTrue(text.startswith("# "))
+                self.assertIn("Written for", text, "each recipe names the versions it was written for")
+                for heading in ("## When to use", "## Rules"):
+                    self.assertIn(heading, text)
+                self.assertTrue(any(h in text for h in ("## States", "## Anatomy", "## Setting it up")), "no states or anatomy")
+
+    def test_every_component_marks_itself_and_names_its_versions(self):
+        for group, name in components():
+            text = (KIT / "components" / group / f"{name}.tsx").read_text(encoding="utf-8")
+            with self.subTest(component=name):
+                self.assertIn("Written for", text)
+                import re
+                exported = re.findall(r"export function (\w+)", text)
+                self.assertTrue(exported, "no exported component")
+                for part in exported:
+                    self.assertIn(f'data-kit="{part}"', text, f"{part} marks its root so the checks can name it")
+
+    def test_a_class_name_may_add_layout_only_and_says_so(self):
+        for group, name in components():
+            text = (KIT / "components" / group / f"{name}.tsx").read_text(encoding="utf-8")
+            if "className?: string" in text:
+                self.assertRegex(text, r"[Ll]ayout only", f"{name}: say what className may hold")
+
+
+class NoRawValues(unittest.TestCase):
+    """A component uses the kit's roles. No raw colour, size, radius, shadow or font; the tokens switch the defaults
+    off, and this catches the rest."""
+
+    BANNED = [
+        (r"(?<![\w&/\-])#[0-9a-fA-F]{3,8}\b", "a hex colour"),
+        (r"\b(?:rgb|rgba|hsl|hsla|oklch|oklab)\(", "a colour function"),
+        (r"\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|decoration|accent|caret)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|black|white)\b", "a Tailwind palette colour"),
+        (r"\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b", "a Tailwind text size"),
+        (r"\brounded(?:-[a-z]+)?-(?:xs|sm|md|lg|xl|2xl|3xl|4xl)\b|\brounded-(?:xs|sm|md|lg|xl|2xl|3xl|4xl)\b", "a Tailwind radius"),
+        (r"\bshadow-(?:xs|sm|md|lg|xl|2xl)\b", "a Tailwind shadow"),
+        (r"-\[[0-9.]+(?:px|rem|em|%|vh|vw|dvh)\]", "an arbitrary size"),
+        (r"\bstyle=\{\{", "an inline style"),
+        (r"\bfont-(?:bold|black|thin|light|extrabold)\b", "a font weight outside regular, medium and semibold"),
+    ]
+
+    def test_no_component_holds_a_raw_value(self):
+        import re
+        problems = []
+        for path in sorted((KIT / "components").rglob("*.ts*")):
+            text = path.read_text(encoding="utf-8")
+            code = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+            for pattern, what in self.BANNED:
+                for match in re.finditer(pattern, code):
+                    line = code.count("\n", 0, match.start()) + 1
+                    problems.append(f"{path.relative_to(ROOT)}:{line}: {what}: {match.group(0)!r}")
+        self.assertEqual(problems, [])
+
+
 class ShippedFiles(unittest.TestCase):
     """Files under shared/ are copied into skills, so a plugin user reads them. They must not carry text that only
     the maintainer can use: project phases, the plan, a real project's name, where a rule was tested, or the names
@@ -270,12 +370,12 @@ class ShippedFiles(unittest.TestCase):
         return problems
 
     def test_data_and_scripts_carry_no_maintainer_text(self):
-        files = sorted(list(KIT.rglob("*.json")) + list(KIT.rglob("*.mjs")) + list((ROOT / "shared" / "gate").glob("*.mjs")))
+        files = sorted(list(KIT.rglob("*.json")) + list(KIT.rglob("*.mjs")) + list(KIT.rglob("*.tsx")) + list(KIT.rglob("*.ts")) + list(KIT.rglob("*.css")) + list((ROOT / "shared" / "gate").glob("*.mjs")))
         self.assertTrue(files)
         self.assertEqual(self.scan(files, self.DATA_AND_SCRIPTS), [])
 
     def test_the_kit_documents_carry_no_maintainer_text(self):
-        files = sorted(KIT.glob("*.md"))
+        files = sorted(KIT.glob("*.md")) + sorted((KIT / "recipes").rglob("*.md"))
         self.assertTrue(files)
         self.assertEqual(self.scan(files, self.DOCS), [])
 

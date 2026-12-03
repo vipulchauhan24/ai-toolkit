@@ -17,6 +17,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `shared/gate/` | The finish gate: `gate.mjs` answers a Stop hook, `stacks.mjs` reads `package.json`. Not in any skill yet |
 | `shared/kit/` | The UI kit's data, ranges and rules, and `scripts/measure.mjs`. Components come in Phase 1 |
 | `gallery/` | The benchmark: briefs, the baseline run, your ratings |
+| `lab/` | A Next.js app that renders every kit component in every variant, size, state, theme and density. Not part of the plugin |
 | `templates/skill-template.md` | Starting point for a new skill |
 | `scripts/skill_validator.py` | Checks every skill |
 | `scripts/sync_shared.py` | Copies `shared/motion/` into the motion skills |
@@ -31,6 +32,8 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/tests/test_measure.py` | `measure.mjs` on two fixture pages with known numbers |
 | `scripts/tests/test_kit.py` | The kit's data and tokens: styles, shells, patterns, kinds, palettes, fonts, the quality-bar ranges, and a scan of every shipped file for maintainer-only text |
 | `scripts/tests/test_deal.py` | `deal.mjs`: determinism, distinct options, history, the token block |
+| `scripts/tests/test_check_ui.py` | `check_ui.mjs` on fixture pages with one planted fault each |
+| `scripts/tests/test_lab.py` | The lab builds and every matrix page passes `check_ui.mjs` (needs `pnpm install` in `lab/`; skipped with that reason when missing) |
 | `docs/anthropic-skills-guide/` | Reference notes on writing skills |
 | `SOURCES.md` | Research record behind the motion rules |
 | `.agent/` | Generated working files, ignored by git |
@@ -134,7 +137,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 Run the tests:
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py scripts/tests/test_deal.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py scripts/tests/test_deal.py scripts/tests/test_check_ui.py scripts/tests/test_lab.py
 ```
 
 Check that the motion copies match their source:
@@ -174,6 +177,9 @@ built; its report is `.agent/phase-0-report.md`.
 | The rules | `shared/kit/app-rules.md`, `quality-bar.md` | The app chapter's rules in our own words |
 | The tokens | `shared/kit/tokens/` | Colour roles, type scale, density, radius, elevation, layers, breakpoints and motion as Tailwind v4 theme files. `roles.css` is generated: run `node shared/kit/scripts/deal.mjs --write-default-tokens` after a change to `palettes.json` or the colour maths |
 | The palettes | `shared/kit/tokens/palettes.json`, `scripts/lib/palette.mjs` | 34 seeds (a grey and an accent each). The roles for both themes are derived in OKLCH and nudged to the contrast the kit promises; `test_kit.py` checks all 136 derivations |
+| The components | `shared/kit/components/` | React components on Base UI and Tailwind v4, using only the kit's roles. Each has a recipe in `recipes/<group>/<kebab-name>.md` and a matrix page in `lab/matrix/<kebab-name>.matrix.tsx`; `test_kit.py` fails when one is missing, and when a component holds a raw colour, size, radius or shadow |
+| The browser check | `shared/kit/scripts/check_ui.mjs` | Checks a page at 1440, 1024, 768, 390 and 320 in light and dark: overflow, overlap, contrast, tap size, the focus ring, names, landmarks, tiny text, console errors |
+| The kit check | `lab/scripts/check-kit.mjs` | Starts the built lab, runs `check_ui.mjs` on every matrix page in every look (compact, three radius sets, four palettes), and stops the server. `pnpm check` in `lab/` builds and runs it |
 | The deal | `shared/kit/scripts/deal.mjs` | Deals a product's style, palette, fonts, radius, density and shell from options that fit its kind, keeps a history of part ids, and writes the token block |
 
 The Stop hook goes in the frontmatter of a skill that builds. Claude Code runs
@@ -191,6 +197,14 @@ hooks:
 
 `scripts/skill_validator.py` does not know the `hooks` field yet; it learns it
 when the first skill declares one (plan phase 2).
+
+The lab is a project that holds copies of the kit's files: `pnpm sync` copies
+`shared/kit` into `lab/kit` (ignored by git), and `pnpm dev`, `pnpm build` and
+`pnpm check` do it first. Edit `shared/kit`, never `lab/kit`. Set it up once:
+
+```bash
+cd lab && pnpm install
+```
 
 Run a measure by hand on a page or a file, in light or dark, at any width:
 

@@ -8,6 +8,7 @@
     link                         4.5:1 on the same four
     text on the accent           4.5:1
     a status colour              4.5:1 on the four; its soft pair 4.5:1 on its own tint
+    focus ring                   3:1 on the page and on all three surfaces
     chart colours                3:1 on a surface
     borders                      about 1.2:1 on light, about 1.4:1 on dark (the range of real app screens)
 
@@ -98,7 +99,7 @@ export function deriveRoles(seed, theme, { primary = 'accent' } = {}) {
     r[`${status}-soft-text`] = ensureContrast(fromOklch({ l: dark ? 0.85 : 0.35, c: 0.12, h }), [r[`${status}-soft`]], 4.5);
   }
 
-  r.focus = ensureContrast(r.accent, [r.page, r.surface], 3);
+  r.focus = ensureContrast(r.accent, grounds, 3);
   r.selection = r['accent-soft'];
 
   // charts: the accent for the series that matters, neutrals and a few hues for the rest, 3:1 on a surface

@@ -660,7 +660,7 @@ export function evaluate(measures, bar, context) {
 }
 
 // ------------------------------------------------------------------------------------------ the browser
-function resolvePlaywright(extraRoots = []) {
+export function resolvePlaywright(extraRoots = []) {
   const found = [];
   const global = spawnSync('npm', ['root', '-g'], { encoding: 'utf8' });
   const globalRoot = global.status === 0 ? global.stdout.trim() : null;

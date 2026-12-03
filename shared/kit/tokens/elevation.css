@@ -7,9 +7,10 @@
     floating  a menu, a popover, a select list, a tooltip
     overlay   a dialog or a sheet, over its scrim
 
-  Gives Tailwind utilities: shadow-flat, shadow-raised, shadow-floating, shadow-overlay.
+  Gives Tailwind utilities: shadow-flat, shadow-raised, shadow-floating, shadow-overlay (the default scale is off).
 */
 @theme static {
+  --shadow-*: initial;
   --shadow-flat: none;
   --shadow-raised: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-floating: 0 8px 24px -4px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06);

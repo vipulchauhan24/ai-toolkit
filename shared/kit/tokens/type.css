@@ -7,6 +7,7 @@
   The fonts are replaced by the dealt pairing (tokens.css); these are the fallback.
 */
 @theme static {
+  --text-*: initial;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
 

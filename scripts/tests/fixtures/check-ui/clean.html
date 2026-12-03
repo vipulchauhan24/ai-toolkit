@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean page</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  button, input, a.btn { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; color: #1a1a1a; font: inherit; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+  a { color: #1d4ed8; }
+input { width: 220px; } label { display: block; margin: 8px 0; }</style>
+</head>
+<body>
+<main>
+<h1>Payments</h1>
+<div class="row"><button type="button">Save changes</button><a class="btn" href="#x" style="display:inline-flex;align-items:center">Open the gallery</a></div>
+<label>Name <input name="name" placeholder="my-skill"></label>
+<p>A sentence with an <a href="#y">inline link</a> in it, and a second line of plain text to read.</p>
+<button type="button" aria-label="Close"><svg width="16" height="16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="#1a1a1a" stroke-width="1.5"/></svg></button>
+</main>
+</body>
+</html>
