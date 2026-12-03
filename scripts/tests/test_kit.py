@@ -151,6 +151,101 @@ class QualityBar(unittest.TestCase):
             self.assertIn(needed, self.doc)
 
 
+class Tokens(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.kinds = load("kinds.json")["kinds"]
+        cls.palettes = load("tokens/palettes.json")["palettes"]
+        cls.fonts = load("tokens/type.json")["pairings"]
+        cls.radius = load("tokens/radius.json")["sets"]
+        done = subprocess.run(["node", str(ROOT / "scripts" / "tests" / "fixtures" / "palette-contract.mjs"), str(KIT)], capture_output=True, text=True, timeout=120)
+        if done.returncode != 0:
+            raise RuntimeError(done.stderr)
+        cls.contract = json.loads(done.stdout)
+
+    def test_there_are_34_palettes_and_every_kind_has_choices(self):
+        self.assertTrue(30 <= len(self.palettes) <= 40)
+        ids = [p["id"] for p in self.palettes]
+        self.assertEqual(len(ids), len(set(ids)))
+        for palette in self.palettes:
+            self.assertRegex(palette["accent"], r"^#[0-9a-f]{6}$")
+            self.assertTrue(0 <= palette["neutral"]["hue"] < 360 and 0 <= palette["neutral"]["chroma"] <= 0.03, palette["id"])
+            for kind in palette["suits"]:
+                self.assertIn(kind, self.kinds, palette["id"])
+        for kind in self.kinds:
+            self.assertGreaterEqual(sum(kind in p["suits"] for p in self.palettes), 8, f"too few palettes for {kind}")
+
+    def test_the_accents_cover_the_hue_wheel_and_violet_is_allowed(self):
+        hues = sorted({round(__import__("colorsys").rgb_to_hls(*[int(p["accent"][i:i + 2], 16) / 255 for i in (1, 3, 5)])[0] * 360 / 30) for p in self.palettes})
+        self.assertGreaterEqual(len(hues), 9, "the accents should spread across the colour wheel")
+        self.assertTrue(any(p["id"] in ("violet", "indigo") for p in self.palettes), "no violet or indigo ban")
+
+    def test_every_palette_meets_the_colour_contract_in_both_themes(self):
+        self.assertEqual(self.contract["derivations"], len(self.palettes) * 4)
+        self.assertEqual(self.contract["problems"], [])
+
+    def test_roles_css_declares_exactly_the_roles_and_is_up_to_date(self):
+        import re
+        import shutil
+        import tempfile
+        text = (KIT / "tokens" / "roles.css").read_text(encoding="utf-8")
+        declared = set(re.findall(r"--color-([a-z0-9-]+):", text))
+        self.assertEqual(declared, set(self.contract["roles"]))
+        self.assertEqual(len(re.findall(r"--color-page:", text)), 2, "light and dark")
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "kit"
+            shutil.copytree(KIT, copy)
+            done = subprocess.run(["node", str(copy / "scripts" / "deal.mjs"), "--write-default-tokens"], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual((copy / "tokens" / "roles.css").read_text(encoding="utf-8"), text, "roles.css is stale: run deal.mjs --write-default-tokens")
+
+    def test_there_are_10_to_12_font_pairings_and_each_names_its_packages(self):
+        self.assertTrue(10 <= len(self.fonts) <= 12)
+        self.assertEqual(len({f["id"] for f in self.fonts}), len(self.fonts))
+        for pairing in self.fonts:
+            for role in ("sans", "mono"):
+                face = pairing[role]
+                self.assertTrue(face["package"].startswith("@fontsource"), pairing["id"])
+                self.assertTrue(face["css"].startswith('"'), pairing["id"])
+                self.assertIn(face["family"].split()[0], face["css"])
+
+    def test_the_three_radius_sets_get_rounder(self):
+        self.assertEqual([r["id"] for r in self.radius], ["sharp", "soft", "round"])
+        self.assertTrue(self.radius[0]["panel"] < self.radius[1]["panel"] < self.radius[2]["panel"])
+
+    def test_the_motion_tokens_are_the_shared_ones(self):
+        self.assertEqual((KIT / "tokens" / "motion.css").read_bytes(), (ROOT / "shared" / "motion" / "tokens.css").read_bytes())
+
+    def test_index_css_imports_every_token_file(self):
+        import re
+        imported = re.findall(r'@import "\./([a-z-]+\.css)";', (KIT / "tokens" / "index.css").read_text(encoding="utf-8"))
+        on_disk = {p.name for p in (KIT / "tokens").glob("*.css")} - {"index.css"}
+        self.assertEqual(set(imported), on_disk)
+        self.assertEqual(len(imported), len(set(imported)))
+        self.assertLess(imported.index("breakpoints.css"), imported.index("roles.css"))
+
+    def test_the_type_scale_has_no_text_under_11px_and_no_display_size(self):
+        import re
+        css = (KIT / "tokens" / "type.css").read_text(encoding="utf-8")
+        sizes = [float(v) * 16 for v in re.findall(r"--text-[a-z]+: ([0-9.]+)rem", css)]
+        self.assertEqual(len(sizes), 6)
+        self.assertGreaterEqual(min(sizes), 11)
+        self.assertLessEqual(max(sizes), 32)
+
+    def test_every_style_names_what_fills_its_primary_button(self):
+        for style in load("tokens/styles.json")["styles"]:
+            self.assertIn(style["primary"], ("ink", "accent"), style["id"])
+
+    def test_density_has_a_compact_block_that_tightens_every_size(self):
+        import re
+        css = (KIT / "tokens" / "density.css").read_text(encoding="utf-8")
+        comfortable = dict(re.findall(r"(--[a-z-]+): ([0-9.]+)rem", css.split('[data-density="compact"]')[0]))
+        compact = dict(re.findall(r"(--[a-z-]+): ([0-9.]+)rem", css.split('[data-density="compact"]')[1]))
+        self.assertEqual(set(comfortable), set(compact))
+        for name in comfortable:
+            self.assertLessEqual(float(compact[name]), float(comfortable[name]), name)
+
+
 class ShippedFiles(unittest.TestCase):
     """Files under shared/ are copied into skills, so a plugin user reads them. They must not carry text that only
     the maintainer can use: project phases, the plan, a real project's name, where a rule was tested, or the names

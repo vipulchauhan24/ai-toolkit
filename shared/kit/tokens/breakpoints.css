@@ -1,0 +1,12 @@
+/*
+  Four widths: phone (below 641px, the base), tablet, desktop and wide. The navigation folds below desktop on a
+  phone; tablet keeps tables at four or five columns. These replace Tailwind's default breakpoints.
+
+  Gives Tailwind variants: tablet:, desktop:, wide:. Write phone first and add up.
+*/
+@theme static {
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 41rem; /* 641px */
+  --breakpoint-desktop: 68.75rem; /* 1100px */
+  --breakpoint-wide: 90rem; /* 1440px */
+}

@@ -1,0 +1,718 @@
+{
+  "version": 1,
+  "palettes": [
+    {
+      "id": "sheet-blue",
+      "name": "Sheet blue",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 265,
+        "chroma": 0.004
+      },
+      "accent": "#1a4be0"
+    },
+    {
+      "id": "slate-teal",
+      "name": "Slate teal",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 215,
+        "chroma": 0.01
+      },
+      "accent": "#0d7480"
+    },
+    {
+      "id": "stone-blue",
+      "name": "Stone blue",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 85,
+        "chroma": 0.01
+      },
+      "accent": "#2456d6"
+    },
+    {
+      "id": "bronze",
+      "name": "Bronze",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 60,
+        "chroma": 0.005
+      },
+      "accent": "#a08672"
+    },
+    {
+      "id": "night-sky",
+      "name": "Night sky",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 250,
+        "chroma": 0.012
+      },
+      "accent": "#5ab9fc"
+    },
+    {
+      "id": "bone-sage",
+      "name": "Bone sage",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 165,
+        "chroma": 0.006
+      },
+      "accent": "#9fc7b8"
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 140,
+        "chroma": 0.007
+      },
+      "accent": "#8fa68e"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 85,
+        "chroma": 0.006
+      },
+      "accent": "#c9a45a"
+    },
+    {
+      "id": "safety-orange",
+      "name": "Safety orange",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 260,
+        "chroma": 0.004
+      },
+      "accent": "#ff4a1f"
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 265,
+        "chroma": 0.008
+      },
+      "accent": "#1f2de6"
+    },
+    {
+      "id": "paper-teal",
+      "name": "Paper teal",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 190,
+        "chroma": 0.006
+      },
+      "accent": "#06525c"
+    },
+    {
+      "id": "signal-blue",
+      "name": "Signal blue",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 0,
+        "chroma": 0
+      },
+      "accent": "#1f30e0"
+    },
+    {
+      "id": "coral",
+      "name": "Coral",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 0,
+        "chroma": 0
+      },
+      "accent": "#fe7141"
+    },
+    {
+      "id": "magenta",
+      "name": "Magenta",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 80,
+        "chroma": 0.005
+      },
+      "accent": "#d0106f"
+    },
+    {
+      "id": "ledger-green",
+      "name": "Ledger green",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 150,
+        "chroma": 0.007
+      },
+      "accent": "#1f6b3a"
+    },
+    {
+      "id": "ocean",
+      "name": "Ocean",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 245,
+        "chroma": 0.01
+      },
+      "accent": "#0b6bcb"
+    },
+    {
+      "id": "indigo",
+      "name": "Indigo",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 285,
+        "chroma": 0.01
+      },
+      "accent": "#4f46e5"
+    },
+    {
+      "id": "violet",
+      "name": "Violet",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 300,
+        "chroma": 0.008
+      },
+      "accent": "#7c3aed"
+    },
+    {
+      "id": "plum",
+      "name": "Plum",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 330,
+        "chroma": 0.008
+      },
+      "accent": "#9d2f7c"
+    },
+    {
+      "id": "rose",
+      "name": "Rose",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 15,
+        "chroma": 0.006
+      },
+      "accent": "#e11d48"
+    },
+    {
+      "id": "amber",
+      "name": "Amber",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 70,
+        "chroma": 0.006
+      },
+      "accent": "#d97706"
+    },
+    {
+      "id": "teal",
+      "name": "Teal",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 190,
+        "chroma": 0.008
+      },
+      "accent": "#0f766e"
+    },
+    {
+      "id": "pine",
+      "name": "Pine",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 165,
+        "chroma": 0.008
+      },
+      "accent": "#1f7a5c"
+    },
+    {
+      "id": "olive",
+      "name": "Olive",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 120,
+        "chroma": 0.01
+      },
+      "accent": "#4d7c0f"
+    },
+    {
+      "id": "brick",
+      "name": "Brick",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 25,
+        "chroma": 0.006
+      },
+      "accent": "#b91c1c"
+    },
+    {
+      "id": "terracotta",
+      "name": "Terracotta",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 45,
+        "chroma": 0.008
+      },
+      "accent": "#c2410c"
+    },
+    {
+      "id": "sky",
+      "name": "Sky",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 235,
+        "chroma": 0.01
+      },
+      "accent": "#0284c7"
+    },
+    {
+      "id": "raspberry",
+      "name": "Raspberry",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 350,
+        "chroma": 0.008
+      },
+      "accent": "#db2777"
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support",
+        "markets",
+        "report"
+      ],
+      "neutral": {
+        "hue": 0,
+        "chroma": 0
+      },
+      "accent": "#1d1f20"
+    },
+    {
+      "id": "ink-cool",
+      "name": "Cool ink",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 255,
+        "chroma": 0.012
+      },
+      "accent": "#14181f"
+    },
+    {
+      "id": "ink-warm",
+      "name": "Warm ink",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 80,
+        "chroma": 0.008
+      },
+      "accent": "#231f1a"
+    },
+    {
+      "id": "graphite-blue",
+      "name": "Graphite blue",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 255,
+        "chroma": 0.008
+      },
+      "accent": "#2f4a7a"
+    },
+    {
+      "id": "lagoon",
+      "name": "Lagoon",
+      "suits": [
+        "finance",
+        "commerce",
+        "analytics",
+        "devtools",
+        "builder",
+        "support",
+        "markets",
+        "report",
+        "smb-admin",
+        "workspace"
+      ],
+      "neutral": {
+        "hue": 205,
+        "chroma": 0.01
+      },
+      "accent": "#0e7490"
+    },
+    {
+      "id": "clay",
+      "name": "Clay",
+      "suits": [
+        "finance",
+        "wallet",
+        "commerce",
+        "creator",
+        "smb-admin",
+        "workspace",
+        "community",
+        "support"
+      ],
+      "neutral": {
+        "hue": 50,
+        "chroma": 0.01
+      },
+      "accent": "#9a5b3f"
+    }
+  ]
+}

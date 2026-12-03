@@ -131,7 +131,8 @@
         "bold on anything but money",
         "a chart with no y-scale",
         "a grey pill as the only button for the screen's main job: repeated on every row it leaves the screen without a primary action"
-      ]
+      ],
+      "primary": "ink"
     },
     {
       "id": "framed-sheet",
@@ -221,7 +222,7 @@
       "signature": "One tinted frame holds the sidebar and the 48px top bar with no rule between them; the page is a white sheet inset 8px from the window's right and bottom edges, with a 1px edge, 16px corners and no shadow. The active tab is a 2px underline in ink or the accent; everything else in the chrome is grey.",
       "identity": [
         "The frame tinted from the product's colour in place of #f9fbfc: one low-chroma step of its hue (a green-grey for a climate or farm tool, a blue-grey for an observability tool, a stone for a print shop). The sheet stays white.",
-        "The brand's own hue from the brief as the first chart colour in place of the dealt teal, on the main series and the one selected state, at 3:1 or more on white, never violet or indigo.",
+        "The brand's own hue from the brief as the first chart colour in place of the dealt accent, on the main series and the one selected state, at 3:1 or more on white.",
         "IBM Plex Mono for IDs, keys and the figures in tables (one job): its figures have their own drawing, and a developer reads them as the product's."
       ],
       "avoid": [
@@ -230,7 +231,8 @@
         "cards whose border is heavier than the sheet's (#cdcfcf on cards reads as heavy)",
         "a fourth nesting level: frame, sheet and card are enough",
         "different gutters for the KPI row and the chart row (20 against 24)"
-      ]
+      ],
+      "primary": "ink"
     },
     {
       "id": "accent-ladder",
@@ -323,7 +325,7 @@
       ],
       "signature": "The full hue goes only on small marks: the one filled-button style, the data series and the active nav icon. Its 50-200 tints carry every area: the active nav row (tint fill with the dark ink of the hue), the plan or trial card, badges and progress tracks. The primary action may instead be near-black.",
       "identity": [
-        "The ladder built from the brand's own hue (its logo, the brief's object) in place of the dealt raspberry: the full hue on small marks, its pale tints on areas, never violet or indigo.",
+        "The ladder built from the brand's own hue (its logo, the brief's object) in place of the dealt accent: the full hue on small marks, its pale tints on areas.",
         "The product's objects in the lead block: the newsletter's latest issue as its cover, the shop's products as 40px thumbnails, the course's lessons with their own art.",
         "A ground one level toward the hue's palest tint (#fbf7f8 for the raspberry) in place of #f9fafb, so the page and the tints read as one family."
       ],
@@ -331,9 +333,9 @@
         "the full hue on large areas",
         "a second accent family on one screen",
         "a gradient on the trial chip or upgrade button",
-        "a left accent bar on the active nav row on top of the tint (seen once in 23 screens)",
-        "violet or indigo"
-      ]
+        "a left accent bar on the active nav row on top of the tint (seen once in 23 screens)"
+      ],
+      "primary": "accent"
     },
     {
       "id": "editorial-greeting",
@@ -426,7 +428,8 @@
         "a 624-864px column on a desktop screen (it wastes the width)",
         "a tray around every card (a grey panel with a white card 6px inside it, on every block, reads as a bento template)",
         "red as the accent: red on good news reads as an alarm; red is for the failing fact only"
-      ]
+      ],
+      "primary": "ink"
     },
     {
       "id": "pastel-consumer",
@@ -515,7 +518,7 @@
       ],
       "signature": "Pale category tiles with the dark of their own hue as ink (#dcf1ff with #0a3a80), one large radius (20px on cards, stepping down to 10, 8 and 5 inside), and quiet money polarity: income green with a plus sign, spending in ink, no red on ordinary outgoings. Tints go on small tiles, avatars and chips; a panel that holds a list stays white. When the product has people (two partners, a family), each gets one hue, at least 60 degrees from the next.",
       "identity": [
-        "The tile hues from the account's own colours (the card's colour, each pot's colour in the app) in place of the dealt cobalt, each tile pale with the dark of its own hue as ink.",
+        "The tile hues from the account's own colours (the card's colour, each pot's colour in the app) in place of the dealt accent, each tile pale with the dark of its own hue as ink.",
         "The money's own objects: the card art at its real ratio, merchant marks at 24px in the rows, the goal's picture on its pot.",
         "Manrope's figures carry the balance: 30-36px at 600 with tabular figures and the pence in a smaller grey, so the number itself is the face."
       ],
@@ -526,7 +529,8 @@
         "a 624px phone-width column on a desktop screen (it reads as a stretched phone screen)",
         "a KPI strip on top: the sums belong in their cards",
         "whole panels tinted per person or category beside white cards (two surface languages on one screen)"
-      ]
+      ],
+      "primary": "accent"
     },
     {
       "id": "true-black-flat",
@@ -611,7 +615,7 @@
       ],
       "signature": "Elevation by lightness alone (#000 ground, #111 card, #2a2a2a nested panel) with no borders or shadows on cards; the active nav item is marked only by its label going from #bbb to #fff; the primary control is made primary by inversion, a white 36px pill with black text.",
       "identity": [
-        "The one data hue from the product's world in place of the dealt lime: a solar amber (#f2b33d) for an energy home, a sky blue (#4cb3f0) for water or weather, a lime only for sport. It is still the only hue on data and never touches buttons, tabs or nav. A green or yellow-green hue is also the success colour; an amber that sits beside the warning colour leaves the warning to its pill pair.",
+        "The one data hue from the product's world in place of the dealt accent: a solar amber (#f2b33d) for an energy home, a sky blue (#4cb3f0) for water or weather, a lime only for sport. It is still the only hue on data and never touches buttons, tabs or nav. A green or yellow-green hue is also the success colour; an amber that sits beside the warning colour leaves the warning to its pill pair.",
         "A ground with the product's temperature: #000 for media and events, a warm near-black (#0e0d0c) for a home, a cool one (#0c0d0f) for a monitor, with cards one lightness step above it (#181716, #15171a). Never navy or slate.",
         "A signature element from the product's world as the lead: the energy home's power flow (sun, house, battery and grid with their live kW), an event's doors against capacity, an artist's release with its cover."
       ],
@@ -621,7 +625,8 @@
         "a hue per chart (five hues across four charts)",
         "the accent on buttons, tabs or nav",
         "a 64px top bar left empty across most of its width"
-      ]
+      ],
+      "primary": "ink"
     },
     {
       "id": "data-terminal",
@@ -705,7 +710,7 @@
       "signature": "Every selection (tab, toggle, range, nav item) is a 1px accent line exactly as wide as its label, placed on the nearest existing edge; numbers stay white or grey and carry their sign in the text ('+$24,000,000').",
       "identity": [
         "Every figure in a monospace as the style's decision (IBM Plex Mono or JetBrains Mono for each price, count and time, digits that stack), with the text in Public Sans. Give the reason in the screen report.",
-        "The one accent line from the product's world in place of the dealt blue (the exchange's or the team's hue): still the only selection mark, never violet or indigo.",
+        "The one accent line from the product's world in place of the dealt accent (the exchange's or the team's hue): still the only selection mark.",
         "A signature of the market or the system as the lead: an order book's depth as two mirrored bar lists, an incident as a minute-by-minute strip, a region map with the list beside it."
       ],
       "avoid": [
@@ -714,7 +719,8 @@
         "tertiary text under 4.5:1 (#4c4c4f is about 2:1)",
         "lighter cards with borders and a glow",
         "green and red on every number; the one column whose job is \"what moved today\" and a negative headline figure may carry the polarity colours"
-      ]
+      ],
+      "primary": "ink"
     }
   ]
 }

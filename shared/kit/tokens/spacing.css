@@ -1,0 +1,7 @@
+/*
+  The 4px scale. Every padding and gap in the kit is a multiple of 4px. Tailwind's spacing utilities (p-4, gap-3)
+  are this scale: p-4 is 16px. Use the density tokens (density.css) for the gaps that change with density.
+*/
+@theme static {
+  --spacing: 0.25rem;
+}

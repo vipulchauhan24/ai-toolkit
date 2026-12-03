@@ -51,9 +51,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## taste-skill 2.5.1, the finish gate (ideas only)
+## taste-skill 2.5.1 (MIT)
 
-Tag `T2.5`. The finish gate in `shared/gate/` follows the design of the gate in `github.com/Leonxlnx/taste-skill` at
-commit `952435f` (version 2.5.1, MIT, same licence text as above): a marker for an armed build, a count of rounds, a
-Stop hook that never traps the agent, and a user override that records their words. It is written fresh and takes
-no code.
+Tag `T2.5`. Taken from `github.com/Leonxlnx/taste-skill` at commit `952435f` (version 2.5.1), same licence text as
+above.
+
+| What | Source file at that commit | Lands in |
+| ---- | -------------------------- | -------- |
+| The accent colours of 15 palettes made for SaaS, developer-tool and finance products (the seeds of those palettes; the greys and every other colour are derived here) | `skills/taste-skill/library/palettes.json` | `tokens/palettes.json` |
+| The choice of 12 font families, from its list of pairings | `skills/taste-skill/library/type.json` | `tokens/type.json` |
+| The design of the finish gate: a marker for an armed build, a count of rounds, a Stop hook that never traps the agent, and a user override that records their words. Written fresh; no code is taken | `skills/taste-skill/scripts/gate.mjs` | `shared/gate/gate.mjs` |
+
+The other 19 palettes are our own. Fonts are installed from Fontsource (MIT); each font keeps its own open licence,
+mostly the SIL Open Font License.

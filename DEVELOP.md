@@ -29,7 +29,8 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/tests/test_standalone.py` | Tests that each skill works on its own |
 | `scripts/tests/test_gate.py` | The planted fault test for the finish gate, with the fixtures in `scripts/tests/fixtures/` |
 | `scripts/tests/test_measure.py` | `measure.mjs` on two fixture pages with known numbers |
-| `scripts/tests/test_kit.py` | The kit's data: styles, shells, patterns, kinds and the quality-bar ranges |
+| `scripts/tests/test_kit.py` | The kit's data and tokens: styles, shells, patterns, kinds, palettes, fonts, the quality-bar ranges, and a scan of every shipped file for maintainer-only text |
+| `scripts/tests/test_deal.py` | `deal.mjs`: determinism, distinct options, history, the token block |
 | `docs/anthropic-skills-guide/` | Reference notes on writing skills |
 | `SOURCES.md` | Research record behind the motion rules |
 | `.agent/` | Generated working files, ignored by git |
@@ -133,7 +134,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 Run the tests:
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py scripts/tests/test_deal.py
 ```
 
 Check that the motion copies match their source:
@@ -171,6 +172,9 @@ built; its report is `.agent/phase-0-report.md`.
 | The ranges | `shared/kit/quality-bar.json`, `quality-bar.md` | The JSON holds only the bands a script reads, each with a short source tag; the markdown holds the study's spread, the reasons and the app checks' thresholds |
 | Styles, shells, kinds | `shared/kit/tokens/styles.json`, `shared/kit/kinds.json` | Ported from taste-skill 2.1.5 with credit in `shared/kit/NOTICE.md` |
 | The rules | `shared/kit/app-rules.md`, `quality-bar.md` | The app chapter's rules in our own words |
+| The tokens | `shared/kit/tokens/` | Colour roles, type scale, density, radius, elevation, layers, breakpoints and motion as Tailwind v4 theme files. `roles.css` is generated: run `node shared/kit/scripts/deal.mjs --write-default-tokens` after a change to `palettes.json` or the colour maths |
+| The palettes | `shared/kit/tokens/palettes.json`, `scripts/lib/palette.mjs` | 34 seeds (a grey and an accent each). The roles for both themes are derived in OKLCH and nudged to the contrast the kit promises; `test_kit.py` checks all 136 derivations |
+| The deal | `shared/kit/scripts/deal.mjs` | Deals a product's style, palette, fonts, radius, density and shell from options that fit its kind, keeps a history of part ids, and writes the token block |
 
 The Stop hook goes in the frontmatter of a skill that builds. Claude Code runs
 it while the skill is active. `${CLAUDE_SKILL_DIR}` is empty inside a hook
