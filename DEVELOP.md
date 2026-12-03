@@ -168,7 +168,7 @@ built; its report is `.agent/phase-0-report.md`.
 | The gate | `shared/gate/gate.mjs` | `arm` starts a build and copies the gate into the project's `.agent/gate/`; `stop` answers Claude Code's Stop hook; `run`, `reset`, `close`, `status` are for the person or the orchestrator |
 | Stacks | `shared/gate/stacks.mjs` | Reads `package.json`: Next.js, React, Node.js, or not covered |
 | The measure | `shared/kit/scripts/measure.mjs` | Takes 45 measures from a screen in a real browser and sets them beside `quality-bar.json` |
-| The ranges | `shared/kit/quality-bar.json` | The study's ranges and the app checks' thresholds, each with its source |
+| The ranges | `shared/kit/quality-bar.json`, `quality-bar.md` | The JSON holds only the bands a script reads, each with a short source tag; the markdown holds the study's spread, the reasons and the app checks' thresholds |
 | Styles, shells, kinds | `shared/kit/tokens/styles.json`, `shared/kit/kinds.json` | Ported from taste-skill 2.1.5 with credit in `shared/kit/NOTICE.md` |
 | The rules | `shared/kit/app-rules.md`, `quality-bar.md` | The app chapter's rules in our own words |
 

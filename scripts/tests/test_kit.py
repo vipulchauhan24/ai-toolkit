@@ -85,18 +85,34 @@ class StylesShellsKinds(unittest.TestCase):
         for shell in self.kinds["shells"]:
             self.assertTrue(shell["numbers"] and shell["blueprint"] and shell["phone"], shell["id"])
 
-    def test_the_source_is_credited_in_both_files(self):
-        for doc in (self.styles, self.kinds):
-            self.assertEqual(doc["source"]["commit"], "12af471")
-            self.assertEqual(doc["source"]["licence"], "MIT")
+    def test_the_files_carry_data_only(self):
+        # These files are copied into skills. Credit and provenance live in NOTICE.md, never here.
+        self.assertEqual(set(self.styles), {"version", "roleMap", "styles"})
+        self.assertEqual(set(self.kinds), {"version", "shells", "patterns", "kinds"})
+
+
+CHECK_IDS = [
+    "sidebar-phone", "unused-canvas", "heavy-shadow", "glass", "heavy-borders", "radius-mix", "icon-chips", "icon-tiles",
+    "numeric-align", "tabular", "rainbow-chart", "colour-sprawl", "placeholder-data", "tiny-text", "ragged-row",
+    "below-fold", "panel-void", "no-data-hue", "app-title-size", "kpi-size", "size-count", "no-title", "mono",
+]
+RANGE_KEYS = {"id", "area", "measure", "unit", "min", "max", "median", "appliesTo", "basis", "source"}
 
 
 class QualityBar(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.bar = load("quality-bar.json")
+        cls.doc = (KIT / "quality-bar.md").read_text(encoding="utf-8")
         listing = subprocess.run(["node", str(KIT / "scripts" / "measure.mjs"), "--list"], capture_output=True, text=True, check=True)
         cls.measures = {line.split("\t")[0] for line in listing.stdout.splitlines()}
+
+    def test_the_file_holds_only_what_a_script_reads(self):
+        # The file is copied into skills. Everything else (the study, the findings, the notes, the commit) is in
+        # quality-bar.md and NOTICE.md.
+        self.assertEqual(set(self.bar), {"version", "ranges"})
+        for item in self.bar["ranges"]:
+            self.assertLessEqual(set(item), RANGE_KEYS, item["id"])
 
     def test_every_range_names_a_measure_that_measure_mjs_takes(self):
         for item in self.bar["ranges"]:
@@ -108,46 +124,71 @@ class QualityBar(unittest.TestCase):
         for item in self.bar["ranges"]:
             with self.subTest(range=item["id"]):
                 self.assertTrue(item["source"], "each range is marked with its source")
-                self.assertIn(item["basis"], self.bar["basisValues"])
+                self.assertIn(item["basis"], ("study", "house", "ours"))
                 self.assertTrue("min" in item or "max" in item)
                 if "min" in item and "max" in item:
                     self.assertLessEqual(item["min"], item["max"])
                 if "median" in item:
                     self.assertGreaterEqual(item["median"], item.get("min", item["median"]))
                     self.assertLessEqual(item["median"], item.get("max", item["median"]))
-                if "studyRange" in item:
-                    low, high = item["studyRange"]
-                    self.assertLessEqual(low, high)
-                    if "median" in item:
-                        self.assertTrue(low <= item["median"] <= high)
 
-    def test_every_range_of_the_study_basis_cites_the_chapter(self):
+    def test_every_source_is_a_short_tag(self):
         for item in self.bar["ranges"]:
-            if item["basis"] == "study":
-                self.assertIn("T2.1", item["source"], item["id"])
+            self.assertRegex(item["source"], r"^(T2\.1|plan)\b", item["id"])
+            self.assertLess(len(item["source"]), 70, item["id"])
+            self.assertNotIn("/", item["source"], "paths and commits belong in NOTICE.md")
 
     def test_the_ranges_cover_the_areas_of_the_plan(self):
         areas = {r["area"] for r in self.bar["ranges"]}
         self.assertTrue({"type", "colour", "space", "density", "depth", "alignment", "chrome", "shape"} <= areas)
 
-    def test_the_study_and_its_findings_are_recorded(self):
-        self.assertEqual(self.bar["study"]["screens"], 23)
-        self.assertEqual(len(self.bar["findings"]), 8)
-        self.assertEqual(self.bar["level"], "warn")
-        self.assertEqual(self.bar["stage"], "phases-0-to-4")
+    def test_the_markdown_explains_every_range_and_every_app_check(self):
+        for item in self.bar["ranges"]:
+            self.assertIn(f"`{item['id']}`", self.doc, f"range {item['id']} is not in quality-bar.md")
+        for check in CHECK_IDS:
+            self.assertIn(f"`{check}`", self.doc, f"check {check} is not in quality-bar.md")
+        for needed in ("Sparse", "Medium", "Dense", "## Limits"):
+            self.assertIn(needed, self.doc)
 
-    def test_the_app_checks_are_recorded_for_check_ui(self):
-        checks = self.bar["checks"]["list"]
-        self.assertGreaterEqual(len(checks), 20)
-        self.assertEqual(len({c["id"] for c in checks}), len(checks))
-        for needed in ("heavy-shadow", "rainbow-chart", "placeholder-data", "tiny-text", "sidebar-phone", "no-title"):
-            self.assertIn(needed, [c["id"] for c in checks])
+
+class ShippedFiles(unittest.TestCase):
+    """Files under shared/ are copied into skills, so a plugin user reads them. They must not carry text that only
+    the maintainer can use: project phases, the plan, a real project's name, where a rule was tested, or the names
+    of another project's tools."""
+
+    DATA_AND_SCRIPTS = [
+        r"\bPhase \d", r"plan section", r"\.agent/ui-kit", r"\bin testing\b", r"\bthe study\b", r"\bstudied\b",
+        r"\bflagged\b", r"\binspector\b", r"Charts\.\w+", r"--allow", r"Skill Builder|skill-builder|Ledgerline",
+        r"/home/|vipul9556",
+    ]
+    DOCS = [r"\bPhase \d", r"plan section", r"\.agent/ui-kit", r"\bgallery/", r"\byou rate\b|\byour rating\b", r"Skill Builder|skill-builder|Ledgerline", r"/home/|vipul9556"]
+
+    def scan(self, files, patterns):
+        import re
+        problems = []
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            for pattern in patterns:
+                for match in re.finditer(pattern, text):
+                    line = text.count("\n", 0, match.start()) + 1
+                    problems.append(f"{path.relative_to(ROOT)}:{line}: {match.group(0)!r}")
+        return problems
+
+    def test_data_and_scripts_carry_no_maintainer_text(self):
+        files = sorted(list(KIT.rglob("*.json")) + list(KIT.rglob("*.mjs")) + list((ROOT / "shared" / "gate").glob("*.mjs")))
+        self.assertTrue(files)
+        self.assertEqual(self.scan(files, self.DATA_AND_SCRIPTS), [])
+
+    def test_the_kit_documents_carry_no_maintainer_text(self):
+        files = sorted(KIT.glob("*.md"))
+        self.assertTrue(files)
+        self.assertEqual(self.scan(files, self.DOCS), [])
 
 
 class Credits(unittest.TestCase):
-    def test_notice_credits_taste_skill_and_names_the_commit(self):
+    def test_notice_credits_taste_skill_and_names_the_commit_and_the_files(self):
         text = (KIT / "NOTICE.md").read_text(encoding="utf-8")
-        for needed in ("taste-skill", "MIT", "Leonxlnx", "12af471", "2.1.5"):
+        for needed in ("taste-skill", "MIT", "Leonxlnx", "12af471", "2.1.5", "tokens/styles.json", "kinds.json", "quality-bar.json", "measure.mjs"):
             self.assertIn(needed, text)
 
 

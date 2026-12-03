@@ -1,0 +1,59 @@
+# Notice
+
+The UI kit is written fresh for ai-toolkit. Data, numbers and ideas come from the sources below. Each file that
+takes something names its source with a short tag (such as T2.1), defined here.
+
+## taste-skill 2.1.5, the app-screen mode (MIT)
+
+Tag `T2.1`. Taken from `github.com/Leonxlnx/taste-skill`, as it stood at commit `12af471` (version 2.1.5,
+2026-10-25), through the fork `vipulchauhan24/taste-skill`. Version 2.5.0 removed this mode; the commit is still in
+the history.
+
+The kit's JSON files carry no credit or provenance of their own, so the copies in the skills stay small. The credit
+and the commit live here. Source tags in the files mean: `T2.1` is this source; `A §n` is section n of
+`references/app-screens.md`; `rules.mjs` and `probe.mjs` are in `scripts/lib/`, all at the commit above.
+
+What is taken, and where it lands:
+
+| What | Source file at that commit | Lands in |
+| ---- | -------------------------- | -------- |
+| The 7 app styles: tokens, colour budget, font, density, shell, signature, ways to take a face from a brief | `skills/taste-skill/library/app.json` | `tokens/styles.json` (data; the source's per-style notes and study references are left out, and text that named taste-skill's own tools is reworded) |
+| The 5 shells, 25 screen patterns and 13 kinds of product | `skills/taste-skill/library/app.json` | `kinds.json` (data; the same) |
+| The measured ranges of the study of 23 real product screens | `skills/taste-skill/references/app-screens.md` | `quality-bar.json`, `quality-bar.md` |
+| The thresholds of the 23 app checks | `skills/taste-skill/scripts/lib/rules.mjs` | `quality-bar.md` (the app checks table) |
+| The in-page measurements: shell, panels, shadows, borders, ragged rows, blank bands, icon chips, figures, chart hues, type | `skills/taste-skill/scripts/lib/probe.mjs` | `scripts/measure.mjs` (logic ported from Chrome DevTools calls to Playwright, then extended) |
+| The rules of the app chapter, the testing warning, the house rules and the tells of generated dashboards | `skills/taste-skill/references/app-screens.md` | `app-rules.md` (rewritten in our own words, with the numbers kept) |
+
+The study's screenshots stayed private in the source and its products are not named there or here. Its numbers
+come from 23 screens chosen by one person.
+
+```text
+MIT License
+
+Copyright (c) 2026 Leonxlnx
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## taste-skill 2.5.1, the finish gate (ideas only)
+
+Tag `T2.5`. The finish gate in `shared/gate/` follows the design of the gate in `github.com/Leonxlnx/taste-skill` at
+commit `952435f` (version 2.5.1, MIT, same licence text as above): a marker for an armed build, a count of rounds, a
+Stop hook that never traps the agent, and a user override that records their words. It is written fresh and takes
+no code.
