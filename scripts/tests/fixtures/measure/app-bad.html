@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<!--
+  Test page for measure.mjs. It has every tell of a generated dashboard, on purpose, and its numbers are known:
+  an h1 at 48px, figures at 48px, icons in tinted squares (4 hues), heavy shadows, four panel radii, mixed gutters
+  (12 and 20), a ragged row, a blank band in a card, a six-hue chart, text at 9px, grey text at about 2.3:1,
+  numbers aligned left, three font families, twelve font sizes, placeholder data, and a sidebar that stays 230px
+  wide on a phone.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ffffff; color: #111111; font: 400 14px/20px Verdana, sans-serif; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 230px; padding: 13px; background: #1e1b4b; }
+  .side a { display: block; padding: 9px 13px; color: #ffffff; text-decoration: none; }
+  main { margin-left: 230px; padding: 22px; }
+  h1 { margin: 0 0 18px; font: 700 48px/56px Georgia, serif; }
+  .grid { display: grid; margin-bottom: 28px; }
+  .row1 { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .row2 { grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .row3 { grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .panel { padding: 18px; border: 1px solid #999999; background: #ffffff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); transition: all 600ms ease-in-out; }
+  .r4 { border-radius: 4px; } .r8 { border-radius: 8px; } .r16 { border-radius: 16px; } .r24 { border-radius: 24px; }
+  .chip { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: 11px; border-radius: 10px; }
+  .fig { margin: 0; font-size: 48px; line-height: 56px; font-weight: 800; }
+  .muted { color: #aaaaaa; font-size: 13px; }
+  small { font-size: 9px; color: #999999; }
+  td { padding: 7px 13px; text-align: left; }
+  .s11 { font-size: 11px; } .s15 { font-size: 15px; } .s17 { font-size: 17px; } .s19 { font-size: 19px; } .s22 { font-size: 22px; } .s28 { font-size: 28px; } .s32 { font-size: 32px; }
+  .mono { font-family: 'Courier New', monospace; }
+  @media (max-width: 600px) { main { padding: 12px; } .row1, .row2, .row3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Main">
+  <a href="#">Dashboard</a>
+  <a href="#">Orders</a>
+  <a href="#">Customers</a>
+  <a href="#">Settings</a>
+</nav>
+<main>
+  <h1>Welcome back, John Doe</h1>
+
+  <div class="grid row1">
+    <section class="panel r4"><span class="chip" style="background:#dbeafe"><svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#2563eb"/></svg></span><p class="muted">Revenue</p><p class="fig">$12,480</p><small>Updated 2 min ago</small></section>
+    <section class="panel r4"><span class="chip" style="background:#fee2e2"><svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#dc2626"/></svg></span><p class="muted">Refunds</p><p class="fig">$320</p><small>Updated 2 min ago</small></section>
+    <section class="panel r8"><span class="chip" style="background:#dcfce7"><svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#16a34a"/></svg></span><p class="muted">New users</p><p class="fig">1,204</p><small>Updated 2 min ago</small></section>
+    <section class="panel r8"><span class="chip" style="background:#fef3c7"><svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#d97706"/></svg></span><p class="muted">Churn</p><p class="fig">2.4%</p><p class="s11">Acme Inc workspace</p></section>
+  </div>
+
+  <div class="grid row2">
+    <section class="panel r16"><p class="s15">Plan</p><p class="s17">Pro</p></section>
+    <section class="panel r16"><p class="s19">Seats</p><p class="s22">14</p></section>
+    <section class="panel r24"><p class="s28">Storage</p><p class="s32 mono">82%</p></section>
+    <section class="panel r24"><p class="muted">Region</p><p>eu-west</p></section>
+  </div>
+
+  <div class="grid row3">
+    <section class="panel r8" style="height:200px"><p>Short card</p></section>
+    <section class="panel r16" style="height:340px"><p>Tall card with almost nothing in it, so a blank band opens below its text.</p></section>
+  </div>
+
+  <section class="panel r8" style="margin-bottom:28px">
+    <p>Signups by channel</p>
+    <svg width="100%" height="160" viewBox="0 0 640 160" role="img" aria-label="Signups by channel">
+      <rect x="20" y="60" width="60" height="100" fill="#ef4444"/>
+      <rect x="100" y="40" width="60" height="120" fill="#f97316"/>
+      <rect x="180" y="80" width="60" height="80" fill="#22c55e"/>
+      <rect x="260" y="30" width="60" height="130" fill="#06b6d4"/>
+      <rect x="340" y="70" width="60" height="90" fill="#3b82f6"/>
+      <rect x="420" y="50" width="60" height="110" fill="#a855f7"/>
+    </svg>
+  </section>
+
+  <section class="panel r8">
+    <p>Latest orders</p>
+    <table>
+      <tbody>
+        <tr><td>Jane Doe</td><td>$129.00</td><td>3</td></tr>
+        <tr><td>Firstname Lastname</td><td>$74.50</td><td>1</td></tr>
+        <tr><td>User Name</td><td>$310.00</td><td>5</td></tr>
+        <tr><td>foo</td><td>$18.25</td><td>2</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

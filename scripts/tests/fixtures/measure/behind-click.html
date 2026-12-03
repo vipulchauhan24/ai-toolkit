@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behind a click</title>
+<!-- Test page for measure.mjs --click: the screen exists only after the button is pressed. Its h1 is 28px. -->
+<style>
+  body { margin: 0; padding: 24px; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 36px; }
+  button { height: 34px; padding: 0 16px; }
+</style>
+</head>
+<body>
+<main id="start"><button type="button" id="open">Open the screen</button></main>
+<script>
+  document.getElementById('open').addEventListener('click', function () {
+    document.getElementById('start').innerHTML = '<h1>Opened</h1><p>This text only exists after the click.</p>';
+  });
+</script>
+</body>
+</html>

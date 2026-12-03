@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview | Ledgerline</title>
+<!--
+  Test page for measure.mjs. It is built to sit inside every range of quality-bar.json, and its numbers are known:
+  at 1440 wide: sidebar 230, h1 24, three stat cards and a chart and a list and a table (six panels), card gap 16,
+  card padding 20, controls 34 tall, table rows 45 tall, one radius (8), one chart hue, sizes 12/14/16/24.
+  At 390 wide the sidebar is hidden and the cards stack.
+-->
+<style>
+  :root {
+    --ground: #f9fafb; --surface: #ffffff; --border: #e5e5e5; --text: #111111; --muted: #5f6368;
+    --primary: #1d1f20; --on-primary: #ffffff; --chart: #1d5fbf; --rule: #f2f2f2; --control: #d1d5db;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #000000; --surface: #111111; --border: #2e2e2e; --text: #ffffff; --muted: #b4b4b4;
+      --primary: #ffffff; --on-primary: #000000; --chart: #6d9bff; --rule: #1a1a1a; --control: #444444;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 14px/20px system-ui, sans-serif; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 230px; padding: 16px 8px; background: var(--ground); border-right: 1px solid var(--border); }
+  .side b { display: block; padding: 8px 12px 16px; font-size: 16px; font-weight: 600; }
+  .side a { display: block; padding: 8px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; transition: color 120ms cubic-bezier(0.2, 0, 0, 1); }
+  .side a[aria-current] { background: var(--surface); color: var(--text); }
+  main { margin-left: 230px; padding: 24px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; }
+  .sub { margin: 0; color: var(--muted); font-size: 14px; }
+  .actions { display: flex; gap: 8px; }
+  button, input { height: 34px; padding: 0 16px; border: 1px solid var(--control); border-radius: 6px; background: var(--surface); color: var(--text); font: 500 14px/20px system-ui, sans-serif; transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1); }
+  button.primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+  .grid { display: grid; gap: 16px; margin-bottom: 16px; }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .two { grid-template-columns: 2fr 1fr; }
+  .panel { padding: 20px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .fixed { height: 240px; }
+  h2 { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; }
+  .label { margin: 0; color: var(--muted); font-size: 12px; line-height: 16px; }
+  .fig { margin: 8px 0 4px; font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .list { margin: 0; padding: 0; list-style: none; }
+  .list li { display: flex; justify-content: space-between; height: 32px; align-items: center; border-bottom: 1px solid var(--rule); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; }
+  th { height: 36px; padding: 0 12px; color: var(--muted); font-size: 12px; font-weight: 400; text-align: left; }
+  th.num { text-align: right; }
+  tbody tr { height: 45px; border-top: 1px solid var(--rule); }
+  td { padding: 0 12px; }
+  code { font-family: ui-monospace, monospace; font-size: 12px; }
+  @media (max-width: 600px) {
+    .side { display: none; }
+    main { margin-left: 0; padding: 16px; }
+    .head { flex-direction: column; align-items: flex-start; }
+    .three, .two { grid-template-columns: 1fr; }
+    .fixed { height: auto; }
+  }
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Main">
+  <b>Ledgerline</b>
+  <a href="#" aria-current="page">Overview</a>
+  <a href="#">Payments</a>
+  <a href="#">Customers</a>
+  <a href="#">Reports</a>
+</nav>
+<main>
+  <div class="head">
+    <div>
+      <h1>Overview</h1>
+      <p class="sub">Payments received this week, against last week.</p>
+    </div>
+    <div class="actions">
+      <input aria-label="Search payments" placeholder="Search payments" value="">
+      <button type="button">Export</button>
+      <button type="button" class="primary">New invoice</button>
+    </div>
+  </div>
+
+  <div class="grid three">
+    <section class="panel" aria-label="Received">
+      <p class="label">Received</p>
+      <p class="fig">$48,210</p>
+      <p class="label">+$3,120 vs last week</p>
+    </section>
+    <section class="panel" aria-label="Open invoices">
+      <p class="label">Open invoices</p>
+      <p class="fig">27</p>
+      <p class="label">4 overdue</p>
+    </section>
+    <section class="panel" aria-label="Average days to pay">
+      <p class="label">Average days to pay</p>
+      <p class="fig">18</p>
+      <p class="label">2 days faster than last month</p>
+    </section>
+  </div>
+
+  <div class="grid two">
+    <section class="panel fixed" aria-label="Received by day">
+      <h2>Received by day</h2>
+      <svg width="100%" height="170" viewBox="0 0 640 170" role="img" aria-label="Payments received per day, Monday to Sunday">
+        <line x1="0" y1="40" x2="640" y2="40" stroke="#e5e5e5"/>
+        <line x1="0" y1="90" x2="640" y2="90" stroke="#e5e5e5"/>
+        <line x1="0" y1="140" x2="640" y2="140" stroke="#e5e5e5"/>
+        <rect x="20" y="70" width="60" height="70" fill="#1d5fbf"/>
+        <rect x="100" y="50" width="60" height="90" fill="#1d5fbf"/>
+        <rect x="180" y="80" width="60" height="60" fill="#1d5fbf"/>
+        <rect x="260" y="30" width="60" height="110" fill="#1d5fbf"/>
+        <rect x="340" y="60" width="60" height="80" fill="#1d5fbf"/>
+        <rect x="420" y="100" width="60" height="40" fill="#1d5fbf"/>
+        <rect x="500" y="110" width="60" height="30" fill="#1d5fbf"/>
+      </svg>
+    </section>
+    <section class="panel fixed" aria-label="Largest open invoices">
+      <h2>Largest open invoices</h2>
+      <ul class="list">
+        <li><span>Harbour &amp; Pine</span><span class="num">$6,400</span></li>
+        <li><span>Northgate Dental</span><span class="num">$4,150</span></li>
+        <li><span>Quill Print Works</span><span class="num">$3,975</span></li>
+        <li><span>Tamsin Rowe Studio</span><span class="num">$2,800</span></li>
+        <li><span>Fenwick Cycles</span><span class="num">$2,260</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Recent payments">
+    <h2>Recent payments</h2>
+    <table>
+      <thead><tr><th>Customer</th><th>Reference</th><th class="num">Invoices</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Harbour &amp; Pine</td><td><code>INV-4821</code></td><td class="num">3</td><td class="num">$6,400.00</td></tr>
+        <tr><td>Northgate Dental</td><td><code>INV-4819</code></td><td class="num">1</td><td class="num">$4,150.00</td></tr>
+        <tr><td>Quill Print Works</td><td><code>INV-4815</code></td><td class="num">2</td><td class="num">$3,975.50</td></tr>
+        <tr><td>Tamsin Rowe Studio</td><td><code>INV-4812</code></td><td class="num">1</td><td class="num">$2,800.00</td></tr>
+        <tr><td>Fenwick Cycles</td><td><code>INV-4806</code></td><td class="num">4</td><td class="num">$2,260.25</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
