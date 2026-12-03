@@ -15,7 +15,8 @@ One filled `primary` per screen: two filled buttons make no hierarchy.
 | `primary` | Filled with the `primary` role | The one main action of the screen |
 | `secondary` | Surface fill, a control border | Every other action; the default |
 | `ghost` | No fill, no border | A quiet action in a toolbar or a row |
-| `danger` | Outlined, text in the error colour | A destructive action. A filled error button belongs only in a confirm dialog that names what is lost |
+| `danger` | Outlined, text in the error colour | A destructive action on the page |
+| `destructive` | Filled with the `error` role | The confirm button of a confirm dialog that names what will be lost. Nowhere else |
 
 | Size | Height | For |
 | ---- | ------ | --- |

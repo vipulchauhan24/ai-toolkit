@@ -2,13 +2,13 @@ import { Button, type ButtonSize, type ButtonVariant } from "@kit/components/bas
 import { ArrowRight, iconProps, Sun } from "@kit/components/lib/icons";
 import { Case, Row, Section } from "./ui";
 
-const variants: ButtonVariant[] = ["primary", "secondary", "ghost", "danger"];
+const variants: ButtonVariant[] = ["primary", "secondary", "ghost", "danger", "destructive"];
 const sizes: ButtonSize[] = ["sm", "md", "lg"];
 
 export default function ButtonMatrix() {
   return (
     <>
-      <Section title="Variants and sizes" note="One filled primary per screen. Danger is outlined, in the error colour.">
+      <Section title="Variants and sizes" note="One filled primary per screen. Danger is outlined, in the error colour. Destructive is filled: only in a confirm dialog that names what is lost.">
         {sizes.map((size) => (
           <Row key={size}>
             {variants.map((variant) => (

@@ -24,7 +24,7 @@ export const ROLE_NAMES = [
   'accent', 'accent-hover', 'accent-text', 'accent-soft', 'accent-soft-text', 'link',
   'primary', 'primary-hover', 'primary-text',
   ...STATUSES.flatMap(s => [s, `${s}-text`, `${s}-soft`, `${s}-soft-text`]),
-  'focus', 'selection',
+  'focus', 'selection', 'scrim',
   'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-muted', 'grid',
 ];
 
@@ -101,6 +101,7 @@ export function deriveRoles(seed, theme, { primary = 'accent' } = {}) {
 
   r.focus = ensureContrast(r.accent, grounds, 3);
   r.selection = r['accent-soft'];
+  r.scrim = dark ? '#000000' : N(0.15); // used at 40 to 60% opacity behind a dialog or a sheet
 
   // charts: the accent for the series that matters, neutrals and a few hues for the rest, 3:1 on a surface
   const onSurface = c => ensureContrast(c, [r.surface], 3);

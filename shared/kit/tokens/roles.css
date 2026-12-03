@@ -38,6 +38,7 @@
   --color-info-soft-text: #063e63;
   --color-focus: #1a4be0;
   --color-selection: #e9f0fe;
+  --color-scrim: #0a0b0d;
   --color-chart-1: #1a4be0;
   --color-chart-2: #b95c3a;
   --color-chart-3: #059068;
@@ -89,6 +90,7 @@
   --color-info-soft-text: #a3d4fe;
   --color-focus: #6693fb;
   --color-selection: #172544;
+  --color-scrim: #000000;
   --color-chart-1: #6693fb;
   --color-chart-2: #f08d6a;
   --color-chart-3: #47c496;

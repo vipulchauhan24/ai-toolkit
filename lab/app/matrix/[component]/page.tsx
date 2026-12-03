@@ -29,7 +29,7 @@ export default async function MatrixPage({ params, searchParams }: Props) {
           <h1 className="text-title font-semibold">{entry.title}</h1>
           <ThemeSwitch />
         </header>
-        <Matrix />
+        <Matrix open={one("open")} />
       </main>
     </div>
   );

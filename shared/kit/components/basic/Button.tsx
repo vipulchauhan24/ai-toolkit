@@ -15,6 +15,7 @@ const button = variants({
       secondary: "border-border-control bg-surface text-text hover:bg-surface-raised",
       ghost: "border-transparent bg-transparent text-text hover:bg-surface-active",
       danger: "border-border-control bg-surface text-error hover:bg-error-soft",
+      destructive: "border-transparent bg-error text-error-text hover:opacity-90",
     },
     size: {
       sm: "h-(--control-h-sm)",
@@ -29,7 +30,7 @@ const button = variants({
 const padding = { sm: "px-3", md: "px-4", lg: "px-5" } as const;
 const square = { sm: "w-(--control-h-sm)", md: "w-(--control-h-md)", lg: "w-(--control-h-lg)" } as const;
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
 
 type Shared = Omit<ComponentProps<typeof BaseButton>, "children" | "className"> & {
@@ -42,8 +43,8 @@ type Shared = Omit<ComponentProps<typeof BaseButton>, "children" | "className"> 
 };
 
 export type ButtonProps =
-  | (Shared & { iconOnly?: false; children: ReactNode })
-  | (Shared & { iconOnly: true; "aria-label": string; children: ReactNode });
+  | (Shared & { iconOnly?: false; children?: ReactNode })
+  | (Shared & { iconOnly: true; "aria-label": string; children?: ReactNode });
 
 function Spinner() {
   return (

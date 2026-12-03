@@ -15,10 +15,15 @@ export default function Index() {
           <h2 className="text-lead font-semibold capitalize">{group}</h2>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {items.map(([name, title]) => (
-              <li key={name}>
+              <li key={name} className="flex flex-wrap items-center gap-x-3">
                 <Link className="text-link underline underline-offset-2" href={`/matrix/${name}`}>
                   {title}
                 </Link>
+                {(matrices[name]?.open ?? []).map((kase) => (
+                  <Link key={kase} className="text-meta text-text-muted underline underline-offset-2" href={`/matrix/${name}?open=${kase}`}>
+                    {kase} open
+                  </Link>
+                ))}
               </li>
             ))}
           </ul>

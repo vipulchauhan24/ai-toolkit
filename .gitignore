@@ -2,5 +2,7 @@ __pycache__/
 *.pyc
 .agent/
 node_modules/
+# a link to lab/node_modules, made by lab/scripts/link-kit.mjs so the kit's files find the lab's packages
+shared/node_modules
 .next/
 gallery/references/

@@ -143,10 +143,22 @@ export function checkInPage(config) {
   const sideways = document.documentElement.scrollWidth - W;
   if (sideways > 1 && !offenders.length) add('FAIL', 'side-scroll', 'the page', `scrolls sideways: ${sideways}px wider than the ${W}px screen`);
 
+  // a box that a clipping ancestor (a scroll region, overflow hidden) has scrolled or cut out of view is not on the screen
+  const onScreen = (el, r) => {
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (/(auto|scroll|hidden|clip)/.test(cs.overflowX + cs.overflowY)) {
+        const c = p.getBoundingClientRect();
+        if (r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) return false;
+      }
+    }
+    return true;
+  };
+
   // 2. overlap of controls, collision of text
   const controls = [...document.body.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])')]
-    .filter(el => visible(el) && !srOnly(el) && getComputedStyle(el).position !== 'fixed');
-  const boxes = controls.map(el => ({ el, r: el.getBoundingClientRect() }));
+    .filter(el => visible(el) && !srOnly(el) && getComputedStyle(el).position !== 'fixed' && !el.closest('[inert], [aria-hidden="true"]'));
+  const boxes = controls.map(el => ({ el, r: el.getBoundingClientRect() })).filter(b => onScreen(b.el, b.r));
   const seen = new Set();
   for (let i = 0; i < boxes.length; i++) {
     for (let k = i + 1; k < boxes.length; k++) {
@@ -173,7 +185,7 @@ export function checkInPage(config) {
     if (!visible(el, cs) || srOnly(el)) continue;
     range.selectNodeContents(n);
     const r = range.getBoundingClientRect();
-    if (r.width > 1 && r.height > 1) texts.push({ el, n, r, cs });
+    if (r.width > 1 && r.height > 1 && onScreen(el, r)) texts.push({ el, n, r, cs });
   }
   const hit = new Set();
   for (let i = 0; i < texts.length; i++) {
@@ -241,13 +253,20 @@ export function checkInPage(config) {
   // 4. tap size, on a touch screen
   if (touch) {
     for (const { el, r } of boxes) {
+      if (/^(tabpanel|region|dialog|alertdialog|listbox|menu|tablist|group)$/.test(el.getAttribute('role') || '')) continue; // reached by keyboard; not a control a finger presses
       const cs = getComputedStyle(el);
       if (cs.display === 'inline') {
         const block = el.closest('p, li, dd, td, h1, h2, h3, h4, h5, h6, label') || el.parentElement;
         if (block && clean(block.textContent).length > clean(el.textContent).length + 3) continue; // a link inside a sentence
       }
-      if (el.tagName === 'INPUT' && ['checkbox', 'radio'].includes(el.type) && el.closest('label')) continue; // the label is the target
-      if (Math.min(r.width, r.height) < 43.5) add('FAIL', 'tap-size', describe(el), `is ${Math.round(r.width)}x${Math.round(r.height)}px on a touch screen, needs 44x44`);
+      // a checkbox, a radio, a switch or a slider thumb is small by design: the row around it (its label, or the
+      // control a slider drags in) is the target, so that is what must reach 44px
+      const toggle = (el.tagName === 'INPUT' && ['checkbox', 'radio', 'range'].includes(el.type)) || /^(checkbox|radio|switch|slider)$/.test(el.getAttribute('role') || '');
+      const hit = toggle ? el.closest('label, [data-kit-hit]') : null;
+      const hr = hit ? hit.getBoundingClientRect() : null;
+      const w = Math.max(r.width, hr ? hr.width : 0);
+      const h = Math.max(r.height, hr ? hr.height : 0);
+      if (Math.min(w, h) < 43.5) add('FAIL', 'tap-size', describe(el), `is ${Math.round(w)}x${Math.round(h)}px on a touch screen, needs 44x44`);
     }
   }
 
@@ -342,6 +361,7 @@ export function focusInPage() {
     top: r.top + scrollY,
     left: r.left,
     visible: r.width > 0 && r.height > 0,
+    inPopup: !!el.closest('[role="listbox"], [role="menu"], [role="dialog"], [role="alertdialog"], [role="tooltip"]'),
     ring: ring ? { kind: ring.kind, colour: ring.colour, contrast: ring.colour ? ratio({ ...rgba(ring.colour), a: 1 }, ground(ring.node.parentElement || ring.node)) : null } : null,
   };
 }
@@ -361,12 +381,15 @@ function parseArgs(args) {
 }
 
 async function keyboardPass(page, add) {
+  // read before the first Tab: a popup that was open when the page loaded may close when the focus moves
+  const popupOpen = await page.evaluate(() => !!document.querySelector('[role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]'));
   await page.evaluate(() => {
     document.activeElement?.blur?.();
     window.scrollTo(0, 0);
   });
   let previous = null;
   const stops = [];
+  const jumps = [];
   for (let i = 0; i < MAX_TABS; i++) {
     await page.keyboard.press('Tab');
     const stop = await page.evaluate(focusInPage);
@@ -376,9 +399,12 @@ async function keyboardPass(page, add) {
     if (!stop.visible) continue;
     if (!stop.ring) add('FAIL', 'focus-ring', stop.where, 'shows nothing when it takes the keyboard focus');
     else if (stop.ring.contrast !== null && stop.ring.contrast < 3) add('WARN', 'focus-contrast', stop.where, `has a focus ring at ${stop.ring.contrast}:1, needs 3:1`);
-    if (previous && stop.top < previous.top - 24) add('WARN', 'tab-order', stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`);
+    // a popup is drawn at the end of the page but opens beside its trigger, so the order into it is not the page's order
+    if (previous && !stop.inPopup && !previous.inPopup && stop.top < previous.top - 24) jumps.push([stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`]);
     previous = stop;
   }
+  // with a popup open the keyboard goes into it and back, so the order of the stops is not the page's order
+  if (!popupOpen && !stops.some(s => s.inPopup)) for (const [where, what] of jumps) add('WARN', 'tab-order', where, what);
   return stops.length;
 }
 
@@ -417,6 +443,8 @@ export async function checkPage(browser, { target, widths = DEFAULT_WIDTHS, them
           await page.waitForLoadState('load');
         }
         await page.evaluate(() => document.fonts && document.fonts.ready);
+        // measure the settled state: a colour halfway through a transition is not the colour the person ends up seeing
+        await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
         await page.waitForTimeout(click ? 400 : 200);
         for (const f of await page.evaluate(checkInPage, { touch })) add(f.level, f.check, f.where, f.what);
         stops = Math.max(stops, await keyboardPass(page, add));

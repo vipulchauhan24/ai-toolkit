@@ -177,9 +177,9 @@ built; its report is `.agent/phase-0-report.md`.
 | The rules | `shared/kit/app-rules.md`, `quality-bar.md` | The app chapter's rules in our own words |
 | The tokens | `shared/kit/tokens/` | Colour roles, type scale, density, radius, elevation, layers, breakpoints and motion as Tailwind v4 theme files. `roles.css` is generated: run `node shared/kit/scripts/deal.mjs --write-default-tokens` after a change to `palettes.json` or the colour maths |
 | The palettes | `shared/kit/tokens/palettes.json`, `scripts/lib/palette.mjs` | 34 seeds (a grey and an accent each). The roles for both themes are derived in OKLCH and nudged to the contrast the kit promises; `test_kit.py` checks all 136 derivations |
-| The components | `shared/kit/components/` | React components on Base UI and Tailwind v4, using only the kit's roles. Each has a recipe in `recipes/<group>/<kebab-name>.md` and a matrix page in `lab/matrix/<kebab-name>.matrix.tsx`; `test_kit.py` fails when one is missing, and when a component holds a raw colour, size, radius or shadow |
+| The components | `shared/kit/components/` | React components on Base UI and Tailwind v4, using only the kit's roles: `foundations/` (the theme switch), `basic/` (36: actions, fields, overlays, navigation, display) and `structure/` (layout primitives; the app-structure parts follow in Phase 1 M4). Each has a recipe in `recipes/<group>/<kebab-name>.md` and a matrix page in `lab/matrix/<kebab-name>.matrix.tsx`; `test_kit.py` fails when one is missing, and when a component holds a raw colour, size, radius or shadow |
 | The browser check | `shared/kit/scripts/check_ui.mjs` | Checks a page at 1440, 1024, 768, 390 and 320 in light and dark: overflow, overlap, contrast, tap size, the focus ring, names, landmarks, tiny text, console errors |
-| The kit check | `lab/scripts/check-kit.mjs` | Starts the built lab, runs `check_ui.mjs` on every matrix page in every look (compact, three radius sets, four palettes), and stops the server. `pnpm check` in `lab/` builds and runs it |
+| The kit check | `lab/scripts/check-kit.mjs` | Starts the built lab, runs `check_ui.mjs` on every matrix page in every look (compact, three radius sets, four palettes), including each `?open=<case>` page of a popup, a menu, a dialog or a sheet, and stops the server. `pnpm check` in `lab/` builds and runs it, then runs it again with `--dev`: a pass over a `next dev` server (in its own folder, so `pnpm dev` can stay open) that sees the warnings React and Base UI print only in development, which a production build strips. `--url http://localhost:3000` checks a server that is already running |
 | The deal | `shared/kit/scripts/deal.mjs` | Deals a product's style, palette, fonts, radius, density and shell from options that fit its kind, keeps a history of part ids, and writes the token block |
 
 The Stop hook goes in the frontmatter of a skill that builds. Claude Code runs
@@ -198,9 +198,11 @@ hooks:
 `scripts/skill_validator.py` does not know the `hooks` field yet; it learns it
 when the first skill declares one (plan phase 2).
 
-The lab is a project that holds copies of the kit's files: `pnpm sync` copies
-`shared/kit` into `lab/kit` (ignored by git), and `pnpm dev`, `pnpm build` and
-`pnpm check` do it first. Edit `shared/kit`, never `lab/kit`. Set it up once:
+The lab imports `shared/kit` directly: there is no copy, so an edit to a
+component shows in `pnpm dev` at once. The kit's files find react and Base UI
+through `shared/node_modules`, a link to `lab/node_modules` (ignored by git)
+that `pnpm install`, `pnpm dev`, `pnpm build` and `pnpm check` make. Set it up
+once:
 
 ```bash
 cd lab && pnpm install

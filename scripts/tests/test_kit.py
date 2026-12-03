@@ -305,7 +305,7 @@ class Components(unittest.TestCase):
             with self.subTest(component=name):
                 self.assertIn("Written for", text)
                 import re
-                exported = re.findall(r"export function (\w+)", text)
+                exported = [n for n in re.findall(r"export function (\w+)", text) if not n.startswith("use")]
                 self.assertTrue(exported, "no exported component")
                 for part in exported:
                     self.assertIn(f'data-kit="{part}"', text, f"{part} marks its root so the checks can name it")

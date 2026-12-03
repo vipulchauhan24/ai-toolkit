@@ -2,7 +2,7 @@
 /*
   check-kit.mjs - runs check_ui.mjs on every matrix page of the lab, in every look the kit promises to hold.
 
-    node scripts/check-kit.mjs [--only <page>[,<page>]] [--quick] [--port 3611] [--json]
+    node scripts/check-kit.mjs [--only <page>[,<page>]] [--quick] [--dev] [--url <base>] [--port 3611] [--json]
 
   Starts the built lab (next start) and stops it again; it is the only thing that starts a server. Build first
   (pnpm build); `pnpm check` does both. For each matrix page it checks:
@@ -13,8 +13,17 @@
     palettes           violet, safety-orange, ink and night-sky (a dark-on-light, a light-on-dark and a near-black
                        accent), 1440 and 390, light and dark
 
-  --quick checks the default look only. Exit 0 when no page has a FAIL, 1 when one has, 2 when the lab did not start,
-  3 when Playwright or Chromium is missing.
+  --quick checks the default look only.
+
+  --dev starts `next dev` instead (in its own folder, .next-check, so `pnpm dev` can stay open) and checks every page
+  at 1440 and 390 in light. A production build strips the warnings that React and Base UI print only in development
+  (a label wired to the wrong part, a hydration mismatch), so this pass is the one that sees them. It needs no build.
+
+  --url <base> checks a server that is already running, such as `pnpm dev` on http://localhost:3000, and starts
+  nothing.
+
+  Exit 0 when no page has a FAIL, 1 when one has, 2 when the lab did not start, 3 when Playwright or Chromium is
+  missing.
 */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -28,8 +37,11 @@ const flag = name => {
   return i < 0 ? null : args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true;
 };
 const port = Number(flag('port') || 3611);
-const base = `http://localhost:${port}`;
+const given = typeof flag('url') === 'string' ? String(flag('url')).replace(/\/$/, '') : null;
+const dev = Boolean(flag('dev'));
+const base = given || `http://localhost:${port}`;
 
+const devLooks = [{ name: 'dev', widths: [1440, 390], themes: ['light'] }];
 const looks = [
   { name: 'default', widths: [1440, 1024, 768, 390, 320], themes: ['light', 'dark'] },
   { name: 'compact', widths: [1440, 390], themes: ['light', 'dark'], query: 'density=compact' },
@@ -39,10 +51,7 @@ const looks = [
 ];
 
 async function loadChecker() {
-  const kit = path.join(lab, 'kit', 'scripts');
-  // check_ui.mjs and measure.mjs are not copied into lab/kit (they are tools, not components): use the originals
-  const original = path.resolve(lab, '..', 'shared', 'kit', 'scripts');
-  const dir = fs.existsSync(path.join(kit, 'check_ui.mjs')) ? kit : original;
+  const dir = path.resolve(lab, '..', 'shared', 'kit', 'scripts');
   const ui = await import(pathToFileURL(path.join(dir, 'check_ui.mjs')).href);
   const measure = await import(pathToFileURL(path.join(dir, 'measure.mjs')).href);
   return { checkPage: ui.checkPage, resolvePlaywright: measure.resolvePlaywright };
@@ -63,7 +72,7 @@ async function waitFor(url, ms = 20000) {
 }
 
 async function main() {
-  if (!fs.existsSync(path.join(lab, '.next', 'BUILD_ID'))) {
+  if (!dev && !given && !fs.existsSync(path.join(lab, '.next', 'BUILD_ID'))) {
     console.error('check-kit: the lab is not built. Run `pnpm build` first (or `pnpm check`, which builds and checks).');
     return 2;
   }
@@ -73,24 +82,33 @@ async function main() {
     console.error('check-kit: Playwright is not installed. Run `pnpm install` in the lab, or set it up first (setup-chimp lists the tools).');
     return 3;
   }
-  const server = spawn(process.execPath, [path.join(lab, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(port)], { cwd: lab, detached: true, stdio: 'ignore' });
+  let server = null;
+  let startError = '';
+  if (!given) {
+    const bin = path.join(lab, 'node_modules', 'next', 'dist', 'bin', 'next');
+    server = spawn(process.execPath, [bin, dev ? 'dev' : 'start', '-p', String(port)], { cwd: lab, detached: true, stdio: ['ignore', 'ignore', 'pipe'], env: dev ? { ...process.env, LAB_DIST_DIR: '.next-check' } : process.env });
+    server.stderr.on('data', chunk => {
+      startError = (startError + chunk).slice(-600);
+    });
+  }
   const stop = () => {
     try {
-      process.kill(-server.pid, 'SIGTERM');
+      if (server) process.kill(-server.pid, 'SIGTERM');
     } catch {
       // already gone
     }
   };
   process.on('exit', stop);
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(130));
-  const index = await waitFor(`${base}/`);
+  const index = await waitFor(`${base}/`, dev ? 90000 : 20000);
   if (!index) {
-    console.error(`check-kit: the lab did not start on port ${port}`);
+    console.error(`check-kit: the lab did not start on ${base}`);
+    if (startError.trim()) console.error(startError.trim().split('\n').slice(-3).join('\n'));
     return 2;
   }
-  let pages = [...new Set([...index.matchAll(/href="\/matrix\/([a-z0-9-]+)"/g)].map(m => m[1]))];
+  let pages = [...new Set([...index.matchAll(/href="\/matrix\/([a-z0-9-]+(?:\?open=[a-z0-9-]+)?)"/g)].map(m => m[1]))];
   const only = flag('only');
-  if (typeof only === 'string') pages = pages.filter(p => only.split(',').includes(p));
+  if (typeof only === 'string') pages = pages.filter(p => only.split(',').includes(p.split('?')[0]));
   if (!pages.length) {
     console.error('check-kit: no matrix page to check');
     return 2;
@@ -108,7 +126,7 @@ async function main() {
     for (const page of pages) {
       const found = new Map();
       let runs = 0;
-      for (const look of flag('quick') ? looks.slice(0, 1) : looks) {
+      for (const look of dev ? devLooks : flag('quick') ? looks.slice(0, 1) : looks) {
         const result = await checkPage(browser, { target: `${base}/matrix/${page}`, widths: look.widths, themes: look.themes, query: look.query });
         runs += result.runs.length;
         for (const f of result.faults) {

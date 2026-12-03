@@ -1,8 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "types": ["node"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "types": [
+      "node"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -15,9 +21,31 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "plugins": [{ "name": "next" }],
-    "paths": { "@kit/*": ["./kit/*"] }
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@kit/*": [
+        "../shared/kit/*"
+      ]
+    }
   },
-  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "matrix/**/*.ts", "matrix/**/*.tsx", "kit/components/**/*.ts", "kit/components/**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "next-env.d.ts",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "matrix/**/*.ts",
+    "matrix/**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".next-check/types/**/*.ts",
+    ".next-check/dev/types/**/*.ts",
+    "../shared/kit/components/**/*.ts",
+    "../shared/kit/components/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

@@ -1,4 +1,36 @@
 import type { ComponentType } from "react";
+import AvatarMatrix from "./avatar.matrix";
+import TabsMatrix from "./tabs.matrix";
+import SegmentedMatrix from "./segmented.matrix";
+import DatePickerMatrix from "./date-picker.matrix";
+import CollapsibleMatrix from "./collapsible.matrix";
+import AccordionMatrix from "./accordion.matrix";
+import TooltipMatrix from "./tooltip.matrix";
+import ToastMatrix from "./toast.matrix";
+import SheetMatrix from "./sheet.matrix";
+import PopoverMatrix from "./popover.matrix";
+import MenuMatrix from "./menu.matrix";
+import DialogMatrix from "./dialog.matrix";
+import ContextMenuMatrix from "./context-menu.matrix";
+import ConfirmDialogMatrix from "./confirm-dialog.matrix";
+import SwitchMatrix from "./switch.matrix";
+import SliderMatrix from "./slider.matrix";
+import SelectMatrix from "./select.matrix";
+import RadioGroupMatrix from "./radio-group.matrix";
+import NumberFieldMatrix from "./number-field.matrix";
+import FormMatrix from "./form.matrix";
+import ComboboxMatrix from "./combobox.matrix";
+import CodeInputMatrix from "./code-input.matrix";
+import CheckboxMatrix from "./checkbox.matrix";
+import BadgeMatrix from "./badge.matrix";
+import CopyButtonMatrix from "./copy-button.matrix";
+import IdentityTileMatrix from "./identity-tile.matrix";
+import KbdMatrix from "./kbd.matrix";
+import ProgressMatrix from "./progress.matrix";
+import ScrollAreaMatrix from "./scroll-area.matrix";
+import SeparatorMatrix from "./separator.matrix";
+import SkeletonMatrix from "./skeleton.matrix";
+import TagMatrix from "./tag.matrix";
 import ButtonMatrix from "./button.matrix";
 import LayoutMatrix from "./layout.matrix";
 import TextAreaMatrix from "./text-area.matrix";
@@ -7,11 +39,51 @@ import TextLinkMatrix from "./text-link.matrix";
 import ThemeSwitchMatrix from "./theme-switch.matrix";
 
 /** Every matrix page of the lab: the route name, its title and the group of the kit it belongs to. */
-export const matrices: Record<string, { title: string; group: string; component: ComponentType }> = {
+export type MatrixEntry = {
+  title: string;
+  group: string;
+  component: ComponentType<{ open?: string }>;
+  /** Cases that open a popup or a dialog: each is checked as its own page, /matrix/<name>?open=<case>. */
+  open?: string[];
+};
+
+export const matrices: Record<string, MatrixEntry> = {
   "theme-switch": { title: "Theme switch", group: "foundations", component: ThemeSwitchMatrix },
   button: { title: "Button", group: "basic", component: ButtonMatrix },
   "text-link": { title: "Link", group: "basic", component: TextLinkMatrix },
   "text-input": { title: "Text input", group: "basic", component: TextInputMatrix },
   "text-area": { title: "Text area", group: "basic", component: TextAreaMatrix },
+  avatar: { title: "Avatar and group", group: "basic", component: AvatarMatrix },
+  badge: { title: "Badge and status pill", group: "basic", component: BadgeMatrix },
+  "copy-button": { title: "Copy button", group: "basic", component: CopyButtonMatrix },
+  "identity-tile": { title: "Identity tile", group: "basic", component: IdentityTileMatrix },
+  kbd: { title: "Keyboard key", group: "basic", component: KbdMatrix },
+  progress: { title: "Progress, meter and ring", group: "basic", component: ProgressMatrix },
+  "scroll-area": { title: "Scroll area", group: "basic", component: ScrollAreaMatrix },
+  separator: { title: "Separator", group: "basic", component: SeparatorMatrix },
+  skeleton: { title: "Skeleton and spinner", group: "basic", component: SkeletonMatrix },
+  tag: { title: "Tag", group: "basic", component: TagMatrix },
+  checkbox: { title: "Checkbox and group", group: "basic", component: CheckboxMatrix },
+  "code-input": { title: "Code input", group: "basic", component: CodeInputMatrix },
+  combobox: { title: "Combobox", group: "basic", component: ComboboxMatrix, open: ["list"] },
+  form: { title: "Form, field and fieldset", group: "basic", component: FormMatrix },
+  "number-field": { title: "Number field", group: "basic", component: NumberFieldMatrix },
+  "radio-group": { title: "Radio group", group: "basic", component: RadioGroupMatrix },
+  select: { title: "Select", group: "basic", component: SelectMatrix, open: ["list"] },
+  slider: { title: "Slider", group: "basic", component: SliderMatrix },
+  switch: { title: "Switch", group: "basic", component: SwitchMatrix },
+  "confirm-dialog": { title: "Confirm dialog", group: "basic", component: ConfirmDialogMatrix, open: ["confirm"] },
+  "context-menu": { title: "Context menu", group: "basic", component: ContextMenuMatrix },
+  dialog: { title: "Dialog", group: "basic", component: DialogMatrix, open: ["sm", "md", "lg", "form"] },
+  menu: { title: "Menu", group: "basic", component: MenuMatrix, open: ["menu"] },
+  popover: { title: "Popover", group: "basic", component: PopoverMatrix, open: ["panel"] },
+  sheet: { title: "Side sheet", group: "basic", component: SheetMatrix, open: ["sheet"] },
+  toast: { title: "Toast", group: "basic", component: ToastMatrix, open: ["toasts"] },
+  tooltip: { title: "Tooltip", group: "basic", component: TooltipMatrix, open: ["tip"] },
+  accordion: { title: "Accordion", group: "basic", component: AccordionMatrix },
+  collapsible: { title: "Collapsible", group: "basic", component: CollapsibleMatrix },
+  "date-picker": { title: "Date field, date picker and range", group: "basic", component: DatePickerMatrix, open: ["single", "range"] },
+  segmented: { title: "Segmented control", group: "basic", component: SegmentedMatrix },
+  tabs: { title: "Tabs", group: "basic", component: TabsMatrix },
   layout: { title: "Layout primitives", group: "structure", component: LayoutMatrix },
 };
