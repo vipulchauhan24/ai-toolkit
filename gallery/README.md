@@ -25,8 +25,11 @@ them with the kit and compares with this one.
 
 What the numbers say about the baseline editor: it sits inside every range except control height (44px against
 the study's 27 to 40, because the project holds itself to 44px touch targets) and, on a phone, the gap between its
-two panels and one blank band inside a card. Phase 1 decides whether those measures misfire, by your rating of the
-screen: a measure that warns on a screen you rate 8 or more is dropped.
+two panels and one blank band inside a card. That is structure, not taste: the ranges cannot see composition,
+proportion or feel, so a screen can pass them and still look plain. Your rating decides.
+
+Phase 1 uses your rating to decide whether a measure misfires: a measure that warns on a screen you rate 8 or more
+is dropped.
 
 ## Taking a run
 
