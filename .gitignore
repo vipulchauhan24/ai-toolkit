@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .agent/
+node_modules/
+.next/
+gallery/references/

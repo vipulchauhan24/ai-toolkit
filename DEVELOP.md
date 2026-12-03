@@ -14,6 +14,9 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `plugin/agents/` | One file per agent |
 | `.claude/skills/improver-chimp/` | Maintainer skill that improves the skills from feedback. Not part of the plugin |
 | `shared/motion/` | Source of the files copied into each motion skill |
+| `shared/gate/` | The finish gate: `gate.mjs` answers a Stop hook, `stacks.mjs` reads `package.json`. Not in any skill yet |
+| `shared/kit/` | The UI kit's data, ranges and rules, and `scripts/measure.mjs`. Components come in Phase 1 |
+| `gallery/` | The benchmark: briefs, the baseline run, your ratings |
 | `templates/skill-template.md` | Starting point for a new skill |
 | `scripts/skill_validator.py` | Checks every skill |
 | `scripts/sync_shared.py` | Copies `shared/motion/` into the motion skills |
@@ -24,14 +27,23 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/tests/test_orchestrator.py` | Tests for the orchestrator scripts and the feedback collector |
 | `scripts/tests/test_planner.py` | Tests for the plan check script |
 | `scripts/tests/test_standalone.py` | Tests that each skill works on its own |
+| `scripts/tests/test_gate.py` | The planted fault test for the finish gate, with the fixtures in `scripts/tests/fixtures/` |
+| `scripts/tests/test_measure.py` | `measure.mjs` on two fixture pages with known numbers |
+| `scripts/tests/test_kit.py` | The kit's data: styles, shells, patterns, kinds and the quality-bar ranges |
 | `docs/anthropic-skills-guide/` | Reference notes on writing skills |
 | `SOURCES.md` | Research record behind the motion rules |
 | `.agent/` | Generated working files, ignored by git |
 
 ## What you need
 
-Python 3.8 or newer, git and Claude Code. The validator and tests use only the
-standard library.
+Python 3.8 or newer, git and Claude Code. The validator and most tests use only
+the standard library.
+
+The gate, measure and kit tests also need Node.js 22 or newer and npm. The
+measure tests need Playwright and a Chromium for it, and are skipped with that
+reason when they are missing; install them yourself, nothing here installs them.
+The gate tests install the test projects' own packages once with `npm ci` in
+`scripts/tests/fixtures/node-app`.
 
 ## Create a skill
 
@@ -121,7 +133,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 Run the tests:
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py
 ```
 
 Check that the motion copies match their source:
@@ -144,6 +156,46 @@ python3 plugin/skills/markdown-chimp/scripts/check_markdown.py README.md
 
 The validator cannot tell whether instructions are correct, or whether a skill
 triggers at the right time. Test both by hand.
+
+## The UI kit and the finish gate
+
+The UI kit plan is in `.agent/ui-kit-plan.md` and its file map in
+`.agent/ui-kit-structure.md` (both ignored by git). Phase 0 of the plan is
+built; its report is `.agent/phase-0-report.md`.
+
+| Part | Where | What it does |
+|---|---|---|
+| The gate | `shared/gate/gate.mjs` | `arm` starts a build and copies the gate into the project's `.agent/gate/`; `stop` answers Claude Code's Stop hook; `run`, `reset`, `close`, `status` are for the person or the orchestrator |
+| Stacks | `shared/gate/stacks.mjs` | Reads `package.json`: Next.js, React, Node.js, or not covered |
+| The measure | `shared/kit/scripts/measure.mjs` | Takes 45 measures from a screen in a real browser and sets them beside `quality-bar.json` |
+| The ranges | `shared/kit/quality-bar.json` | The study's ranges and the app checks' thresholds, each with its source |
+| Styles, shells, kinds | `shared/kit/tokens/styles.json`, `shared/kit/kinds.json` | Ported from taste-skill 2.1.5 with credit in `shared/kit/NOTICE.md` |
+| The rules | `shared/kit/app-rules.md`, `quality-bar.md` | The app chapter's rules in our own words |
+
+The Stop hook goes in the frontmatter of a skill that builds. Claude Code runs
+it while the skill is active. `${CLAUDE_SKILL_DIR}` is empty inside a hook
+command, so the command calls the copy that `arm` made in the project:
+
+```yaml
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          timeout: 600
+          command: 'test -f "$CLAUDE_PROJECT_DIR/.agent/gate/gate.mjs" || exit 0; exec node "$CLAUDE_PROJECT_DIR/.agent/gate/gate.mjs" stop'
+```
+
+`scripts/skill_validator.py` does not know the `hooks` field yet; it learns it
+when the first skill declares one (plan phase 2).
+
+Run a measure by hand on a page or a file, in light or dark, at any width:
+
+```bash
+node shared/kit/scripts/measure.mjs <url or file.html> --width 1440 --theme dark --text
+```
+
+The kit's files are written here and copied into skills later, as the motion
+files are. Nothing copies them yet.
 
 ## Try the plugin locally
 
