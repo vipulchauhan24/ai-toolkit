@@ -20,7 +20,7 @@ What is taken, and where it lands:
 | The 7 app styles: tokens, colour budget, font, density, shell, signature, ways to take a face from a brief | `skills/taste-skill/library/app.json` | `tokens/styles.json` (data; the source's per-style notes and study references are left out, and text that named taste-skill's own tools is reworded) |
 | The 5 shells, 25 screen patterns and 13 kinds of product | `skills/taste-skill/library/app.json` | `kinds.json` (data; the same) |
 | The measured ranges of the study of 23 real product screens | `skills/taste-skill/references/app-screens.md` | `quality-bar.json`, `quality-bar.md` |
-| The thresholds of the 23 app checks | `skills/taste-skill/scripts/lib/rules.mjs` | `quality-bar.md` (the app checks table) |
+| The thresholds of the 23 app checks | `skills/taste-skill/scripts/lib/rules.mjs` | `quality-bar.md` (the app checks table) and `scripts/lib/judge.mjs` (the same thresholds as code, rewritten) |
 | The in-page measurements: shell, panels, shadows, borders, ragged rows, blank bands, icon chips, figures, chart hues, type, and the colour and ground logic behind a contrast check | `skills/taste-skill/scripts/lib/probe.mjs` | `scripts/measure.mjs` and `scripts/check_ui.mjs` (logic ported from Chrome DevTools calls to Playwright, then extended) |
 | The rules of the app chapter, the testing warning, the house rules and the tells of generated dashboards | `skills/taste-skill/references/app-screens.md` | `app-rules.md` (rewritten in our own words, with the numbers kept) |
 

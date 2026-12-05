@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selected rows</title>
+<!--
+  A list in a scroll box with a bar pinned to the bottom of the box, as a bulk action bar is. At the top of the list the bar
+  sits over the rows that have scrolled under it: that is a layer, not a collision, and the keyboard order is the order of
+  the markup (the rows, then the bar), not the place the bar is pinned at.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  .list { height: 260px; overflow-y: auto; border: 1px solid #767676; padding: 8px; }
+  label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .bar { position: sticky; bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px solid #767676; background: #ffffff; }
+  button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; color: #1a1a1a; font: inherit; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Invoices</h1>
+<div class="list" role="region" aria-label="Invoices" tabindex="0">
+  <label><input type="checkbox" checked> INV-4821</label>
+  <label><input type="checkbox"> INV-4820</label>
+  <label><input type="checkbox" checked> INV-4819</label>
+  <label><input type="checkbox"> INV-4818</label>
+  <label><input type="checkbox"> INV-4817</label>
+  <label><input type="checkbox"> INV-4816</label>
+  <label><input type="checkbox"> INV-4815</label>
+  <label><input type="checkbox"> INV-4814</label>
+  <div class="bar" role="region" aria-label="Bulk actions">
+    <span>2 invoices selected</span>
+    <button type="button">Send reminder</button>
+    <button type="button">Download</button>
+  </div>
+</div>
+</main>
+</body>
+</html>

@@ -476,6 +476,24 @@ export function measureInPage() {
   const sizeList = [...sizes.entries()].filter(([, c]) => c >= 3).map(([s]) => s).sort((a, b) => a - b);
   const h1 = [...B.querySelectorAll('h1')].find(el => shown(el));
 
+  // 8b. facts that check_ui.mjs reads in screen mode and that are not measures: the heading ladder and how many solid
+  // buttons the screen has (a dialog's own buttons are another task, so they are not counted)
+  const headings = [...B.querySelectorAll('h1, h2, h3')].filter(el => shown(el)).slice(0, 40).map(el => ({ level: Number(el.tagName[1]), size: Math.round(parseFloat(getComputedStyle(el).fontSize)) }));
+  let monoChars = 0;
+  let allChars = 0;
+  for (const t of textBoxes) {
+    allChars += t.text.length;
+    if (/mono|courier|consolas|menlo|monaco/i.test((t.cs.fontFamily.split(',')[0] || ''))) monoChars += t.text.length;
+  }
+  let solidButtons = 0;
+  for (const el of B.querySelectorAll('button, a[href], [role="button"]')) {
+    if (!shown(el) || el.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [inert], [aria-hidden="true"]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height < 24 || r.width < 40) continue;
+    const bg = rgba(getComputedStyle(el).backgroundColor);
+    if (bg.a >= 0.9 && contrast(bg, groundOf(el.parentElement || B)) >= 2.5) solidButtons++;
+  }
+
   // 9. spacing on the 4px scale
   let onScale = 0;
   let counted = 0;
@@ -559,6 +577,11 @@ export function measureInPage() {
   };
   Object.assign(details, {
     viewport: { w: W, h: H },
+    h1Left: h1 ? Math.round(h1.getBoundingClientRect().left) : null,
+    headings,
+    monoShare: allChars ? Math.round((monoChars / allChars) * 100) / 100 : null,
+    solidButtons,
+    tops: tops.slice(0, 40).map(p => ({ left: p.left, right: p.right, top: p.top, bottom: p.bottom })),
     dark,
     ground: hex(pageBg),
     sidebar,

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late banner</title>
+<!--
+  A page whose content jumps 380px down 200ms after it loads, because a banner is inserted above it with no space
+  reserved. The layout shift is about 0.4, over the 0.25 that fails.
+-->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  .banner { height: 380px; margin-bottom: 12px; padding: 12px; border: 1px solid #767676; background: #f1f1f1; }
+  .block { min-height: 600px; padding: 12px; border: 1px solid #767676; background: #ffffff; }
+</style>
+</head>
+<body>
+<main>
+<div id="slot"></div>
+<h1>Payments</h1>
+<div class="block"><p>The content that moves when the banner arrives.</p></div>
+</main>
+<script>
+  setTimeout(() => {
+    document.getElementById('slot').innerHTML = '<div class="banner"><p>A banner that arrived late.</p></div>';
+  }, 200);
+</script>
+</body>
+</html>

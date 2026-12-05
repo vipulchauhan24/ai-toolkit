@@ -110,11 +110,233 @@ class Planted(CheckUi):
         self.assertEqual(fault["level"], "WARN")
         self.assertEqual(code, 0, "a WARN never fails the run")
 
+    def test_a_stuck_sticky_bar_is_a_layer_over_the_rows_not_a_collision(self):
+        code, result = self.found("sticky-bar", widths="1440,390", themes="light")
+        self.assertEqual((code, result["faults"]), (0, []))
+
     def test_every_fault_says_how_to_fix_it(self):
         for page in ("wide-panel", "low-contrast", "no-focus-ring", "no-label", "overlap", "tiny-text"):
             for fault in self.found(page)[1]["faults"]:
                 self.assertTrue(fault["how"], f"{page}: {fault['check']}")
                 self.assertTrue(fault["where"] and fault["what"])
+
+
+MEASURE_PAGES = Path(__file__).resolve().parent / "fixtures" / "measure"
+JUDGE = ROOT / "shared" / "kit" / "scripts" / "lib" / "judge.mjs"
+
+
+class ScreenCase(CheckUi):
+    """Screen mode: the app checks, the states, the speed budget and the screenshots."""
+
+    screens = {}
+
+    def screen(self, page, *args, folder=PAGES):
+        key = (str(folder / page), args)
+        if key not in ScreenCase.screens:
+            done = subprocess.run(["node", str(CHECK), str(folder / page), "--screen", "--json", *args], capture_output=True, text=True, timeout=240)
+            self.assertIn(done.returncode, (0, 1), done.stderr)
+            ScreenCase.screens[key] = (done.returncode, json.loads(done.stdout))
+        return ScreenCase.screens[key]
+
+    def checks(self, result):
+        return {f["check"] for f in result["faults"]}
+
+
+class AppChecks(ScreenCase):
+    desktop = ("--no-speed", "--widths", "1440", "--themes", "light")
+
+    def test_a_screen_inside_every_range_has_no_app_fault(self):
+        code, result = self.screen("app-good.html", *self.desktop, folder=MEASURE_PAGES)
+        self.assertEqual((code, result["faults"]), (0, []))
+
+    def test_every_tell_of_a_generated_dashboard_is_named(self):
+        code, result = self.screen("app-bad.html", *self.desktop, folder=MEASURE_PAGES)
+        self.assertEqual(code, 1)
+        levels = {f["check"]: f["level"] for f in result["faults"]}
+        for check in ("heavy-shadow", "icon-chips", "placeholder-data", "tiny-text"):
+            self.assertEqual(levels.get(check), "FAIL", check)
+        for check in ("app-title-size", "kpi-size", "numeric-align", "panel-void", "radius-mix", "ragged-row", "rainbow-chart", "tabular", "colour-sprawl", "heavy-borders", "edges"):
+            self.assertEqual(levels.get(check), "WARN", check)
+
+    def test_each_finding_names_what_it_counted(self):
+        _, result = self.screen("app-bad.html", *self.desktop, folder=MEASURE_PAGES)
+        said = {f["check"]: f for f in result["faults"]}
+        self.assertIn("12 panel", said["heavy-shadow"]["where"])
+        self.assertIn("4 hue", said["icon-chips"]["what"])
+        self.assertIn("john doe", said["placeholder-data"]["what"])
+        self.assertIn("6 different hues", said["rainbow-chart"]["what"])
+        self.assertIn("48px", said["app-title-size"]["what"])
+        self.assertIn("8 of 8", said["numeric-align"]["what"])
+
+    def test_a_sidebar_that_stays_on_a_phone_fails_only_on_the_phone(self):
+        _, result = self.screen("app-bad.html", "--no-speed", "--widths", "1440,390", "--themes", "light", folder=MEASURE_PAGES)
+        phone = [f for f in result["faults"] if f["check"] == "sidebar-phone"]
+        self.assertEqual([f["at"] for f in phone], [["390 light"]])
+        self.assertEqual(phone[0]["level"], "FAIL")
+        self.assertIn("59%", phone[0]["what"])
+
+    def test_component_mode_leaves_the_app_checks_alone(self):
+        done = subprocess.run(["node", str(CHECK), str(MEASURE_PAGES / "app-bad.html"), "--widths", "1440", "--themes", "light", "--json"], capture_output=True, text=True, timeout=120)
+        self.assertIn(done.returncode, (0, 1), done.stderr)
+        checks = {f["check"] for f in json.loads(done.stdout)["faults"]}
+        self.assertFalse(checks & {"heavy-shadow", "icon-chips", "placeholder-data", "radius-mix", "edges"}, checks)
+
+    def test_every_app_fault_says_how_to_fix_it(self):
+        _, result = self.screen("app-bad.html", *self.desktop, folder=MEASURE_PAGES)
+        for fault in result["faults"]:
+            self.assertTrue(fault["how"], fault["check"])
+
+
+class States(ScreenCase):
+    four = ("--no-speed", "--widths", "1440", "--themes", "light", "--states", "empty,loading,error,filled")
+
+    def states(self, *extra):
+        _, result = self.screen("state-screen.html", *self.four, *extra)
+        return {f["where"]: f for f in result["faults"] if f["check"] == "states"}
+
+    def test_a_screen_that_draws_all_four_states_has_nothing_to_say(self):
+        self.assertEqual(self.states(), {})
+
+    def test_a_screen_that_ignores_the_state_says_so_for_each_state(self):
+        said = self.states("--query", "variant=ignore")
+        self.assertEqual(sorted(said), ["the empty state", "the error state", "the loading state"])
+        for fault in said.values():
+            self.assertEqual(fault["level"], "WARN")
+            self.assertIn("looks the same as the filled screen", fault["what"])
+
+    def test_loading_with_no_skeleton_and_error_with_no_alert_are_named(self):
+        said = self.states("--query", "variant=bare")
+        self.assertEqual(sorted(said), ["the error state", "the loading state"])
+        self.assertIn("no skeleton, spinner or busy mark", said["the loading state"]["what"])
+        self.assertIn("no alert", said["the error state"]["what"])
+
+    def test_each_state_is_checked_at_every_width_and_named_in_the_finding(self):
+        _, result = self.screen("state-screen.html", "--no-speed", "--widths", "1440,390", "--themes", "light", "--states", "empty,filled")
+        self.assertEqual(result["runs"], ["empty 1440 light", "empty 390 light", "filled 1440 light", "filled 390 light"])
+
+
+class Speed(ScreenCase):
+    desktop = ("--widths", "1440", "--themes", "light")
+
+    def test_content_that_jumps_while_loading_fails_on_the_layout_shift(self):
+        code, result = self.screen("speed-shift.html", *self.desktop)
+        shift = [f for f in result["faults"] if f["check"] == "layout-shift"]
+        self.assertEqual((code, len(shift), shift[0]["level"]), (1, 1, "FAIL"))
+
+    def test_a_task_that_blocks_the_page_for_750ms_fails(self):
+        code, result = self.screen("speed-task.html", *self.desktop)
+        task = [f for f in result["faults"] if f["check"] == "long-task"]
+        self.assertEqual((code, len(task), task[0]["level"]), (1, 1, "FAIL"))
+        self.assertRegex(task[0]["what"], r"has a 7\d\dms task")
+
+    def test_a_quiet_page_has_no_speed_finding(self):
+        _, result = self.screen("clean.html", *self.desktop)
+        self.assertFalse(self.checks(result) & {"script-size", "layout-shift", "long-task"})
+
+    def test_a_large_script_is_counted_after_gzip(self):
+        import base64
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder / "big.js").write_text("/*" + base64.b64encode(os.urandom(330_000)).decode() + "*/")
+            (folder / "page.html").write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Heavy</title><script src="big.js" defer></script></head><body><main><h1>Payments</h1><p>A page with a heavy script.</p></main></body></html>')
+            _, result = self.screen("page.html", *self.desktop, folder=folder)
+        size = [f for f in result["faults"] if f["check"] == "script-size"]
+        self.assertEqual(len(size), 1, result["faults"])
+        self.assertEqual(size[0]["level"], "WARN")
+        self.assertRegex(size[0]["what"], r"loads (3\d\d|4\d\d) KB of script, gzipped")
+
+    def test_no_speed_leaves_the_budget_out(self):
+        _, result = self.screen("speed-task.html", "--no-speed", *self.desktop)
+        self.assertNotIn("long-task", self.checks(result))
+
+
+class Shots(ScreenCase):
+    def test_every_run_saves_a_screenshot_named_for_its_state_theme_and_width(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            done = subprocess.run(["node", str(CHECK), str(PAGES / "state-screen.html"), "--screen", "--no-speed", "--widths", "1440,390", "--themes", "light,dark", "--states", "empty,filled", "--shots", folder, "--json"], capture_output=True, text=True, timeout=240)
+            self.assertIn(done.returncode, (0, 1), done.stderr)
+            names = sorted(p.name for p in Path(folder).glob("*.png"))
+            self.assertEqual(len(names), 8)
+            self.assertIn("state-screen-empty-light-1440.png", names)
+            self.assertIn("state-screen-filled-dark-390.png", names)
+            self.assertTrue(all((Path(folder) / n).stat().st_size > 1000 for n in names))
+
+
+class Judge(unittest.TestCase):
+    """The verdicts of lib/judge.mjs are pure: tested on numbers, with no browser."""
+
+    @classmethod
+    def setUpClass(cls):
+        if shutil.which("node") is None:
+            raise unittest.SkipTest("node is missing: set it up first (setup-chimp lists what the skills need)")
+
+    def judge(self, call):
+        code = f"import * as j from {json.dumps(JUDGE.as_uri())}; console.log(JSON.stringify({call}));"
+        done = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def app(self, measures, details=None, width=1440):
+        base = {"depth.heavyShadows": 0, "depth.maxNesting": 0, "shape.radiusCount": 1, "icons.chips": 0, "icons.tiles": 0, "numbers.cells": 0, "numbers.figures": 0,
+                "content.placeholders": 0, "type.tinyCount": 0, "type.sizeCount": 6, "alignment.raggedRows": 0, "alignment.voids": 0, "layout.panelCount": 0, "depth.heavyBorders": 0}
+        base.update(measures)
+        found = self.judge(f"j.judgeApp({json.dumps(base)}, {json.dumps(details or {})}, {{ width: {width} }})")
+        return {f["check"]: f["level"] for f in found}
+
+    def test_a_chart_with_five_hues_warns_and_with_seven_fails(self):
+        self.assertEqual(self.app({"colour.chartHueCount": 4}), {})
+        self.assertEqual(self.app({"colour.chartHueCount": 5}), {"rainbow-chart": "WARN"})
+        self.assertEqual(self.app({"colour.chartHueCount": 6}), {"rainbow-chart": "WARN"})
+        self.assertEqual(self.app({"colour.chartHueCount": 7}), {"rainbow-chart": "FAIL"})
+
+    def test_three_blocks_under_11px_fail_and_two_do_not(self):
+        self.assertEqual(self.app({"type.tinyCount": 2}), {})
+        self.assertEqual(self.app({"type.tinyCount": 3}), {"tiny-text": "FAIL"})
+
+    def test_icon_chips_fail_from_two_hues(self):
+        self.assertEqual(self.app({"icons.chips": 3}, {"chipHues": 1}), {"icon-chips": "WARN"})
+        self.assertEqual(self.app({"icons.chips": 3}, {"chipHues": 2}), {"icon-chips": "FAIL"})
+        self.assertEqual(self.app({"icons.chips": 2}, {"chipHues": 4}), {})
+
+    def test_the_sidebar_is_judged_on_a_phone_only(self):
+        self.assertEqual(self.app({"chrome.sidebarPhoneShare": 0.31}, width=390), {"sidebar-phone": "FAIL"})
+        self.assertEqual(self.app({"chrome.sidebarPhoneShare": 0.3}, width=390), {})
+        self.assertEqual(self.app({"chrome.sidebarPhoneShare": 0.5}, width=1440), {})
+
+    def test_the_title_limit_is_34px_and_28px_on_a_phone(self):
+        self.assertEqual(self.app({"type.h1Size": 34}), {})
+        self.assertEqual(self.app({"type.h1Size": 35}), {"app-title-size": "WARN"})
+        self.assertEqual(self.app({"type.h1Size": 30}, width=390), {"app-title-size": "WARN"})
+
+    def test_one_solid_button_is_the_main_action_and_two_are_a_warning(self):
+        self.assertEqual(self.app({}, {"solidButtons": 1}), {})
+        self.assertEqual(self.app({}, {"solidButtons": 2}), {"solid-actions": "WARN"})
+
+    def test_panels_nest_two_deep_at_most(self):
+        self.assertEqual(self.app({"depth.maxNesting": 2}), {})
+        self.assertEqual(self.app({"depth.maxNesting": 3}), {"nesting": "WARN"})
+
+    def test_a_lower_heading_level_is_not_larger_than_the_one_above(self):
+        ladder = lambda *sizes: {"headings": [{"level": i + 1, "size": s} for i, s in enumerate(sizes)]}
+        self.assertEqual(self.app({}, ladder(24, 16, 14)), {})
+        self.assertEqual(self.app({}, ladder(24, 24)), {"heading-scale": "WARN"})
+        self.assertEqual(self.app({}, ladder(24, 16, 18)), {"heading-scale": "WARN"})
+
+    def test_blocks_share_one_left_edge_and_one_right_edge(self):
+        rows = lambda *edges: {"tops": [{"left": l, "right": r, "top": t, "bottom": t + 100} for t, (l, r) in zip((100, 300, 500), edges)]}
+        self.assertEqual(self.app({}, {**rows((250, 1200), (250, 1200), (251, 1199)), "h1Left": 250}), {})
+        self.assertEqual(self.app({}, {**rows((250, 1200), (266, 1200)), "h1Left": 250}), {"edges": "WARN"})
+        self.assertEqual(self.app({}, {**rows((250, 1200), (250, 1160)), "h1Left": 250}), {"edges": "WARN"})
+        self.assertEqual(self.app({}, {**rows((250, 1200), (250, 800)), "h1Left": 250}), {}, "a narrow block need not reach the right edge")
+
+    def test_the_speed_budget_warns_and_fails_at_its_limits(self):
+        speed = lambda kb, shift, task: {c["check"]: c["level"] for c in self.judge(f"j.judgeSpeed({{ scriptBytes: {kb * 1024}, layoutShift: {shift}, longTasks: [{task}] }})")}
+        self.assertEqual(speed(249, 0.09, 199), {})
+        self.assertEqual(speed(250, 0.1, 200), {"script-size": "WARN", "layout-shift": "WARN", "long-task": "WARN"})
+        self.assertEqual(speed(500, 0.25, 600), {"script-size": "FAIL", "layout-shift": "FAIL", "long-task": "FAIL"})
 
 
 class Usage(unittest.TestCase):

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Busy page</title>
+<!-- A page that blocks the main thread for 750ms shortly after it loads: a long task over the 600ms that fails. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Payments</h1>
+<p>A page that does a lot of work at once.</p>
+</main>
+<script>
+  setTimeout(() => {
+    const start = Date.now();
+    while (Date.now() - start < 750) { /* the work */ }
+  }, 100);
+</script>
+</body>
+</html>

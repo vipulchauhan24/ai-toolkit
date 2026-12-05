@@ -17,7 +17,7 @@ A bordered strip of groups. Each group has a name for screen readers ("Text styl
 | ----- | ------------ |
 | Hover | A tint behind the icon |
 | Pressed | A stronger tint and full-strength icon; `aria-pressed` is true |
-| Disabled | Faint icon, no pointer |
+| Disabled | Faint icon, no pointer; the arrow keys still stop on it |
 | Focus | A 2px ring inside the button |
 | Overflow | The strip scrolls sideways inside its own box |
 

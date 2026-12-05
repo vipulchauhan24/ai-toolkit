@@ -38,10 +38,11 @@ export type ToolbarProps = {
 const button =
   "inline-flex size-(--control-h-md) flex-none cursor-pointer items-center justify-center rounded-chip text-text-muted transition-colors duration-(--motion-duration-color) ease-hover hover:bg-surface-active hover:text-text aria-pressed:bg-surface-active aria-pressed:text-text disabled:cursor-not-allowed disabled:text-text-faint pointer-coarse:size-11";
 
-// Base UI's toolbar moves with the arrow keys; Home and End to the first and last enabled button are added here.
+// Base UI's toolbar moves with the arrow keys, and a disabled button stays in that order. Home and End to the first and
+// last button are added here.
 function jumpToEnds(event: KeyboardEvent<HTMLDivElement>) {
   if (event.key !== "Home" && event.key !== "End") return;
-  const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])")];
+  const buttons = [...event.currentTarget.querySelectorAll<HTMLElement>("button")];
   const target = event.key === "Home" ? buttons[0] : buttons[buttons.length - 1];
   if (!target) return;
   event.preventDefault();

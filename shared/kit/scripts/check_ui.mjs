@@ -4,7 +4,14 @@
 
     node check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark]
          [--density comfortable|compact] [--query "radius=round&palette=violet"] [--click "<selector>"]
+         [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots <dir>]
          [--json] [--chrome <path to a Chrome or Chromium>]
+
+  Component mode (the default) checks what any page must get right. --screen is for a whole app screen: it adds the
+  23 app checks, the hierarchy rules and the shared edges at every width, and the speed budget on the first load (run
+  it on a production build: a dev server sends scripts that are far too large). --states opens the screen once per
+  state with ?state=<name> and says so when a state looks the same as the filled one. --shots saves a full-page
+  screenshot of every run for the eye check against critique.md.
 
   What it checks, and what each FAIL names:
     overflow      a block wider than the screen, or a page that scrolls sideways: the block and its width
@@ -16,6 +23,13 @@
     landmarks     no main, more than one main, no h1, no lang on <html>
     tiny-text     text under 11px (FAIL from three blocks)
     console       an error in the console or an uncaught error while the page loaded
+  In screen mode also (levels and thresholds are in quality-bar.md and lib/judge.mjs):
+    the 23 app checks   sidebar-phone, heavy-shadow, glass, icon-chips, numeric-align, rainbow-chart, placeholder-data,
+                        tiny-text, ragged-row, panel-void, app-title-size, kpi-size, size-count and the rest
+    hierarchy           solid-actions (one main action), nesting (boxes at most two deep), heading-scale
+    edges               one left edge and one right edge from the title to the last row of blocks
+    states              a state that looks the same as the filled screen, a loading state with no skeleton, an error with no alert
+    speed               script-size, layout-shift, long-task
   Order of keyboard stops that jumps back up the page is a WARN (tab-order); moving on to the next column is not.
 
   Prints each fault once, with the widths and themes it appeared at, then a SUMMARY line and PASS or FAIL.
@@ -25,9 +39,12 @@
   The in-page logic for contrast, ground colours and the size of the type is adapted from taste-skill (MIT); see
   NOTICE.md. Standard library only apart from Playwright, which is found as measure.mjs finds it and never installed.
 */
+import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { resolvePlaywright } from './measure.mjs';
+import { colourShareInPage, measureInPage, resolvePlaywright } from './measure.mjs';
+import { HOW_APP, judgeApp, judgeSpeed } from './lib/judge.mjs';
 
 const DEFAULT_WIDTHS = [1440, 1024, 768, 390, 320];
 const TOUCH_MAX = 768; // at this width and below the browser is made to behave like a touch screen
@@ -48,6 +65,8 @@ const HOW = {
   'tiny-text': 'Nothing under 11px: use text-micro (11px) or larger.',
   console: 'Fix the error shown; a hydration error means the server and the browser drew different markup.',
 };
+
+Object.assign(HOW, HOW_APP);
 
 // ---------------------------------------------------------------------------------------- in the page
 /* Runs inside the page, takes no arguments but a config and uses nothing outside itself. Returns the faults found
@@ -160,9 +179,24 @@ export function checkInPage(config) {
     return right > left && bottom > top ? { left, right, top, bottom, width: right - left, height: bottom - top } : null;
   };
 
+  // a sticky element that is stuck (a bar pinned to the bottom of a list) sits over the content that scrolled under it: it
+  // is a layer, not a collision. It is stuck when taking the stickiness away moves it.
+  const stuck = el => {
+    for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
+      if (getComputedStyle(p).position !== 'sticky') continue;
+      const now = p.getBoundingClientRect();
+      const kept = p.style.position;
+      p.style.position = 'static';
+      const rest = p.getBoundingClientRect();
+      p.style.position = kept;
+      if (Math.abs(now.top - rest.top) > 4 || Math.abs(now.left - rest.left) > 4) return true;
+    }
+    return false;
+  };
+
   // 2. overlap of controls, collision of text
   const controls = [...document.body.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])')]
-    .filter(el => visible(el) && !srOnly(el) && getComputedStyle(el).position !== 'fixed' && !el.closest('[inert], [aria-hidden="true"]'));
+    .filter(el => visible(el) && !srOnly(el) && getComputedStyle(el).position !== 'fixed' && !el.closest('[inert], [aria-hidden="true"]') && !stuck(el));
   const boxes = controls.map(el => { const r = el.getBoundingClientRect(); return { el, r, v: visibleRect(el, r) }; }).filter(b => b.v);
   const seen = new Set();
   for (let i = 0; i < boxes.length; i++) {
@@ -187,7 +221,7 @@ export function checkInPage(config) {
     const el = n.parentElement;
     if (!el || !n.nodeValue.trim() || el.closest('script, style, svg, [aria-hidden="true"]')) continue;
     const cs = getComputedStyle(el);
-    if (!visible(el, cs) || srOnly(el)) continue;
+    if (!visible(el, cs) || srOnly(el) || stuck(el)) continue;
     range.selectNodeContents(n);
     const r = range.getBoundingClientRect();
     const v = visibleRect(el, r);
@@ -356,7 +390,17 @@ export function focusInPage() {
     if (a.outlined && (!b.outlined || a.outlineColor !== b.outlineColor || a.outlineWidth !== b.outlineWidth)) ring = { kind: 'outline', colour: a.outlineColor, node };
     else if (a.shadow !== b.shadow && a.shadow !== 'none' && /\d/.test(a.shadow)) ring = { kind: 'shadow', colour: (a.shadow.match(/rgba?\([^)]+\)|color\([^)]+\)|oklab\([^)]+\)|oklch\([^)]+\)/) || [])[0], node };
   });
-  const r = el.getBoundingClientRect();
+  let r = el.getBoundingClientRect();
+  // a sticky ancestor that is stuck pins its content away from where the page lays it out: order it by the laid-out place
+  for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+    if (getComputedStyle(p).position !== 'sticky') continue;
+    const kept = p.style.position;
+    p.style.position = 'static';
+    const rest = el.getBoundingClientRect();
+    p.style.position = kept;
+    if (Math.abs(rest.top - r.top) > 4) r = rest;
+    break;
+  }
   // the stop's place in the page as laid out, whatever the page or a scroll region inside it has scrolled by: in the
   // region's own content, but never past the region's edge, because what overflows a region does not push the next block down
   let y = r.top;
@@ -434,47 +478,127 @@ async function keyboardPass(page, add) {
   Checks one page at every width and theme. Returns { faults, runs, stops } with each distinct fault once and the
   runs it appeared at.
 */
-export async function checkPage(browser, { target, widths = DEFAULT_WIDTHS, themes = ['light', 'dark'], density, query, click }) {
-  let url = /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(path.resolve(target)).href;
-  if (query) url += (url.includes('?') ? '&' : '?') + query.replace(/^[?&]/, '');
+/* Runs in the page before anything else, to read the layout shift and the long tasks of the first load. */
+function speedInit() {
+  window.__shift = 0;
+  window.__tasks = [];
+  try {
+    new PerformanceObserver(list => {
+      for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+  } catch {
+    // not every browser reports layout shifts
+  }
+  try {
+    new PerformanceObserver(list => {
+      for (const e of list.getEntries()) window.__tasks.push(Math.round(e.duration));
+    }).observe({ type: 'longtask', buffered: true });
+  } catch {
+    // not every browser reports long tasks
+  }
+}
+
+/* What a state of a screen looks like to the check: its text, and whether it shows the marks of loading and of an error. */
+function stateFacts() {
+  return {
+    text: document.body.innerText.replace(/\s+/g, ' ').trim(),
+    busy: !!document.querySelector('[aria-busy="true"], [data-kit="Skeleton"], [data-kit="Spinner"], [role="progressbar"]'),
+    alert: !!document.querySelector('[role="alert"]'),
+  };
+}
+
+/**
+ * Checks one page. With `screen` it also applies the 23 app checks, the hierarchy rules and the shared edges at every
+ * width, and the speed budget on the first load. With `states` it opens the page once per state with ?state=<name>, and
+ * says so when a state looks the same as the filled screen. With `shots` it saves a full-page screenshot of every run.
+ */
+export async function checkPage(browser, { target, widths = DEFAULT_WIDTHS, themes = ['light', 'dark'], density, query, click, screen = false, speed = true, states, stateParam = 'state', shots }) {
+  const base = /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(path.resolve(target)).href;
+  const withQuery = (u, q) => (q ? u + (u.includes('?') ? '&' : '?') + q.replace(/^[?&]/, '') : u);
+  const url = withQuery(base, query);
   const found = new Map();
   const runs = [];
+  const seen = {};
+  const stateList = states && states.length ? states : [null];
   let stops = 0;
-  for (const width of widths) {
-    for (const theme of themes) {
-      const touch = width <= TOUCH_MAX;
-      const context = await browser.newContext({ viewport: { width, height: width <= 768 ? 844 : 900 }, colorScheme: theme, hasTouch: touch });  // not isMobile: a mobile browser zooms out to fit wide content, which hides the overflow we look for
-      const page = await context.newPage();
-      const at = `${width} ${theme}`;
-      const add = (level, check, where, what) => {
-        const key = `${level}|${check}|${where}|${what}`;
-        if (!found.has(key)) found.set(key, { level, check, where, what, how: HOW[check] || '', at: [] });
-        const entry = found.get(key);
-        if (!entry.at.includes(at)) entry.at.push(at);
-      };
-      const errors = [];
-      page.on('pageerror', e => errors.push(e.message));
-      page.on('console', m => {
-        if (m.type() === 'error' && !/favicon|Failed to load resource/i.test(m.text())) errors.push(m.text());
-      });
-      try {
-        await page.goto(url, { waitUntil: 'load' });
-        if (density === 'compact') await page.evaluate(() => (document.documentElement.dataset.density = 'compact'));
-        if (click) {
-          await page.click(click, { timeout: 10000 });
-          await page.waitForLoadState('load');
+  let speedTaken = !(screen && speed);
+  if (shots) fs.mkdirSync(shots, { recursive: true });
+  const slug = (new URL(base).pathname.split('/').filter(Boolean).pop() || 'screen').replace(/\.html?$/i, '').replace(/[^a-z0-9-]+/gi, '-');
+  const record = (at, level, check, where, what) => {
+    const key = `${level}|${check}|${where}|${what}`;
+    if (!found.has(key)) found.set(key, { level, check, where, what, how: HOW[check] || '', at: [] });
+    const entry = found.get(key);
+    if (!entry.at.includes(at)) entry.at.push(at);
+  };
+  for (const state of stateList) {
+    const stateUrl = state ? withQuery(url, `${stateParam}=${encodeURIComponent(state)}`) : url;
+    for (const width of widths) {
+      for (const theme of themes) {
+        const touch = width <= TOUCH_MAX;
+        const context = await browser.newContext({ viewport: { width, height: width <= 768 ? 844 : 900 }, colorScheme: theme, hasTouch: touch });  // not isMobile: a mobile browser zooms out to fit wide content, which hides the overflow we look for
+        const timing = !speedTaken;
+        if (timing) await context.addInitScript(speedInit);
+        const page = await context.newPage();
+        const at = `${state ? `${state} ` : ''}${width} ${theme}`;
+        const add = (level, check, where, what) => record(at, level, check, where, what);
+        const scripts = [];
+        if (timing) page.on('response', r => r.request().resourceType() === 'script' && scripts.push(r));
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        page.on('console', m => {
+          if (m.type() === 'error' && !/favicon|Failed to load resource/i.test(m.text())) errors.push(m.text());
+        });
+        try {
+          await page.goto(stateUrl, { waitUntil: 'load' });
+          if (density === 'compact') await page.evaluate(() => (document.documentElement.dataset.density = 'compact'));
+          if (click) {
+            await page.click(click, { timeout: 10000 });
+            await page.waitForLoadState('load');
+          }
+          await page.evaluate(() => document.fonts && document.fonts.ready);
+          if (timing) await page.waitForTimeout(700); // late shifts and tasks count
+          // measure the settled state: a colour halfway through a transition is not the colour the person ends up seeing
+          await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+          await page.waitForTimeout(click ? 400 : 200);
+          for (const f of await page.evaluate(checkInPage, { touch })) add(f.level, f.check, f.where, f.what);
+          if (screen) {
+            const { measures, details } = await page.evaluate(measureInPage);
+            const shot = await page.screenshot({ type: 'png' });
+            measures['colour.colouredShare'] = await page.evaluate(colourShareInPage, `data:image/png;base64,${shot.toString('base64')}`);
+            for (const f of judgeApp(measures, details, { width })) add(f.level, f.check, f.where, f.what);
+          }
+          if (screen && state && !seen[state]) seen[state] = await page.evaluate(stateFacts);
+          if (shots) await page.screenshot({ path: path.join(shots, `${slug}-${state || 'screen'}-${theme}-${width}.png`), fullPage: true });
+          if (timing) {
+            const readings = await page.evaluate(() => ({ shift: window.__shift || 0, tasks: window.__tasks || [] }));
+            let bytes = 0;
+            for (const r of scripts) {
+              try {
+                bytes += zlib.gzipSync(await r.body()).length;
+              } catch {
+                // a script that was cancelled has no body
+              }
+            }
+            for (const f of judgeSpeed({ scriptBytes: bytes, layoutShift: readings.shift, longTasks: readings.tasks })) add(f.level, f.check, f.where, f.what);
+            speedTaken = true;
+          }
+          stops = Math.max(stops, await keyboardPass(page, add));
+          for (const message of errors.slice(0, 3)) add('FAIL', 'console', 'the page', message.slice(0, 200));
+        } finally {
+          await context.close();
         }
-        await page.evaluate(() => document.fonts && document.fonts.ready);
-        // measure the settled state: a colour halfway through a transition is not the colour the person ends up seeing
-        await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
-        await page.waitForTimeout(click ? 400 : 200);
-        for (const f of await page.evaluate(checkInPage, { touch })) add(f.level, f.check, f.where, f.what);
-        stops = Math.max(stops, await keyboardPass(page, add));
-        for (const message of errors.slice(0, 3)) add('FAIL', 'console', 'the page', message.slice(0, 200));
-      } finally {
-        await context.close();
+        runs.push(at);
       }
-      runs.push(at);
+    }
+  }
+  // a state the screen does not draw: it looks the same as the filled one, or lacks the mark that state must show
+  if (screen && seen.filled) {
+    for (const state of Object.keys(seen)) {
+      if (state === 'filled') continue;
+      const facts = seen[state];
+      if (facts.text === seen.filled.text) record(state, 'WARN', 'states', `the ${state} state`, 'looks the same as the filled screen: it does not read ?state=' + state);
+      else if (state === 'loading' && !facts.busy) record(state, 'WARN', 'states', 'the loading state', 'shows no skeleton, spinner or busy mark');
+      else if (state === 'error' && !facts.alert) record(state, 'WARN', 'states', 'the error state', 'shows no alert');
     }
   }
   return { url, runs, stops, faults: [...found.values()] };
@@ -497,7 +621,7 @@ function render(result) {
 async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   if (!positional[0]) {
-    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--json] [--chrome path]');
+    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--json] [--chrome path]');
     return 2;
   }
   const widths = typeof flags.widths === 'string' ? flags.widths.split(',').map(Number) : DEFAULT_WIDTHS;
@@ -519,7 +643,7 @@ async function main() {
     return 3;
   }
   try {
-    const result = await checkPage(browser, { target: positional[0], widths, themes, density: typeof flags.density === 'string' ? flags.density : undefined, query: typeof flags.query === 'string' ? flags.query : undefined, click: typeof flags.click === 'string' ? flags.click : undefined });
+    const result = await checkPage(browser, { target: positional[0], widths, themes, density: typeof flags.density === 'string' ? flags.density : undefined, query: typeof flags.query === 'string' ? flags.query : undefined, click: typeof flags.click === 'string' ? flags.click : undefined, screen: Boolean(flags.screen), speed: !flags['no-speed'], states: typeof flags.states === 'string' ? flags.states.split(',').map(x => x.trim()).filter(Boolean) : undefined, stateParam: typeof flags['state-param'] === 'string' ? flags['state-param'] : undefined, shots: typeof flags.shots === 'string' ? flags.shots : undefined });
     const out = { ...result, widths, themes };
     console.log(flags.json ? JSON.stringify(out, null, 2) : render(out));
     return result.faults.some(f => f.level === 'FAIL') ? 1 : 0;

@@ -119,6 +119,23 @@ The thresholds of taste-skill 2.1.5's 23 app checks (`judgeApp` in `rules.mjs`).
 | `no-title` | FAIL | the screen has no h1 |
 | `mono` | WARN | monospace is over 15% of the text |
 
+Rules of this kit's own, in the same table form. They need no study number: each is a rule of the app chapter, or a
+budget with a threshold that is ours.
+
+| Check | Level | When it fires |
+| ----- | ----- | ------------- |
+| `solid-actions` | WARN | more than one solid button outside a dialog: a screen has one main action |
+| `nesting` | WARN | `depth.maxNesting` > 2: boxes at most two deep |
+| `heading-scale` | WARN | the first h2 is as large as the h1, or the first h3 is larger than the h2 |
+| `edges` | WARN | the title and the rows of blocks start at left edges that differ by more than 2px, or end at right edges that differ by more than 2px (a block under 60% of the widest row need not reach the right edge) |
+| `states` | WARN | with `--states`: a state looks the same as the filled screen; the loading state shows no skeleton, spinner or busy mark; the error state shows no alert |
+| `script-size` | WARN from 250 KB, FAIL from 500 KB | gzipped script loaded on the first screen |
+| `layout-shift` | WARN from 0.1, FAIL from 0.25 | the sum of layout shifts while the page loads |
+| `long-task` | WARN from 200ms, FAIL from 600ms | the longest task on the main thread while the page loads |
+
+`check_ui.mjs --screen` applies every row of both tables at each width, and the speed rows once, on the first load. Run it on
+a production build: a development server sends scripts that are far too large.
+
 ## Density classes
 
 Density is three settings moved together: row pitch, padding and type size. The studied screens hold 6 to about 120
