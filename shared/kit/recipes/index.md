@@ -78,3 +78,18 @@ implementation.
 | Component | Use it for |
 | --------- | ---------- |
 | [Layout primitives](structure/layout.md) | The width of a block and the space between components: Container, Stack, Cluster, Grid |
+| [App shell](structure/app-shell.md) | The frame of every app screen: navigation, a top bar, a canvas that scrolls; five shells, folded below 1100px |
+| [Sidebar](structure/sidebar.md) | The destinations of an app, with groups, counts, a fold and a rail form |
+| [Workspace switcher](structure/workspace-switcher.md) | The workspace or account a person works in, at the head of the sidebar |
+| [Top bar, search and notifications](structure/top-bar.md) | A bar that holds where you are, one search and who you are |
+| [Account menu](structure/account-menu.md) | The signed-in person: their pages, the theme, sign out |
+| [Breadcrumbs](structure/breadcrumbs.md) | Where a person is in a product that nests, with a long trail folded into a menu |
+| [Page header](structure/page-header.md) | The title of a screen and its actions, in plain, identity and work forms |
+| [Section header](structure/section-header.md) | The title of one block: a heading, a count, one action |
+| [Pane header](structure/pane-header.md) | The 48px head of a pane, with icon actions |
+| [Toolbar](structure/toolbar.md) | Grouped icon actions with names, on one tab stop |
+| [Workspace panes](structure/panes.md) | A list and a detail, with an inspector; resizable; one region at a time on a phone |
+| [Inspector panel](structure/inspector.md) | The details of the selected object beside the work |
+| [Command palette](structure/command-palette.md) | Search and actions in one window, keyboard first |
+| [Filter bar and saved views](structure/filter-bar.md) | What a list is narrowed by: views, search, filter chips |
+| [Bulk action bar](structure/bulk-action-bar.md) | What can be done to the selected rows |

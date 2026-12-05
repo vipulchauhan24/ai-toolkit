@@ -16,7 +16,7 @@
     landmarks     no main, more than one main, no h1, no lang on <html>
     tiny-text     text under 11px (FAIL from three blocks)
     console       an error in the console or an uncaught error while the page loaded
-  Order of keyboard stops that jumps back up the page is a WARN (tab-order).
+  Order of keyboard stops that jumps back up the page is a WARN (tab-order); moving on to the next column is not.
 
   Prints each fault once, with the widths and themes it appeared at, then a SUMMARY line and PASS or FAIL.
   --json prints the same as one object. A page that cannot be opened is exit 2; no Playwright or no Chromium is exit 3.
@@ -143,30 +143,35 @@ export function checkInPage(config) {
   const sideways = document.documentElement.scrollWidth - W;
   if (sideways > 1 && !offenders.length) add('FAIL', 'side-scroll', 'the page', `scrolls sideways: ${sideways}px wider than the ${W}px screen`);
 
-  // a box that a clipping ancestor (a scroll region, overflow hidden) has scrolled or cut out of view is not on the screen
-  const onScreen = (el, r) => {
+  // the part of a box that its clipping ancestors (a scroll region, overflow hidden) leave in view, or null when none is:
+  // what is scrolled or cut out of view is not on the screen, so it cannot overlap or run into anything
+  const visibleRect = (el, r) => {
+    let { left, right, top, bottom } = r;
     for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
       const cs = getComputedStyle(p);
       if (/(auto|scroll|hidden|clip)/.test(cs.overflowX + cs.overflowY)) {
         const c = p.getBoundingClientRect();
-        if (r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) return false;
+        left = Math.max(left, c.left);
+        right = Math.min(right, c.right);
+        top = Math.max(top, c.top);
+        bottom = Math.min(bottom, c.bottom);
       }
     }
-    return true;
+    return right > left && bottom > top ? { left, right, top, bottom, width: right - left, height: bottom - top } : null;
   };
 
   // 2. overlap of controls, collision of text
   const controls = [...document.body.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])')]
     .filter(el => visible(el) && !srOnly(el) && getComputedStyle(el).position !== 'fixed' && !el.closest('[inert], [aria-hidden="true"]'));
-  const boxes = controls.map(el => ({ el, r: el.getBoundingClientRect() })).filter(b => onScreen(b.el, b.r));
+  const boxes = controls.map(el => { const r = el.getBoundingClientRect(); return { el, r, v: visibleRect(el, r) }; }).filter(b => b.v);
   const seen = new Set();
   for (let i = 0; i < boxes.length; i++) {
     for (let k = i + 1; k < boxes.length; k++) {
       const a = boxes[i], b = boxes[k];
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-      if (w > 2 && h > 2 && (w * h) / Math.min(a.r.width * a.r.height, b.r.width * b.r.height) > 0.1) {
+      const w = Math.min(a.v.right, b.v.right) - Math.max(a.v.left, b.v.left);
+      const h = Math.min(a.v.bottom, b.v.bottom) - Math.max(a.v.top, b.v.top);
+      if (w > 2 && h > 2 && (w * h) / Math.min(a.v.width * a.v.height, b.v.width * b.v.height) > 0.1) {
         const key = `${describe(a.el)}|${describe(b.el)}`;
         if (!seen.has(key)) {
           seen.add(key);
@@ -185,16 +190,17 @@ export function checkInPage(config) {
     if (!visible(el, cs) || srOnly(el)) continue;
     range.selectNodeContents(n);
     const r = range.getBoundingClientRect();
-    if (r.width > 1 && r.height > 1 && onScreen(el, r)) texts.push({ el, n, r, cs });
+    const v = visibleRect(el, r);
+    if (r.width > 1 && r.height > 1 && v && v.width > 1 && v.height > 1) texts.push({ el, n, r, v, cs });
   }
   const hit = new Set();
   for (let i = 0; i < texts.length; i++) {
     for (let k = i + 1; k < texts.length; k++) {
       const a = texts[i], b = texts[k];
       if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
-      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-      if (w > 3 && h > 3 && (w * h) / Math.min(a.r.width * a.r.height, b.r.width * b.r.height) > 0.3) {
+      const w = Math.min(a.v.right, b.v.right) - Math.max(a.v.left, b.v.left);
+      const h = Math.min(a.v.bottom, b.v.bottom) - Math.max(a.v.top, b.v.top);
+      if (w > 3 && h > 3 && (w * h) / Math.min(a.v.width * a.v.height, b.v.width * b.v.height) > 0.3) {
         const key = `${describe(a.el)}|${describe(b.el)}`;
         if (!hit.has(key) && hit.size < 5) {
           hit.add(key);
@@ -351,6 +357,20 @@ export function focusInPage() {
     else if (a.shadow !== b.shadow && a.shadow !== 'none' && /\d/.test(a.shadow)) ring = { kind: 'shadow', colour: (a.shadow.match(/rgba?\([^)]+\)|color\([^)]+\)|oklab\([^)]+\)|oklch\([^)]+\)/) || [])[0], node };
   });
   const r = el.getBoundingClientRect();
+  // the stop's place in the page as laid out, whatever the page or a scroll region inside it has scrolled by: in the
+  // region's own content, but never past the region's edge, because what overflows a region does not push the next block down
+  let y = r.top;
+  let x = r.left;
+  for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    const box = p.getBoundingClientRect();
+    if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight + 1) y = Math.min(y + p.scrollTop, box.bottom - 1);
+    if (/(auto|scroll)/.test(cs.overflowX) && p.scrollWidth > p.clientWidth + 1) x = Math.min(x + p.scrollLeft, box.right - 1);
+  }
+  // the column the stop belongs to: a sidebar, a pane or a top bar is read as a block, so moving from one column to
+  // the next is not a jump back up the page
+  const column = el.closest('aside, nav, header, main, [role="complementary"], [role="main"], section[aria-label], [role="region"][aria-label]');
+  const cr = column ? column.getBoundingClientRect() : null;
   const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
   const tag = el.tagName.toLowerCase();
   const kit = el.closest('[data-kit]');
@@ -358,8 +378,9 @@ export function focusInPage() {
   const where = `${kit ? kit.getAttribute('data-kit') + ' ' : ''}${tag}${name ? ` "${name}"` : ''}`;
   return {
     where,
-    top: r.top + scrollY,
-    left: r.left,
+    top: y + scrollY,
+    left: x + scrollX,
+    column: cr ? { left: cr.left + scrollX, right: cr.right + scrollX } : null,
     visible: r.width > 0 && r.height > 0,
     inPopup: !!el.closest('[role="listbox"], [role="menu"], [role="dialog"], [role="alertdialog"], [role="tooltip"]'),
     ring: ring ? { kind: ring.kind, colour: ring.colour, contrast: ring.colour ? ratio({ ...rgba(ring.colour), a: 1 }, ground(ring.node.parentElement || ring.node)) : null } : null,
@@ -400,7 +421,8 @@ async function keyboardPass(page, add) {
     if (!stop.ring) add('FAIL', 'focus-ring', stop.where, 'shows nothing when it takes the keyboard focus');
     else if (stop.ring.contrast !== null && stop.ring.contrast < 3) add('WARN', 'focus-contrast', stop.where, `has a focus ring at ${stop.ring.contrast}:1, needs 3:1`);
     // a popup is drawn at the end of the page but opens beside its trigger, so the order into it is not the page's order
-    if (previous && !stop.inPopup && !previous.inPopup && stop.top < previous.top - 24) jumps.push([stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`]);
+    const sideBySide = previous && previous.column && stop.column && (stop.column.left >= previous.column.right - 1 || stop.column.right <= previous.column.left + 1);
+    if (previous && !sideBySide && !stop.inPopup && !previous.inPopup && stop.top < previous.top - 24) jumps.push([stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`]);
     previous = stop;
   }
   // with a popup open the keyboard goes into it and back, so the order of the stops is not the page's order

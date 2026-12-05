@@ -329,7 +329,8 @@ class NoRawValues(unittest.TestCase):
         (r"\brounded(?:-[a-z]+)?-(?:xs|sm|md|lg|xl|2xl|3xl|4xl)\b|\brounded-(?:xs|sm|md|lg|xl|2xl|3xl|4xl)\b", "a Tailwind radius"),
         (r"\bshadow-(?:xs|sm|md|lg|xl|2xl)\b", "a Tailwind shadow"),
         (r"-\[[0-9.]+(?:px|rem|em|%|vh|vw|dvh)\]", "an arbitrary size"),
-        (r"\bstyle=\{\{", "an inline style"),
+        # a style that only sets a custom property hands a runtime number to the stylesheet (a dragged width): allowed
+        (r"\bstyle=\{\{(?!\s*[\"']--)", "an inline style"),
         (r"\bfont-(?:bold|black|thin|light|extrabold)\b", "a font weight outside regular, medium and semibold"),
     ]
 

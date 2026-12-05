@@ -21,6 +21,9 @@ export type SheetProps = {
   footer?: ReactNode;
   /** `auto` is the right edge on a desktop and the bottom on a phone. */
   side?: "auto" | "right" | "bottom";
+  /** Controls it from state, so a screen can close it itself: AppShell closes its menu when a link is chosen. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Opens at first render. For showing the sheet; people open it themselves. */
   defaultOpen?: boolean;
 };
@@ -33,11 +36,11 @@ const edge = {
 } as const;
 
 /** Details or a short task beside the work: it slides in from the right on a desktop and up from the bottom on a phone. */
-export function Sheet({ trigger, title, description, children, footer, side = "auto", defaultOpen }: SheetProps) {
+export function Sheet({ trigger, title, description, children, footer, side = "auto", open, onOpenChange, defaultOpen }: SheetProps) {
   const wide = useMediaQuery("(min-width: 641px)");
   const edgeName = side === "auto" ? (wide ? "right" : "bottom") : side;
   return (
-    <Drawer.Root defaultOpen={defaultOpen} swipeDirection={edgeName === "right" ? "right" : "down"}>
+    <Drawer.Root open={open} onOpenChange={onOpenChange} defaultOpen={defaultOpen} swipeDirection={edgeName === "right" ? "right" : "down"}>
       <Drawer.Trigger render={trigger} />
       <Drawer.Portal>
         <Drawer.Backdrop className={dialogBackdrop} />

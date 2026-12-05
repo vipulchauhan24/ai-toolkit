@@ -14,6 +14,7 @@ export type MenuEntry =
   | { type: "radio-group"; label?: string; value?: string; defaultValue?: string; onValueChange?: (value: string) => void; items: { value: string; label: string }[] }
   | { type: "group"; label: string; items: MenuEntry[] }
   | { type: "submenu"; label: string; items: MenuEntry[] }
+  | { type: "heading"; label: string; detail?: string }
   | { type: "separator" };
 
 // The parts are typed loosely: Menu and ContextMenu expose the same names but are separate modules.
@@ -54,6 +55,15 @@ function Row({ entry, P }: { entry: MenuEntry; P: Parts }): ReactNode {
               </P.RadioItem>
             ))}
           </P.RadioGroup>
+        </P.Group>
+      );
+    case "heading":
+      return (
+        <P.Group>
+          <P.GroupLabel className="flex flex-col px-2 py-1.5">
+            <span className="truncate text-body font-medium text-text">{entry.label}</span>
+            {entry.detail ? <span className="truncate text-meta font-normal text-text-muted">{entry.detail}</span> : null}
+          </P.GroupLabel>
         </P.Group>
       );
     case "group":

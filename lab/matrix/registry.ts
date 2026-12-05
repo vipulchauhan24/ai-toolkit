@@ -1,4 +1,19 @@
 import type { ComponentType } from "react";
+import AppShellMatrix from "./app-shell.matrix";
+import SidebarMatrix from "./sidebar.matrix";
+import WorkspaceSwitcherMatrix from "./workspace-switcher.matrix";
+import TopBarMatrix from "./top-bar.matrix";
+import AccountMenuMatrix from "./account-menu.matrix";
+import BreadcrumbsMatrix from "./breadcrumbs.matrix";
+import PageHeaderMatrix from "./page-header.matrix";
+import SectionHeaderMatrix from "./section-header.matrix";
+import PaneHeaderMatrix from "./pane-header.matrix";
+import ToolbarMatrix from "./toolbar.matrix";
+import PanesMatrix from "./panes.matrix";
+import InspectorMatrix from "./inspector.matrix";
+import CommandPaletteMatrix from "./command-palette.matrix";
+import FilterBarMatrix from "./filter-bar.matrix";
+import BulkActionBarMatrix from "./bulk-action-bar.matrix";
 import AvatarMatrix from "./avatar.matrix";
 import TabsMatrix from "./tabs.matrix";
 import SegmentedMatrix from "./segmented.matrix";
@@ -85,5 +100,20 @@ export const matrices: Record<string, MatrixEntry> = {
   "date-picker": { title: "Date field, date picker and range", group: "basic", component: DatePickerMatrix, open: ["single", "range"] },
   segmented: { title: "Segmented control", group: "basic", component: SegmentedMatrix },
   tabs: { title: "Tabs", group: "basic", component: TabsMatrix },
+  "app-shell": { title: "App shell", group: "structure", component: AppShellMatrix, open: ["menu"] },
+  sidebar: { title: "Sidebar", group: "structure", component: SidebarMatrix },
+  "workspace-switcher": { title: "Workspace switcher", group: "structure", component: WorkspaceSwitcherMatrix, open: ["menu"] },
+  "top-bar": { title: "Top bar", group: "structure", component: TopBarMatrix },
+  "account-menu": { title: "Account menu", group: "structure", component: AccountMenuMatrix, open: ["menu"] },
+  breadcrumbs: { title: "Breadcrumbs", group: "structure", component: BreadcrumbsMatrix },
+  "page-header": { title: "Page header", group: "structure", component: PageHeaderMatrix },
+  "section-header": { title: "Section header", group: "structure", component: SectionHeaderMatrix },
+  "pane-header": { title: "Pane header", group: "structure", component: PaneHeaderMatrix },
+  toolbar: { title: "Toolbar", group: "structure", component: ToolbarMatrix },
+  panes: { title: "Workspace panes", group: "structure", component: PanesMatrix },
+  inspector: { title: "Inspector panel", group: "structure", component: InspectorMatrix },
+  "command-palette": { title: "Command palette", group: "structure", component: CommandPaletteMatrix, open: ["palette"] },
+  "filter-bar": { title: "Filter bar and saved views", group: "structure", component: FilterBarMatrix },
+  "bulk-action-bar": { title: "Bulk action bar", group: "structure", component: BulkActionBarMatrix },
   layout: { title: "Layout primitives", group: "structure", component: LayoutMatrix },
 };
