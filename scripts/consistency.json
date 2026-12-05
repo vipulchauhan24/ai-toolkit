@@ -1,0 +1,139 @@
+{
+  "retired": [
+    {
+      "pattern": "architect-chimp",
+      "why": "the skill is deleted; the spec carries the technical choices",
+      "enforced": false,
+      "after": "P2-M6"
+    },
+    {
+      "pattern": "check_copy\\.py",
+      "why": "replaced by copy_lint.py",
+      "enforced": false,
+      "after": "P2-M4"
+    },
+    {
+      "pattern": "Design before Plan",
+      "why": "the kit decides the look: the screens decide what copy is needed, and the look is dealt after the copy",
+      "enforced": false,
+      "after": "P2-M6",
+      "ignore_case": true
+    },
+    {
+      "pattern": "Screen: tasks built by coder-chimp",
+      "why": "screens are built by ui-chimp",
+      "enforced": false,
+      "after": "P2-M6",
+      "ignore_case": true
+    },
+    {
+      "pattern": "human-writing\\.md|style-profiles\\.md|surface-rules\\.md",
+      "why": "copywriter-chimp writes application copy only",
+      "enforced": false,
+      "after": "P2-M4",
+      "except": [
+        "plugin/skills/resume-chimp/"
+      ]
+    }
+  ],
+  "owners": [
+    {
+      "job": "writes the specification",
+      "owner": "spec-chimp",
+      "marker": "writes a complete specification",
+      "enforced": true,
+      "after": "P2-M4"
+    },
+    {
+      "job": "turns a spec into a build plan",
+      "owner": "planner-chimp",
+      "marker": "\\bbuild plan\\b",
+      "enforced": true,
+      "after": "P2-M4"
+    },
+    {
+      "job": "deals the look and writes DESIGN.md",
+      "owner": "designer-chimp",
+      "marker": "DESIGN\\.md",
+      "enforced": true,
+      "after": "P2-M2"
+    },
+    {
+      "job": "writes the application copy",
+      "owner": "copywriter-chimp",
+      "marker": "\\bwrites copy\\b",
+      "enforced": true,
+      "after": "P2-M4"
+    },
+    {
+      "job": "builds a screen from the kit",
+      "owner": "ui-chimp",
+      "marker": "\\bscreens? from the kit\\b",
+      "enforced": false,
+      "after": "P2-M3"
+    },
+    {
+      "job": "builds one task: contracts, logic, wire-up",
+      "owner": "coder-chimp",
+      "marker": "\\bbuilds one task\\b",
+      "enforced": true,
+      "after": "P2-M5"
+    },
+    {
+      "job": "runs the whole flow",
+      "owner": "orchestrator-chimp",
+      "marker": "\\bwhole project\\b",
+      "enforced": true,
+      "after": "P2-M6"
+    },
+    {
+      "job": "adds or fixes the motion of one element",
+      "owner": "animate-chimp",
+      "marker": "motion of one element",
+      "enforced": true,
+      "after": "P2-M6"
+    },
+    {
+      "job": "writes the motion of several elements",
+      "owner": "choreograph-chimp",
+      "marker": "several elements that move",
+      "enforced": true,
+      "after": "P2-M6"
+    },
+    {
+      "job": "reviews the motion",
+      "owner": "review-animations-chimp",
+      "marker": "\\breviews the motion\\b",
+      "enforced": true,
+      "after": "P2-M6"
+    },
+    {
+      "job": "finds loopholes in a document",
+      "owner": "reviewer-chimp",
+      "marker": "finds loopholes",
+      "enforced": true,
+      "after": "P2-M7"
+    },
+    {
+      "job": "cuts filler from a text file",
+      "owner": "trimmer-chimp",
+      "marker": "cuts filler",
+      "enforced": true,
+      "after": "P2-M7"
+    },
+    {
+      "job": "formats Markdown to the style guide",
+      "owner": "markdown-chimp",
+      "marker": "Google Markdown style guide",
+      "enforced": true,
+      "after": "P2-M7"
+    },
+    {
+      "job": "checks which tools the skills need",
+      "owner": "setup-chimp",
+      "marker": "which tools the other ai-toolkit skills need",
+      "enforced": true,
+      "after": "P2-M6"
+    }
+  ]
+}

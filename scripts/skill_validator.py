@@ -13,7 +13,7 @@ What it checks (rule ids are printed next to each finding):
     Frontmatter  delimiters, YAML shape, name (kebab-case, 64 max, equals folder, no reserved words),
                  description (1024 max, no angle brackets, WHAT, WHEN, trigger phrases, negative
                  trigger, third person), license, compatibility (500 max), metadata, allowed-tools,
-                 unknown fields
+                 hooks (well formed, no CLAUDE_SKILL_DIR, guarded, timed), unknown fields
     Body         line and token budget, one H1, required sections, two or more examples, leftover
                  template placeholders, HTML comments, TODO markers
     Files        every linked or mentioned file exists, no link leaves the skill folder, no file
@@ -43,7 +43,8 @@ ERROR, WARN, INFO = "error", "warn", "info"
 
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RESERVED_WORDS = ("claude", "anthropic")
-KNOWN_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+KNOWN_FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools", "hooks"}
+HOOK_EVENTS = {"PreToolUse", "PostToolUse", "UserPromptSubmit", "Stop", "SubagentStop", "SessionStart", "SessionEnd", "PreCompact", "Notification"}
 ALLOWED_TOP_LEVEL = {"SKILL.md", "scripts", "references", "assets"}
 BUNDLE_DIRS = ("scripts", "references", "assets")
 MAX_NAME = 64
@@ -171,6 +172,9 @@ def parse_frontmatter(lines: List[str], first_line_no: int, res: SkillResult) ->
             else:
                 text = "\n".join(body)
             entry = Entry(text.strip(), line_no, "block")
+        elif key == "hooks" and rest == "" and any(b.strip() for b in block):
+            # events, lists of hooks, mappings: too deep for the reader above, so the block is kept as it is and read by check_hooks
+            entry = Entry("\n".join(block), line_no, "hooks")
         elif rest == "":
             content = [b for b in block if b.strip()]
             if not content:
@@ -217,6 +221,33 @@ def parse_frontmatter(lines: List[str], first_line_no: int, res: SkillResult) ->
         out[key] = entry
         i = j
     return out
+
+
+def check_hooks(ent: Entry, res: SkillResult) -> None:
+    """The hooks a skill declares in its frontmatter: well formed, and safe to run in a project that has no armed build."""
+    if ent.kind != "hooks":
+        res.add(ERROR, "hooks-shape", "hooks must be a block: event names, each with a list of hooks", line=ent.line)
+        return
+    text = str(ent.value)
+    events = re.findall(r"^ {1,4}([A-Za-z]+):\s*$", text, flags=re.M)
+    if not events:
+        res.add(ERROR, "hooks-shape", "hooks has no event (such as Stop) with hooks under it", line=ent.line)
+    for event in events:
+        if event not in HOOK_EVENTS:
+            res.add(WARN, "hooks-event", f"'{event}' is not a Claude Code hook event ({', '.join(sorted(HOOK_EVENTS))})", line=ent.line)
+    types = re.findall(r"^\s*(?:-\s*)?type:\s*(\S+)", text, flags=re.M)
+    commands = re.findall(r"^\s*(?:-\s*)?command:\s*(.+?)\s*$", text, flags=re.M)
+    if not commands:
+        res.add(ERROR, "hooks-shape", "a hook needs 'type: command' and a 'command:'", line=ent.line)
+    if len(types) != len(commands) or any(t.strip("'\"") != "command" for t in types):
+        res.add(ERROR, "hooks-shape", "each hook needs 'type: command' and a 'command:' (other hook types are not used by skills)", line=ent.line)
+    for command in commands:
+        if "CLAUDE_SKILL_DIR" in command:
+            res.add(ERROR, "hooks-skill-dir", "CLAUDE_SKILL_DIR is empty inside a hook command: call a copy in the project, as the gate does ($CLAUDE_PROJECT_DIR)", line=ent.line)
+        if "|| exit 0" not in command:
+            res.add(WARN, "hooks-unguarded", "the command should do nothing when its script is missing ('test -f <script> || exit 0; ...'): a hook runs in every project the skill is used in", line=ent.line)
+    if not re.search(r"^\s*timeout:\s*\d+", text, flags=re.M):
+        res.add(WARN, "hooks-timeout", "no timeout: a hook that runs checks needs one (600 for the gate)", line=ent.line)
 
 
 # ----------------------------------------------------------------------------- body helpers
@@ -335,7 +366,10 @@ def validate_skill(skill_dir: Path, known_skills: set) -> SkillResult:
 
     for key, ent in fm.items():
         if key not in KNOWN_FIELDS:
-            res.add(WARN, "frontmatter-unknown-field", f"'{key}' is not a recognised field (name, description, license, compatibility, metadata, allowed-tools)", line=ent.line)
+            res.add(WARN, "frontmatter-unknown-field", f"'{key}' is not a recognised field (name, description, license, compatibility, metadata, allowed-tools, hooks)", line=ent.line)
+
+    if "hooks" in fm:
+        check_hooks(fm["hooks"], res)
 
     # name
     name_ent = fm.get("name")
