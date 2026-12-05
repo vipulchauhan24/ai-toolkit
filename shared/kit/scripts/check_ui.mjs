@@ -5,13 +5,17 @@
     node check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark]
          [--density comfortable|compact] [--query "radius=round&palette=violet"] [--click "<selector>"]
          [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots <dir>]
-         [--json] [--chrome <path to a Chrome or Chromium>]
+         [--project <dir>] [--json] [--chrome <path to a Chrome or Chromium>]
 
   Component mode (the default) checks what any page must get right. --screen is for a whole app screen: it adds the
   23 app checks, the hierarchy rules and the shared edges at every width, and the speed budget on the first load (run
   it on a production build: a dev server sends scripts that are far too large). --states opens the screen once per
   state with ?state=<name> and says so when a state looks the same as the filled one. --shots saves a full-page
   screenshot of every run for the eye check against critique.md.
+
+  --project names a project folder and checks its own files with no browser: kit-changed (a kit file edited), kit-missing,
+  kit-unlisted, kit-manifest, tokens (styles/kit/tokens.css is not what deal.mjs --pick wrote) and raw-value (a screen
+  holds a raw colour, size, radius, shadow or font). With a page too, both run. Without a page it needs none.
 
   What it checks, and what each FAIL names:
     overflow      a block wider than the screen, or a page that scrolls sideways: the block and its width
@@ -44,6 +48,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { colourShareInPage, measureInPage, resolvePlaywright } from './measure.mjs';
+import { HOW_KIT, checkIntegrity } from './lib/integrity.mjs';
 import { HOW_APP, judgeApp, judgeSpeed } from './lib/judge.mjs';
 
 const DEFAULT_WIDTHS = [1440, 1024, 768, 390, 320];
@@ -66,7 +71,7 @@ const HOW = {
   console: 'Fix the error shown; a hydration error means the server and the browser drew different markup.',
 };
 
-Object.assign(HOW, HOW_APP);
+Object.assign(HOW, HOW_APP, HOW_KIT);
 
 // ---------------------------------------------------------------------------------------- in the page
 /* Runs inside the page, takes no arguments but a config and uses nothing outside itself. Returns the faults found
@@ -613,16 +618,24 @@ function render(result) {
   }
   const fails = result.faults.filter(f => f.level === 'FAIL').length;
   const warns = result.faults.length - fails;
-  lines.push(`SUMMARY ${fails} FAIL, ${warns} WARN (${result.widths.length} widths x ${result.themes.length} themes, ${result.stops} keyboard stops)`);
+  lines.push(result.widths.length ? `SUMMARY ${fails} FAIL, ${warns} WARN (${result.widths.length} widths x ${result.themes.length} themes, ${result.stops} keyboard stops)` : `SUMMARY ${fails} FAIL, ${warns} WARN (the project's files)`);
   lines.push(fails ? 'FAIL' : 'PASS');
   return lines.join('\n');
 }
 
 async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
-  if (!positional[0]) {
-    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--json] [--chrome path]');
+  const project = typeof flags.project === 'string' ? path.resolve(flags.project) : null;
+  if (!positional[0] && !project) {
+    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--project dir] [--json] [--chrome path]');
     return 2;
+  }
+  // the project's own files: the kit's files unchanged, the dealt tokens, no raw values. No browser is needed for it.
+  const integrity = project ? checkIntegrity(project).map(f => ({ ...f, how: HOW[f.check] || '', at: ['project'] })) : [];
+  if (!positional[0]) {
+    const out = { url: null, runs: [], stops: 0, faults: integrity, widths: [], themes: [] };
+    console.log(flags.json ? JSON.stringify(out, null, 2) : render(out));
+    return integrity.some(f => f.level === 'FAIL') ? 1 : 0;
   }
   const widths = typeof flags.widths === 'string' ? flags.widths.split(',').map(Number) : DEFAULT_WIDTHS;
   const themes = typeof flags.themes === 'string' ? flags.themes.split(',') : ['light', 'dark'];
@@ -630,7 +643,7 @@ async function main() {
     console.error('check_ui: --widths are pixel sizes from 280 to 3000, --themes are light and dark');
     return 2;
   }
-  const playwright = resolvePlaywright();
+  const playwright = resolvePlaywright(project ? [project] : []);
   if (!playwright) {
     console.error('check_ui: Playwright is not installed here. Set it up first (setup-chimp lists the tools); this script never installs it.');
     return 3;
@@ -644,9 +657,9 @@ async function main() {
   }
   try {
     const result = await checkPage(browser, { target: positional[0], widths, themes, density: typeof flags.density === 'string' ? flags.density : undefined, query: typeof flags.query === 'string' ? flags.query : undefined, click: typeof flags.click === 'string' ? flags.click : undefined, screen: Boolean(flags.screen), speed: !flags['no-speed'], states: typeof flags.states === 'string' ? flags.states.split(',').map(x => x.trim()).filter(Boolean) : undefined, stateParam: typeof flags['state-param'] === 'string' ? flags['state-param'] : undefined, shots: typeof flags.shots === 'string' ? flags.shots : undefined });
-    const out = { ...result, widths, themes };
+    const out = { ...result, faults: [...result.faults, ...integrity], widths, themes };
     console.log(flags.json ? JSON.stringify(out, null, 2) : render(out));
-    return result.faults.some(f => f.level === 'FAIL') ? 1 : 0;
+    return out.faults.some(f => f.level === 'FAIL') ? 1 : 0;
   } catch (error) {
     console.error(`check_ui: ${String(error.message).split('\n')[0]}`);
     return 2;

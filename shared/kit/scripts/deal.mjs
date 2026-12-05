@@ -240,8 +240,10 @@ function main() {
     const option = deal.options.find(o => o.n === n);
     if (!option) return fail(`--pick takes one of 1 to ${deal.options.length}`);
     fs.mkdirSync(path.dirname(tokensFile(project)), { recursive: true });
-    fs.writeFileSync(tokensFile(project), tokenBlock(option, data));
+    const block = tokenBlock(option, data);
+    fs.writeFileSync(tokensFile(project), block);
     deal.pick = n;
+    deal.tokensHash = crypto.createHash('sha256').update(block).digest('hex').slice(0, 20); // check_ui.mjs --project tells an edited tokens.css
     writeJson(dealFile(project), deal);
     const record = { at: new Date().toISOString(), kind: deal.kind, style: option.style, palette: option.palette, font: option.font, radius: option.radius, density: option.density, shell: option.shell };
     for (const file of [projectHistoryFile(project), globalFile]) {

@@ -319,32 +319,19 @@ class Components(unittest.TestCase):
 
 class NoRawValues(unittest.TestCase):
     """A component uses the kit's roles. No raw colour, size, radius, shadow or font; the tokens switch the defaults
-    off, and this catches the rest."""
-
-    BANNED = [
-        (r"(?<![\w&/\-])#[0-9a-fA-F]{3,8}\b", "a hex colour"),
-        (r"\b(?:rgb|rgba|hsl|hsla|oklch|oklab)\(", "a colour function"),
-        (r"\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|decoration|accent|caret)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|black|white)\b", "a Tailwind palette colour"),
-        (r"\btext-(?:xs|sm|base|lg|xl|[2-9]xl)\b", "a Tailwind text size"),
-        (r"\brounded(?:-[a-z]+)?-(?:xs|sm|md|lg|xl|2xl|3xl|4xl)\b|\brounded-(?:xs|sm|md|lg|xl|2xl|3xl|4xl)\b", "a Tailwind radius"),
-        (r"\bshadow-(?:xs|sm|md|lg|xl|2xl)\b", "a Tailwind shadow"),
-        (r"-\[[0-9.]+(?:px|rem|em|%|vh|vw|dvh)\]", "an arbitrary size"),
-        # a style that only sets a custom property hands a runtime number to the stylesheet (a dragged width): allowed
-        (r"\bstyle=\{\{(?!\s*[\"']--)", "an inline style"),
-        (r"\bfont-(?:bold|black|thin|light|extrabold)\b", "a font weight outside regular, medium and semibold"),
-    ]
+    off, and this catches the rest. The patterns live once, in scripts/lib/integrity.mjs, which also checks a project's
+    screens, so a rule cannot be different for a component and for a screen."""
 
     def test_no_component_holds_a_raw_value(self):
-        import re
-        problems = []
-        for path in sorted((KIT / "components").rglob("*.ts*")):
-            text = path.read_text(encoding="utf-8")
-            code = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
-            for pattern, what in self.BANNED:
-                for match in re.finditer(pattern, code):
-                    line = code.count("\n", 0, match.start()) + 1
-                    problems.append(f"{path.relative_to(ROOT)}:{line}: {what}: {match.group(0)!r}")
-        self.assertEqual(problems, [])
+        import json
+        import shutil
+        import subprocess
+        if shutil.which("node") is None:
+            self.skipTest("node is missing: set it up first (setup-chimp lists what the skills need)")
+        scan = KIT / "scripts" / "lib" / "integrity.mjs"
+        done = subprocess.run(["node", str(scan), "--raw", str(KIT / "components"), "--json"], capture_output=True, text=True, timeout=60, cwd=ROOT)
+        self.assertIn(done.returncode, (0, 1), done.stderr)
+        self.assertEqual(json.loads(done.stdout), [])
 
 
 class ShippedFiles(unittest.TestCase):
