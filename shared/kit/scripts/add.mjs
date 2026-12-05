@@ -5,7 +5,8 @@
     node add.mjs <part> [<part> ...] [--project <dir>] [--dry-run] [--force] [--no-tokens] [--json] [--kit <kit folder>]
     node add.mjs --list [--json]     prints every part, by group
 
-  A part is the name of a component file, in any spelling: Button, button, app-shell, structure/AppShell. Everything
+  A part is the name of a component file, in any spelling: Button, button, app-shell, structure/AppShell. A name a file
+  exports works too: StatusPill is in Badge, Grid and Container are in Layout (--list shows them). Everything
   the part imports comes with it (lib/cx.ts, the parts it is built from), so the relative imports keep working: the
   files go to <project>/components/kit/<group>/<File>.tsx, as they are in the kit. The token files go to
   <project>/styles/kit/*.css; the dealt look, styles/kit/tokens.css, is written by deal.mjs and not touched here.
@@ -13,7 +14,8 @@
   Files are copied unchanged. A file already in the project is left alone when it is the same, replaced when it is a
   kit file that the project never edited (the kit moved on), and refused when the project edited it, unless --force.
   <project>/components/kit/kit.json records the hash of every file copied, so `check_ui.mjs --project` can tell a kit
-  file that was edited. Nothing is installed: the packages the parts need are printed as one command to run.
+  file that was edited. Nothing is installed: the packages the parts need are printed as one command to run, for the
+  project's own package manager (pnpm, yarn, bun or npm, by its lock file).
 
   Exit 0 done, 1 a file was refused because the project edited it, 2 bad arguments or an unknown part.
   Standard library only. Node.js 22 or newer.
@@ -38,13 +40,17 @@ function findKit(flag) {
 const posix = p => p.split(path.sep).join('/');
 const squash = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** Every part of the kit: the .tsx files of the component groups (not lib, which only holds what parts share). */
+/** Every part of the kit: the .tsx files of the component groups (not lib, which only holds what parts share), with the
+    components each file exports besides its own name (Badge also exports StatusPill). */
 export function listParts(kit) {
   const parts = [];
   const root = path.join(kit, 'components');
   for (const group of fs.readdirSync(root, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'lib').map(e => e.name).sort()) {
     for (const file of fs.readdirSync(path.join(root, group)).filter(f => f.endsWith('.tsx')).sort()) {
-      parts.push({ group, name: file.replace(/\.tsx$/, ''), file: path.join(root, group, file) });
+      const name = file.replace(/\.tsx$/, '');
+      const text = stripComments(fs.readFileSync(path.join(root, group, file), 'utf8'));
+      const also = [...text.matchAll(/^export function ([A-Z]\w*)/gm)].map(m => m[1]).filter(n => n !== name);
+      parts.push({ group, name, also, file: path.join(root, group, file) });
     }
   }
   return parts;
@@ -52,10 +58,13 @@ export function listParts(kit) {
 
 function resolvePart(parts, query) {
   const [maybeGroup, rest] = query.includes('/') ? query.split('/') : [null, query];
-  const hits = parts.filter(p => squash(p.name) === squash(rest) && (!maybeGroup || squash(p.group) === squash(maybeGroup)));
+  const inGroup = p => !maybeGroup || squash(p.group) === squash(maybeGroup);
+  // a file's own name first; then a component that a file exports
+  const byName = parts.filter(p => squash(p.name) === squash(rest) && inGroup(p));
+  const hits = byName.length ? byName : parts.filter(p => inGroup(p) && p.also.some(n => squash(n) === squash(rest)));
   if (hits.length === 1) return hits[0];
   if (hits.length > 1) throw Object.assign(new Error(`"${query}" is in several groups (${hits.map(h => `${h.group}/${h.name}`).join(', ')}): say which`), { usage: true });
-  const near = parts.filter(p => squash(p.name).includes(squash(rest)) || squash(rest).includes(squash(p.name))).slice(0, 5).map(p => `${p.group}/${p.name}`);
+  const near = parts.filter(p => [p.name, ...p.also].some(n => squash(n).includes(squash(rest)) || squash(rest).includes(squash(n)))).slice(0, 5).map(p => `${p.group}/${p.name}`);
   throw Object.assign(new Error(`no part called "${query}"${near.length ? `; did you mean ${near.join(', ')}?` : ''} (--list shows every part)`), { usage: true });
 }
 
@@ -97,6 +106,16 @@ export function needs(kit, partFiles) {
   return { files: [...files].sort(), packages: [...packages].sort() };
 }
 
+/** `pnpm add`, `yarn add`, `bun add` or `npm install`: the project's own package manager, from its lock file or its package.json. */
+function installVerb(project, pkg) {
+  const has = f => fs.existsSync(path.join(project, f));
+  const named = String(pkg.packageManager || '').split('@')[0];
+  if (has('pnpm-lock.yaml') || named === 'pnpm') return 'pnpm add';
+  if (has('yarn.lock') || named === 'yarn') return 'yarn add';
+  if (has('bun.lock') || has('bun.lockb') || named === 'bun') return 'bun add';
+  return 'npm install';
+}
+
 function parseArgs(args) {
   const flags = {};
   const positional = [];
@@ -133,8 +152,8 @@ function main() {
   const parts = listParts(kit);
 
   if (flags.list) {
-    if (flags.json) console.log(JSON.stringify(parts.map(p => ({ group: p.group, name: p.name })), null, 2));
-    else for (const group of [...new Set(parts.map(p => p.group))]) console.log(`${group}: ${parts.filter(p => p.group === group).map(p => p.name).join(', ')}`);
+    if (flags.json) console.log(JSON.stringify(parts.map(p => ({ group: p.group, name: p.name, also: p.also })), null, 2));
+    else for (const group of [...new Set(parts.map(p => p.group))]) console.log(`${group}: ${parts.filter(p => p.group === group).map(p => (p.also.length ? `${p.name} (also ${p.also.join(', ')})` : p.name)).join(', ')}`);
     return 0;
   }
   if (!positional.length) return fail('name a part to add, such as `add.mjs Button` (--list shows every part)');
@@ -195,7 +214,7 @@ function main() {
   const missing = plan.packages.filter(p => !(p in present));
   const known = missing.filter(p => versions[p]).map(p => `${p}@${versions[p]}`);
   const unknown = missing.filter(p => !versions[p]);
-  const install = known.length ? `npm install ${known.join(' ')}` : null;
+  const install = known.length ? `${installVerb(project, pkg)} ${known.join(' ')}` : null;
   const refused = results.filter(r => r.status === 'edited').length;
   const firstTokens = results.some(r => r.path === `${STYLES_DIR}/index.css` && r.status === 'new');
 

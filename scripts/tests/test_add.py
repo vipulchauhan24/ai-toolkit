@@ -78,6 +78,29 @@ class Parts(Case):
             files.append(sorted(self.statuses(result)))
         self.assertTrue(all(f == files[0] for f in files), files)
 
+    def test_a_component_that_a_file_exports_is_a_part_too(self):
+        for asked, file in (
+            ("StatusPill", "components/kit/basic/Badge.tsx"),
+            ("Grid", "components/kit/structure/Layout.tsx"),
+            ("container", "components/kit/structure/Layout.tsx"),
+            ("AvatarGroup", "components/kit/basic/Avatar.tsx"),
+            ("Spinner", "components/kit/basic/Skeleton.tsx"),
+            ("Meter", "components/kit/basic/Progress.tsx"),
+            ("DateRangePicker", "components/kit/basic/DatePicker.tsx"),
+            ("TopBarSearch", "components/kit/structure/TopBar.tsx"),
+        ):
+            _, result = self.run_add(asked, "--dry-run", "--no-tokens")
+            self.assertIn(file, self.statuses(result), asked)
+
+    def test_the_list_says_what_a_file_also_exports_and_no_name_is_claimed_twice(self):
+        listed = json.loads(node(ADD, "--list", "--json").stdout)
+        badge = next(p for p in listed if p["name"] == "Badge")
+        self.assertIn("StatusPill", badge["also"])
+        text = node(ADD, "--list").stdout
+        self.assertIn("Badge (also StatusPill)", text)
+        claimed = [n.lower() for p in listed for n in [p["name"], *p["also"]]]
+        self.assertEqual(len(claimed), len(set(claimed)), "a name that two files answer to cannot be added by name")
+
     def test_an_unknown_part_exits_2_and_suggests_names(self):
         done = add(self.project, "Buton")
         self.assertEqual(done.returncode, 2)
@@ -139,6 +162,19 @@ class Copy(Case):
         _, result = self.run_add("DatePicker")
         for name in ("react-day-picker@9.14.0", "date-fns@4.4.0"):
             self.assertIn(name, result["install"])
+
+    def test_the_install_line_is_for_the_projects_own_package_manager(self):
+        for marker, verb in (("pnpm-lock.yaml", "pnpm add"), ("yarn.lock", "yarn add"), ("bun.lock", "bun add"), ("package-lock.json", "npm install"), (None, "npm install")):
+            project = Path(self._tmp.name) / f"pm-{marker}"
+            project.mkdir()
+            if marker:
+                (project / marker).write_text("")
+            done = add(project, "Button", "--dry-run")
+            self.assertEqual(json.loads(done.stdout)["install"], f"{verb} @base-ui/react@1.9.0", marker)
+        project = Path(self._tmp.name) / "pm-field"
+        project.mkdir()
+        (project / "package.json").write_text(json.dumps({"packageManager": "pnpm@12.0.0"}))
+        self.assertTrue(json.loads(add(project, "Button", "--dry-run").stdout)["install"].startswith("pnpm add "))
 
     def test_a_package_the_project_already_has_is_not_listed_again(self):
         (self.project / "package.json").write_text(json.dumps({"dependencies": {"@base-ui/react": "1.9.0"}, "devDependencies": {"lucide-react": "1.87.0"}}))
@@ -329,6 +365,30 @@ class Integrity(Case):
 
     def test_check_ui_with_neither_a_page_nor_a_project_exits_2(self):
         self.assertEqual(node(CHECK).returncode, 2)
+
+
+class Steps(Case):
+    """The setup in steps.md, followed as written: a project with a dealt look, the parts the steps name, and the check the
+    steps say must pass."""
+
+    def test_the_setup_the_steps_describe_ends_in_a_pass(self):
+        steps = (KIT / "steps.md").read_text()
+        parts = re.search(r"add\.mjs ((?:[A-Za-z]+ )+)--project \.", steps).group(1).split()
+        kind = next(iter(json.loads((KIT / "kinds.json").read_text())["kinds"]))
+        history = Path(self._tmp.name) / "history.json"
+        self.assertEqual(node(DEAL, "--kind", kind, "--seed", "3", "--project", self.project, "--history", history).returncode, 0)
+        self.assertEqual(node(DEAL, "--pick", "1", "--project", self.project, "--history", history).returncode, 0)
+        code, result = self.run_add(*parts)
+        self.assertEqual(code, 0)
+        self.assertIn("components/kit/structure/AppShell.tsx", self.statuses(result))
+        self.assertIn("components/kit/foundations/ThemeSwitch.tsx", self.statuses(result))
+        done = node(CHECK, "--project", self.project)
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual(done.stdout.strip().splitlines()[-1], "PASS")
+        # the stylesheet the steps ask for exists, in the order the steps give
+        for name in ("index.css", "tokens.css"):
+            self.assertTrue((self.project / "styles" / "kit" / name).is_file(), name)
+        self.assertIn('@import "../styles/kit/index.css";\n    @import "../styles/kit/tokens.css";', steps)
 
 
 class Scanner(Case):

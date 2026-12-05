@@ -19,6 +19,8 @@ LAB = ROOT / "lab"
 
 
 class Lab(unittest.TestCase):
+    built = None
+
     @classmethod
     def setUpClass(cls):
         for tool in ("node", "pnpm"):
@@ -26,16 +28,29 @@ class Lab(unittest.TestCase):
                 raise unittest.SkipTest(f"{tool} is missing: set it up first (setup-chimp lists what the skills need)")
         if not (LAB / "node_modules").is_dir():
             raise unittest.SkipTest("the lab's packages are not installed: run `pnpm install` in lab/")
+        cls.built = subprocess.run(["pnpm", "build"], cwd=LAB, capture_output=True, text=True, timeout=300)
 
     def test_the_lab_builds_and_every_matrix_page_passes_the_browser_check(self):
-        built = subprocess.run(["pnpm", "build"], cwd=LAB, capture_output=True, text=True, timeout=300)
-        self.assertEqual(built.returncode, 0, built.stdout[-2000:] + built.stderr[-2000:])
+        self.assertEqual(self.built.returncode, 0, self.built.stdout[-2000:] + self.built.stderr[-2000:])
         self.assertTrue((LAB / ".next" / "BUILD_ID").exists())
         done = subprocess.run(["node", "scripts/check-kit.mjs", "--quick"], cwd=LAB, capture_output=True, text=True, timeout=600)
         if done.returncode == 3:
             raise unittest.SkipTest(done.stderr.strip())
         self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-1000:])
         self.assertIn("SUMMARY 0 FAIL", done.stdout)
+
+    def test_the_committed_specimen_is_the_lab_page_as_it_is_now(self):
+        """shared/kit/specimen/ is generated from lab/app/specimen/page.tsx and the kit. After a change to either, run
+        `pnpm specimen` in lab/ and commit the two files."""
+        import tempfile
+        self.assertEqual(self.built.returncode, 0, self.built.stdout[-2000:] + self.built.stderr[-2000:])
+        with tempfile.TemporaryDirectory() as folder:
+            done = subprocess.run(["node", "scripts/export-specimen.mjs", "--out", folder], cwd=LAB, capture_output=True, text=True, timeout=300)
+            if done.returncode == 3:
+                raise unittest.SkipTest(done.stderr.strip())
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            for name in ("specimen.html", "specimen.css"):
+                self.assertEqual((Path(folder) / name).read_text(), (ROOT / "shared" / "kit" / "specimen" / name).read_text(), f"{name} is stale: run `pnpm specimen` in lab/")
 
 
 if __name__ == "__main__":

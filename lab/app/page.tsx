@@ -10,6 +10,13 @@ export default function Index() {
     <main className="mx-auto flex w-full max-w-page flex-col gap-8 px-(--page-pad) py-8">
       <h1 className="text-title font-semibold">UI kit lab</h1>
       <p className="max-w-reading text-text-muted">Every component of the kit in every variant, size and state. Add ?density=compact, ?radius=sharp|soft|round or ?palette=&lt;id&gt; to a matrix page to see it dealt differently.</p>
+      <section className="flex flex-col gap-2" aria-label="specimen">
+        <h2 className="text-lead font-semibold">Specimen</h2>
+        <p className="max-w-reading text-text-muted">One screen of the key parts. <code className="font-mono">pnpm specimen</code> exports it as the static page in <code className="font-mono">shared/kit/specimen/</code>.</p>
+        <Link className="text-link underline underline-offset-2" href="/specimen">
+          Open the specimen
+        </Link>
+      </section>
       {Object.entries(groups).map(([group, items]) => (
         <section key={group} className="flex flex-col gap-2" aria-label={group}>
           <h2 className="text-lead font-semibold capitalize">{group}</h2>

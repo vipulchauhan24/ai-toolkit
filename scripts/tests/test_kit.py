@@ -317,6 +317,76 @@ class Components(unittest.TestCase):
                 self.assertRegex(text, r"[Ll]ayout only", f"{name}: say what className may hold")
 
 
+class Guides(unittest.TestCase):
+    """steps.md and critique.md are followed by an agent. A step that names a script, a flag, a file or a part that does not
+    exist sends it nowhere, so each name is checked."""
+
+    steps = (KIT / "steps.md").read_text(encoding="utf-8")
+    critique = (KIT / "critique.md").read_text(encoding="utf-8")
+
+    def test_every_command_in_the_steps_names_a_script_and_flags_that_exist(self):
+        import re
+        found = re.findall(r"node <kit>/scripts/([a-z_]+\.mjs)([^\n`]*)", self.steps)
+        self.assertGreaterEqual(len(found), 6)
+        for script, rest in found:
+            path = KIT / "scripts" / script
+            self.assertTrue(path.is_file(), script)
+            source = path.read_text(encoding="utf-8")
+            for flag in re.findall(r"--[a-z][a-z-]*", rest):
+                self.assertIn(flag, source, f"{script} has no {flag}")
+
+    def test_every_file_the_steps_point_at_exists(self):
+        import re
+        paths = {m.rstrip(".,;:") for m in re.findall(r"<kit>/([A-Za-z0-9_./-]+\.(?:md|json|mjs))", self.steps)}
+        paths |= {m for m in re.findall(r"`(recipes/[A-Za-z0-9_./-]+\.md)`", self.steps)}
+        self.assertGreaterEqual(len(paths), 5)
+        for rel in paths:
+            self.assertTrue((KIT / rel).is_file(), rel)
+
+    def test_every_part_the_steps_add_is_a_part_of_the_kit(self):
+        import json
+        import re
+        import shutil
+        import subprocess
+        if shutil.which("node") is None:
+            self.skipTest("node is missing: set it up first (setup-chimp lists what the skills need)")
+        listed = json.loads(subprocess.run(["node", str(KIT / "scripts" / "add.mjs"), "--list", "--json"], capture_output=True, text=True, timeout=60).stdout)
+        names = {p["name"] for p in listed}
+        asked = [w for line in re.findall(r"add\.mjs ((?:[A-Za-z]+ )+)--", self.steps) for w in line.split()]
+        self.assertGreaterEqual(len(asked), 4)
+        for name in asked:
+            self.assertIn(name, names)
+
+    def test_the_steps_have_the_sections_an_agent_works_through(self):
+        import re
+        headings = re.findall(r"^## (.+)$", self.steps, flags=re.M)
+        self.assertEqual(headings, [
+            "1. What you need before the first screen",
+            "2. Set up the project, once",
+            "3. Build one screen",
+            "4. The rules that hold while you build",
+            "5. When the kit does not cover a need",
+            "6. After the real data is wired",
+            "7. Done",
+        ])
+
+    def test_the_steps_end_every_screen_in_the_four_states_and_the_critique(self):
+        for word in ("empty", "loading", "error", "filled", "critique.md", "three rounds", "--screen", "--project ."):
+            self.assertIn(word, self.steps)
+
+    def test_the_critique_has_its_eight_readings_and_the_table_of_tells(self):
+        import re
+        headings = re.findall(r"^## (.+)$", self.critique, flags=re.M)
+        self.assertEqual([h.split(".")[0] for h in headings], ["1", "2", "3", "4", "5", "6", "7", "8"])
+        table = re.findall(r"^\| (?!-)(.+?) \| (.+?) \|$", self.critique, flags=re.M)
+        self.assertGreaterEqual(len(table), 20)
+        for tell, instead in table[1:]:
+            self.assertTrue(tell.strip() and instead.strip())
+
+    def test_the_critique_says_its_own_reading_never_counts_as_passing(self):
+        self.assertIn("never counts as passing", self.critique)
+
+
 class NoRawValues(unittest.TestCase):
     """A component uses the kit's roles. No raw colour, size, radius, shadow or font; the tokens switch the defaults
     off, and this catches the rest. The patterns live once, in scripts/lib/integrity.mjs, which also checks a project's

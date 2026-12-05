@@ -1,0 +1,18 @@
+/*
+  The page's ground, its ink and its body type, set once so a screen never repeats them. They sit in the base layer, so a
+  utility on <html> or <body> still wins. Import it through index.css.
+*/
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-text);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+}

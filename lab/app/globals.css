@@ -2,16 +2,3 @@
 @import "../../shared/kit/tokens/index.css";
 @source "../../shared/kit/components";
 @source "../matrix";
-
-html {
-  background: var(--color-page);
-  color: var(--color-text);
-}
-
-body {
-  min-height: 100dvh;
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  -webkit-font-smoothing: antialiased;
-}
