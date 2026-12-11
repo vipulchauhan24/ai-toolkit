@@ -6,6 +6,7 @@
 | Date | <YYYY-MM-DD> |
 | Spec | <path of the source> |
 | Spec status | <draft / in review / approved / not stated> |
+| Screen map | <path of screen-map.md> |
 | Parallel | <yes / no> |
 | Default branch | <branch name, or "none: not a git repository"> |
 
@@ -41,7 +42,7 @@ this section.>
 
 | ID | Task | Type | Owner | Depends on | Touches | Done when | Requirements |
 | -- | ---- | ---- | ----- | ---------- | ------- | --------- | ------------ |
-| T-001 | <one change, starting with a verb> | <code / test / docs / deploy / cloud> | <agent / human> | - | <files or folders, comma separated> | <command, test or visible result> | FR-001 |
+| T-001 | <one change, starting with a verb> | <setup / contract / screen / logic / wire-up / deploy / cloud> | <agent / human> | - | <files or folders, comma separated> | <command, test or visible result> | FR-001 |
 
 ## Human steps
 

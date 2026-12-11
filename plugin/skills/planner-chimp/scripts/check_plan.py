@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Check a project plan, and work out the order its tasks can run in.
+"""Check a screen map or a build plan, and work out the order the plan's tasks can run in.
 
 Usage:
-    python3 check_plan.py <plan.md> [--spec <spec.md>] [--write-order]
+    python3 check_plan.py --screen-map <screen-map.md> [--spec <spec.md>]          the screen map alone
+    python3 check_plan.py <plan.md> [--map <screen-map.md>] [--spec <spec.md>] [--write-order]
+
+A screen map names each screen of the application: a kebab-case name, its route, the one question it answers, its kind, whether
+it sits in the app shell, and the states it draws. With --spec, every screen in the spec's "Screens" table is in the map or under
+"Left out" with a reason. The plan's map is screen-map.md beside the plan unless --map says otherwise.
 
 Checks (errors fail the run, warnings do not):
     - every section is there, and no <placeholder> or HTML comment is left
     - phase and task IDs are unique, and every dependency exists, points backwards and has no loop
     - every phase has a done condition and at least one task
+    - every screen of the map has one screen task ("Screen: <name>"), which comes after the task that writes its data
+      contract (lib/contracts/<name>.ts); a wire-up task that names it comes after its screen task
     - deployment and cloud work is owned by a human, never by the agent
     - every human task has its own steps under "Human steps"
     - every requirement (from --spec, else from the plan) has a task or a row in "Not planned",
@@ -29,7 +36,14 @@ from pathlib import Path
 SECTIONS = ("summary", "decisions", "phases", "tasks", "human steps", "not planned",
             "not deployment work", "open questions", "run order")
 TASK_COLUMNS = ("id", "task", "type", "owner", "depends on", "touches", "done when", "requirements")
-TYPES = ("code", "test", "docs", "deploy", "cloud")
+TYPES = ("setup", "contract", "screen", "logic", "wire-up", "deploy", "cloud")
+MAP_COLUMNS = ("screen", "route", "one question", "kind", "shell", "states", "cases")
+PRODUCT_KINDS = ("finance", "wallet", "commerce", "analytics", "devtools", "builder", "creator", "smb-admin", "workspace",
+                 "community", "support", "markets", "report")
+# the screen kinds the look's dealer lays out, then the ones it does not
+SCREEN_KINDS = ("overview", "analytics", "list", "detail", "settings", "wallet", "builder", "inbox", "home", "report",
+                "auth", "onboarding", "search")
+STATES = ("empty", "loading", "error", "filled")
 HUMAN_TYPES = ("deploy", "cloud")
 OWNERS = ("agent", "human")
 
@@ -185,6 +199,117 @@ def run_order(phases, tasks, parallel=True):
     return rows
 
 
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def check_map(path, spec_path=None):
+    """Return (screen names in order, errors, warnings) for a screen map."""
+    text = read(path)
+    sections = parse_sections(text)
+    errors, warnings, screens = [], [], {}
+    err = lambda no, msg: errors.append(f"ERROR {Path(path).name} line {no}: {msg}")
+    warn = lambda no, msg: warnings.append(f"WARN  {Path(path).name} line {no}: {msg}")
+    for no, line in enumerate(text.splitlines(), 1):
+        m = PLACEHOLDER_RE.search(re.sub(r"`[^`]*`", "", line))
+        if m:
+            err(no, f"placeholder left: {m.group(0)[:60]}")
+    km = re.search(r"^\|\s*Product kind\s*\|\s*([^|]*?)\s*\|", text, re.M | re.I)
+    if not km or km.group(1) not in PRODUCT_KINDS:
+        errors.append(f"ERROR {Path(path).name}: the header needs '| Product kind | <kind> |', one of {', '.join(PRODUCT_KINDS)}")
+    routes = {}
+    for row in table(section_named(sections, "screens")):
+        no = row["_line"]
+        missing = [c for c in MAP_COLUMNS if c not in row["_header"]]
+        if missing:
+            err(no, f"screen table lacks columns: {', '.join(missing)}")
+            break
+        name, route = row["screen"].strip("`"), row["route"].strip("`")
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+            err(no, f"screen name {name!r} must be kebab-case: it names the screen's files")
+        if name in screens:
+            err(no, f"screen {name} is listed twice")
+        screens[name] = no
+        if not route.startswith("/"):
+            err(no, f"{name}: the route starts with /")
+        elif route in routes:
+            err(no, f"{name}: route {route} is already used by {routes[route]}")
+        routes.setdefault(route, name)
+        question = row["one question"]
+        if not question.endswith("?") or question.count("?") != 1:
+            err(no, f"{name}: 'One question' is exactly one question, ending in ?")
+        if row["kind"] not in SCREEN_KINDS:
+            err(no, f"{name}: kind {row['kind']!r} is not one of {', '.join(SCREEN_KINDS)}")
+        if row["shell"] not in ("app", "none"):
+            err(no, f"{name}: shell is app or none")
+        states = split_list(row["states"])
+        if "filled" not in states or any(x not in STATES for x in states):
+            err(no, f"{name}: states are from {', '.join(STATES)}, and always include filled")
+        elif row["kind"] in ("overview", "analytics", "list", "detail", "inbox", "report", "search") and len(set(states)) < 4:
+            warn(no, f"{name}: a screen that loads data has all four states")
+    if not screens:
+        errors.append(f"ERROR {Path(path).name}: no screen found under '## Screens'")
+    if spec_path:
+        spec = parse_sections(read(spec_path))
+        listed = next((s for s in spec if s["level"] == 2 and re.sub(r"^[\d.]+\s*", "", s["title"]).lower() == "screens"), None)
+        wanted = [r.get("screen", "") for r in table(listed)]
+        left = {slug(r.get("spec screen", "")): r.get("reason", "").strip(" -") for r in table(section_named(sections, "left out"))}
+        for original in wanted:
+            key = slug(original)
+            if key not in screens and not left.get(key):
+                errors.append(f"ERROR {Path(path).name}: the spec's screen {original!r} is not in the map and not under 'Left out' with a reason")
+        for name, no in screens.items():
+            if wanted and name not in map(slug, wanted):
+                warn(no, f"{name} is not a screen of the spec: name it as the spec does, or add it to the spec")
+    return list(screens), errors, warnings
+
+
+def needs(tid, tasks):
+    """Every task that must be done before tid, directly or through others."""
+    seen, todo = set(), list(tasks[tid]["deps"])
+    while todo:
+        d = todo.pop()
+        if d in tasks and d not in seen:
+            seen.add(d)
+            todo += tasks[d]["deps"]
+    return seen
+
+
+def screen_rules(screens, tasks, err, warn):
+    """The order every screen is built in: contract, screen on sample data, wire-up."""
+    clean = lambda p: re.sub(r"\s*\(new\)$", "", p.strip())
+    built = {}
+    for tid, t in tasks.items():
+        if t["type"] != "screen":
+            continue
+        m = re.match(r"Screen:\s*`?([a-z0-9-]+)`?", t["task"])
+        if not m or m.group(1) not in screens:
+            err(t["line"], f"{tid}: a screen task reads 'Screen: <name>' with a name from the screen map")
+        elif m.group(1) in built:
+            err(t["line"], f"{tid}: screen {m.group(1)} already has a task, {built[m.group(1)]}: one task builds a whole screen")
+        else:
+            built[m.group(1)] = tid
+    out = []
+    for name in screens:
+        tid = built.get(name)
+        if not tid:
+            out.append(f"ERROR: screen {name} has no screen task")
+            continue
+        contracts = [c for c, t in tasks.items() if t["type"] == "contract"
+                     and any(clean(p).endswith(f"contracts/{name}.ts") for p in t["touches"])]
+        if not contracts:
+            out.append(f"ERROR: screen {name} has no contract task that touches lib/contracts/{name}.ts")
+        elif not needs(tid, tasks) & set(contracts):
+            err(tasks[tid]["line"], f"{tid}: must depend on {contracts[0]}, which writes the screen's data contract")
+        wired = [w for w, t in tasks.items() if t["type"] == "wire-up" and re.search(rf"(?<![\w-]){name}(?![\w-])", t["task"])]
+        if not wired:
+            warn(tasks[tid]["line"], f"{tid}: no wire-up task names {name}: it stays on sample data")
+        for w in wired:
+            if tid not in needs(w, tasks):
+                err(tasks[w]["line"], f"{w}: wires {name}, so it must depend on {tid}")
+    return out
+
+
 def write_order(path, text, rows, parallel, branch):
     lines = text.splitlines()
     start = next(i for i, l in enumerate(lines) if re.fullmatch(r"##\s+Run order\s*", l, re.I))
@@ -215,10 +340,24 @@ def write_order(path, text, rows, parallel, branch):
 
 def main():
     ap = argparse.ArgumentParser(description="Check a project plan.")
-    ap.add_argument("plan")
-    ap.add_argument("--spec", help="the spec the plan was made from")
+    ap.add_argument("plan", nargs="?")
+    ap.add_argument("--screen-map", help="check this screen map alone")
+    ap.add_argument("--map", help="the plan's screen map (default: screen-map.md beside the plan)")
+    ap.add_argument("--spec", help="the spec the map or plan was made from")
     ap.add_argument("--write-order", action="store_true", help="rewrite the Run order section")
     args = ap.parse_args()
+
+    if args.screen_map:
+        names, errors, warnings = check_map(args.screen_map, args.spec)
+        for line in errors + warnings:
+            print(line)
+        print(f"SUMMARY: {len(errors)} errors, {len(warnings)} warnings | {len(names)} screens")
+        if errors:
+            sys.exit(1)
+        print("OK: screen map passes all checks")
+        return
+    if not args.plan:
+        ap.error("give a plan, or --screen-map <file>")
 
     text = read(args.plan)
     sections = parse_sections(text)
@@ -342,6 +481,16 @@ def main():
         if tid not in tasks or tasks[tid]["owner"] != "human":
             err(sub["line"], f"{tid}: has human steps but is not a human task")
 
+    map_path = Path(args.map) if args.map else Path(args.plan).parent / "screen-map.md"
+    screens = []
+    if not map_path.is_file():
+        errors.append(f"ERROR: no screen map at {map_path}: the screen map is written before the plan")
+    else:
+        screens, map_errors, map_warnings = check_map(map_path, args.spec)
+        errors += map_errors
+        warnings += map_warnings
+        errors += screen_rules(screens, tasks, err, warn)
+
     # Requirement coverage
     plan_reqs = requirements_in([s for s in [section_named(sections, "requirements")] if s])
     required = requirements_in(parse_sections(read(args.spec))) if args.spec else {}
@@ -395,7 +544,7 @@ def main():
     print(
         f"SUMMARY: {len(errors)} errors, {len(warnings)} warnings | {len(phases)} phases, "
         f"{len(tasks)} tasks ({len(tasks) - human} agent, {human} human), "
-        f"{len(required)} requirements, {len(skipped)} not planned, {len(rows)} waves"
+        f"{len(screens)} screens, {len(required)} requirements, {len(skipped)} not planned, {len(rows)} waves"
     )
     if errors:
         sys.exit(1)
