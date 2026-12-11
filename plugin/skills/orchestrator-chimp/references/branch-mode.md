@@ -38,7 +38,7 @@ For each agent task, up to Max agents at once at a time:
 git worktree add -b coder/T-003 ../shop-worktrees/T-003 main
 ```
 
-4. Copy `.agent/screens.json`, `.agent/copy/`, `.agent/screen-map.md` and `.agent/DESIGN.md`, those that exist, into the
+4. Copy `.agent/screens.json`, `.agent/copy/`, `.agent/screen-map.md`, `.agent/DESIGN.md` and `.agent/checks.sh`, those that exist, into the
    worktree's `.agent/`, and install the project's packages in the worktree from its lockfile (auto mode).
 5. Run the task's skill (coder-chimp, or ui-chimp for a `screen` task) in branch mode with: the plan path in the main folder, the task ID,
    the worktree folder as Project, the branch, the default branch, and the records folder
@@ -52,7 +52,7 @@ git worktree add -b coder/T-003 ../shop-worktrees/T-003 main
 The finish gate is armed in each worktree by the skill that builds there, never in the main folder: the main folder does not
 hold the task's changes. Each record or screen report quotes the gate run of its worktree.
 
-Human tasks in the wave are shown to the user with their Human steps at the same time.
+Each helper's task says to commit on its branch. Human tasks in the wave are shown to the user with their Human steps at the same time.
 
 ## When the tasks report
 

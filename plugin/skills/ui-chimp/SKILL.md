@@ -50,11 +50,19 @@ browser before calling it done.
 | Data contract and sample data | No | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`. Without them, write them from the request |
 | Copy | No | `.agent/copy/`. Without it, write the strings in the same table shape, so the copy check reads them |
 | Project folder | Yes | It may hold only a brief; the steps say how to create the project |
+| Run mode | No | `auto` (default) or `manual`. Set by the user or an orchestrator |
 | Branch mode | No | Set by an orchestrator: the worktree is the project folder. Arm and run the gate there with `--folder`, and commit the screen to the task branch only |
 
 Ask once for everything missing that you cannot write yourself, then continue.
 
 ## Instructions
+
+`scripts/` is in this skill's folder, not the project's: call each script by its full path, with the project folder as the current directory.
+
+**Manual mode** changes this much: arm with `--mode manual`; write the code and the screen list, but install, build and run
+nothing. In place of Steps 4 and 5, list the commands for the user: install, build, the check command of Step 4, and
+`node .agent/gate/gate.mjs run`. Write the report with Status `open`; when they paste the `GATE: PASS` line and its run id,
+quote it and set Status `done`.
 
 ### Step 1: Arm the gate
 
@@ -112,9 +120,12 @@ Copy [references/screen-report-template.md](references/screen-report-template.md
 quoting the run id and result that this command printed. Do not write "PASS" unless it printed `GATE: PASS`: the gate compares
 the quote with its own history and fails a report that does not match.
 
+In auto mode, after `GATE: PASS`, commit the screen's files in a git repository, never `.agent/`, with the message
+`<task ID>: <task title>` (or `Screen: <name>`). Leave out a file that held the user's uncommitted changes, and say so.
+
 ### Step 6: Stop where the user decides
 
-After the first screen of a product, stop: give the address to open (`pnpm start`, with `?state=` for each state), and wait. For
+After the first screen of a product, stop: say how to start the built app with the project's package manager and give the address, with `?state=` for each state,, and wait. For
 later screens, go on.
 
 ## Critical rules
@@ -135,7 +146,7 @@ Screen: <name> at <route>
 Gate: <PASS | OPEN> <run id>
 Check: <the SUMMARY line>
 Open: <faults or gaps left, or none>
-Look at: pnpm start, then <route>?state=empty|loading|error|filled
+Look at: build and start with the project's package manager, then <route>?state=empty|loading|error|filled
 ```
 
 ## Examples

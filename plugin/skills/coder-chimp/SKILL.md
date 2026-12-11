@@ -5,8 +5,8 @@ description: >-
   a screen: project setup, a screen's data contract with sample data for every
   state, logic with its tests, or wiring a screen to real data. It builds one
   task per run, stays inside the files the task names, keeps one check script,
-  follows 70 React and Next.js rules from Vercel, and finishes only past a gate
-  that runs the project's checks and the screen and copy checks. Use when the
+  follows 70 React and Next.js rules from Vercel, and is checked at
+  every finish by a gate that runs the project's checks and the screen and copy checks. Use when the
   user says "build T-003", "build the next task", "write the data contract",
   "add the API for this" or "wire this screen up". Not for building a screen
   (use ui-chimp), not for planning (use planner-chimp), not for motion (use
@@ -56,9 +56,13 @@ ui-chimp's; this skill builds what sits under and behind them.
 
 ## Instructions
 
+`scripts/` is in this skill's folder, not the project's: call each script by its full path, with the project folder as the current directory.
+
 ### Step 1: Pick the task and arm the gate
 
 Check Python (`python3 --version`, 3.8 or newer) and Node (22 or newer); if one is missing, stop and ask the user to set it up.
+
+With a plan:
 
 ```bash
 python3 scripts/task_status.py next "<plan path>"
@@ -95,7 +99,7 @@ ask.
 
 | Type | What to do |
 |---|---|
-| `setup` | Only what later tasks need. A UI project with no app yet: follow the framework's own generator in a temporary folder and copy it in |
+| `setup` | Only what later tasks need. A UI project with no app yet: follow the framework's own generator in a temporary folder and copy it in, then replace its starter page and styles with empty ones (their raw colours and sizes fail the screen check) |
 | `contract` | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`, shaped like [assets/contract-template.ts](assets/contract-template.ts). Every figure and state the screen map and the copy name has a place |
 | `logic` | Data store, state and APIs that return the contract's types, with a test for each rule and each failure. Migrations are written, never run |
 | `wire-up` | The screen reads real data behind the same types. Keep `?state=` drawing the sample states. Change no layout or styling: a screen that needs it goes back to ui-chimp, in Notes |

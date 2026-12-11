@@ -51,11 +51,13 @@ passes questions to the user and keeps a state file. It writes no spec, copy or 
 
 ## Instructions
 
+`scripts/` is in this skill's folder, not the project's: call each script by its full path, with the project folder as the current directory.
+
 ### Step 1: Get the input
 
 1. Check the tools the stages need: `python3 --version` (3.8 or newer), `node --version` (22 or newer). If one is missing, stop,
    name it, ask the user to set it up (setup-chimp has the steps) and wait.
-2. With a state file for this project, read it and go to Step 4.
+2. With a state file for this project, read it and go to the step of the first stage that is not `done` or `skipped`.
 3. With no input file, copy the template to `.agent/orchestrator-input.md` (never over an existing one), ask the user to fill it,
    and stop.
 4. `python3 scripts/check_input.py "<input file>"`. Show every `ERROR` and wait; show `WARN` lines and go on. `--json` gives the
@@ -105,9 +107,11 @@ For each task in plan order, its Type names the skill:
 - After a `wire-up` task, run ui-chimp on the screens it names: the real data is checked again.
 - A task is finished when coder-chimp's record says `done`, or the screen report says `done` and quotes a gate pass.
 - Human tasks: show their steps and wait; then write their record with Status `done`.
+- In manual mode, when the user says a task's steps passed, record it: coder-chimp's record gets Status `done` and their
+  confirmation; a screen report gets Status `done` and the gate line they paste.
 
 **First screen, in every mode.** When the first screen is built, stop. Say how to open it and its states, and ask whether the
-look is right. Build no other screen until the user approves. If they reject it, ask what is wrong; a wrong look goes back to
+look is right. Build no other screen until the user approves. In branch mode, the first screen task is alone in its wave. If they reject it, ask what is wrong; a wrong look goes back to
 designer-chimp, anything else to ui-chimp.
 
 **Auto:** go on task by task; stop on a failure, an `open` gate result or a human task. **Manual:** after each task show the

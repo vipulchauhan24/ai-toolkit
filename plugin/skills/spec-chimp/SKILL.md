@@ -43,6 +43,7 @@ requirements and decisions. It does not invent them.
 | Input | Required | Notes |
 |---|---|---|
 | Source | Yes | Pasted text, a `.md` or `.txt` file, a repository path or ticket text. If nothing is given, ask once |
+| Constraints | No | Cloud provider, fixed stack, budget and personal data, from an orchestrator. They count as source |
 | Output path | No | Default: `.agent/<product-slug>-spec.md` |
 | Quiet | No | "No questions": every gap becomes an open question |
 

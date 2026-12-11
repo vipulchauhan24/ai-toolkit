@@ -7,7 +7,7 @@ description: >-
   see options, applies the chosen look to the project's tokens and records the deal
   in DESIGN.md. Use when the user says "choose a look for my app", "pick colours and
   fonts", "show me some design options", "what should this product look like" or
-  "write the DESIGN.md", or when the orchestrator reaches its design stage. Not for
+  "write the DESIGN.md", or when the orchestrator reaches its Look stage. Not for
   building screens (use ui-chimp), not for writing copy (use copywriter-chimp), not for
   motion (use animate-chimp), and not for a marketing site or a full design system.
 license: MIT
@@ -26,7 +26,7 @@ the person if they asked to see it, and written down so every later skill builds
 
 ## When to use
 
-- The orchestrator reaches its design stage, or the user asks for the look of a new application.
+- The orchestrator reaches its Look stage, or the user asks for the look of a new application.
 - The user wants to see colour, type and corner options for their product before screens exist.
 - A project has a look and the user wants a different one ("another set", "something warmer").
 
@@ -43,12 +43,14 @@ the person if they asked to see it, and written down so every later skill builds
 |---|---|---|
 | Project folder | Yes | Where `.agent/` and `styles/kit/` go. It may hold no project yet |
 | What the product is | Yes | A one-line brief and its kind (Step 1 maps it to one of the kit's kinds) |
-| Screens | No | The screen map's names, so the deal can choose a pattern for each. Without them the deal still works |
+| Screens | No | The screen map's Kind column, so the deal can choose a pattern for each. Without them the deal still works |
 | Look options | No | 0 to 4. The orchestrator input holds it (`check_input.py` prints "Look options"). Default 3. 0: deal one look and use it |
 
 If the product or its kind is missing, ask once for everything that is missing, then continue.
 
 ## Instructions
+
+`scripts/` is in this skill's folder, not the project's: call each script by its full path, with the project folder as the current directory.
 
 ### Step 1: Choose the kind and the screens
 
@@ -138,7 +140,7 @@ Chosen by: <the person (option N of M) | the brief (Look options 0)>
 Face: <one sentence>
 Fonts to install: <packages>
 Record: .agent/DESIGN.md (check_design.py: OK)
-Next: copy, then the plan, then ui-chimp builds in this look.
+Next: the plan, then ui-chimp builds in this look.
 ```
 
 ## Examples

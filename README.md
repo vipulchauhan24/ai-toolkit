@@ -6,7 +6,7 @@ resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 0.9.2
+*   Version: 1.0.0
 
 ## Requirements
 
@@ -19,7 +19,9 @@ Claude Code is required. The other tools depend on which skills you use.
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
 | npm and network access | Looking up package versions in `planner-chimp` and `coder-chimp`, for npm projects |
 | curl, unzip and network access | Downloading fonts and other free assets in `coder-chimp` |
-| bash | `markdown-chimp` (on Windows, use WSL or Git Bash) |
+| bash | `markdown-chimp`, `ui-chimp`, `coder-chimp` and `orchestrator-chimp` (on Windows, use WSL or Git Bash) |
+| Node.js 22 or newer | `designer-chimp`, `ui-chimp`, `coder-chimp` and `orchestrator-chimp` |
+| Playwright with Chromium | Checking screens in a browser in `ui-chimp`, `coder-chimp` and `orchestrator-chimp` |
 | git | Installing from GitHub, reviewing a diff with `review-animations-chimp`, and parallel branches in `planner-chimp` and `orchestrator-chimp` |
 
 The motion skills are written for Next.js 16.4 (App Router), React 19.3,

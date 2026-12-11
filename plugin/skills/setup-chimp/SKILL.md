@@ -13,7 +13,7 @@ license: MIT
 compatibility: Linux, WSL, macOS or Windows. Runs read-only checks and needs none of the tools it checks for. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.6"
+  version: "0.0.7"
   category: setup
 allowed-tools: Read
 ---

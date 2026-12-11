@@ -14,8 +14,8 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `plugin/agents/` | One file per agent |
 | `.claude/skills/improver-chimp/` | Maintainer skill that improves the skills from feedback. Not part of the plugin |
 | `shared/motion/` | Source of the files copied into each motion skill |
-| `shared/gate/` | The finish gate: `gate.mjs` answers a Stop hook, `stacks.mjs` reads `package.json`. In `ui-chimp` and `coder-chimp` |
-| `shared/kit/` | The UI kit's data, ranges and rules, and `scripts/measure.mjs`. Components come in Phase 1 |
+| `shared/gate/` | The finish gate: `gate.mjs` answers a Stop hook, `stacks.mjs` reads `package.json`. In `ui-chimp`, `coder-chimp` and `orchestrator-chimp` |
+| `shared/kit/` | The UI kit: components, recipes, tokens, data, rules and the scripts that deal, copy and check |
 | `gallery/` | The benchmark: briefs, the baseline run, your ratings |
 | `lab/` | A Next.js app that renders every kit component in every variant, size, state, theme and density. Not part of the plugin |
 | `templates/skill-template.md` | Starting point for a new skill |

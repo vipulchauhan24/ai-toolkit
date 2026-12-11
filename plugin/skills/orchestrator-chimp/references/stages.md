@@ -11,7 +11,7 @@ build tasks go to runner-chimp.
 | 4 | Screen map | planner-chimp (the map only) | The spec | `.agent/screen-map.md` | With the plan |
 | 5 | Copy | copywriter-chimp | The spec, the screen map | `.agent/copy/` | Its questions |
 | 6 | Look | designer-chimp | The spec, the screen map, Look options | `styles/kit/tokens.css`, `.agent/DESIGN.md` | The pick, when Look options is 1 to 4 |
-| 7 | Plan | planner-chimp | The spec, the map, the copy, DESIGN.md, Parallel branches, Default branch | `.agent/<name>-plan.md` | Approval |
+| 7 | Plan | planner-chimp | The spec, the map, the copy, DESIGN.md, which of stages 9 to 12 run, Parallel branches, Default branch | `.agent/<name>-plan.md` | Approval |
 | 8 | Plan review | reviewer-chimp | The plan | A review file | Gaps that matter |
 | 9 | Data contract | coder-chimp | Plan and each `contract` task (and `setup` tasks) | `lib/contracts/` | On a failure |
 | 10 | Screens | ui-chimp | Each `screen` task | Screen code, `.agent/screens/` | After the first screen |

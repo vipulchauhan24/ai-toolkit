@@ -55,7 +55,8 @@ deleting removes). Ask them in one batch of at most 8, each with a likely defaul
 
 ### Step 2: Terms first
 
-Copy [references/terms-template.md](references/terms-template.md) to `.agent/copy/terms.md`. One row for each thing the person
+Copy [references/terms-template.md](references/terms-template.md) to `.agent/copy/terms.md`; when copy files are already
+there, edit them and keep their wording where it is right. One row for each thing the person
 sees: its name, the words that must never be used for it, and its meaning. Use the product's trade words, not database words.
 
 ### Step 3: One file per screen

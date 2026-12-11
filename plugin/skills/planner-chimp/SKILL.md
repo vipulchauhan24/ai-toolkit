@@ -45,6 +45,7 @@ Do the one asked for. If asked to plan and there is no screen map, write the map
 | Screen map | For the plan | `.agent/screen-map.md` |
 | Design and copy | No | `.agent/DESIGN.md`, `.agent/copy/`: plan what they call for |
 | Repository | No | An existing codebase, read for structure, stack and commands |
+| Build stages | No | From an orchestrator: which of data contract, screens, logic and wire-up run. Plan only those |
 | Parallel | No | `yes` or `no` (default). `yes` runs independent tasks on separate git branches |
 | Quiet | No | "No questions": gaps become open questions |
 
@@ -55,7 +56,8 @@ under `.agent/`; add `.agent/` to `.gitignore` in a git repository that lacks th
 
 ### Step 1: The screen map
 
-Copy [references/screen-map-template.md](references/screen-map-template.md) to `.agent/screen-map.md`.
+Copy [references/screen-map-template.md](references/screen-map-template.md) to `.agent/screen-map.md`; if a map is there, update
+it instead.
 
 - **Product kind**: the one of the thirteen that fits what the people do all day. It decides which looks are offered.
 - **One row per screen** of the spec, including sign-in, first run and settings pages the spec has. A screen answers one
@@ -121,7 +123,8 @@ Leave Run order as in the template, without its `<...>` line.
 python3 scripts/check_plan.py "<plan path>" --spec "<spec path>" --write-order
 ```
 
-Fix every `ERROR` and run again until it prints `OK`. If markdown-chimp is installed, run it, then the check again.
+For pasted requirements leave `--spec` out and keep the plan's Requirements table. Fix every `ERROR` and run again until it
+prints `OK`. If markdown-chimp is installed, run it, then the check again.
 
 ### Step 5: Finish
 

@@ -120,5 +120,17 @@ class Real(unittest.TestCase):
         self.assertEqual(len(jobs), len(set(jobs)))
 
 
+class Versions(unittest.TestCase):
+    def test_the_plugin_has_one_version_everywhere(self):
+        version = json.loads((ROOT / "plugin" / ".claude-plugin" / "plugin.json").read_text())["version"]
+        self.assertEqual(json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"][0]["version"], version)
+        self.assertIn(f"Version: {version}", (ROOT / "README.md").read_text())
+
+    def test_the_rewritten_skills_are_at_1_0_0(self):
+        for name in ("orchestrator", "spec", "planner", "copywriter", "designer", "ui", "coder"):
+            with self.subTest(skill=name):
+                self.assertIn('version: "1.0.0"', (ROOT / "plugin" / "skills" / f"{name}-chimp" / "SKILL.md").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
