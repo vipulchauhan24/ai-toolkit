@@ -49,6 +49,7 @@ SETS = {
         "kit/scripts/lib/judge.mjs": "scripts/lib/judge.mjs",
         "kit/scripts/lib/integrity.mjs": "scripts/lib/integrity.mjs",
         "kit/scripts/lib/screens.mjs": "scripts/lib/screens.mjs",
+        "kit/scripts/lib/changed.mjs": "scripts/lib/changed.mjs",
         "kit/quality-bar.json": "assets/quality-bar.json",
     },
     # putting kit parts into a project: the copier, and the parts it copies
@@ -93,13 +94,17 @@ SKILLS = {
     "review-animations-chimp": (("motion",), ("references/report-format.md",)),
     # waiting to be rewritten; each joins ACTIVE in its own milestone
     "orchestrator-chimp": (("gate", "copylint", "checks"), ()),
-    "coder-chimp": (("gate", "copylint", "checks"), ()),
+    "coder-chimp": (("gate", "copylint", "checks"), (
+        "assets/checks-template.sh", "assets/contract-template.ts", "references/NOTICE.md", "references/auto-mode.md",
+        "references/record-template.md", "scripts/check_react.py", "scripts/task_status.py",
+        *(f"references/react/{name}.md" for name in ("advanced", "async", "bundle", "client", "js", "rendering", "rerender", "server")),
+    )),
     "copywriter-chimp": (("copylint",), ("references/terms-template.md", "references/screen-copy-template.md")),
     "designer-chimp": (("deal", "specimen", "demo"), ("references/deal-guide.md", "references/design-record-template.md", "scripts/check_design.py")),
     "ui-chimp": (("parts", "checks", "gate", "copylint", "guides"), ("references/screen-report-template.md",)),
 }
 
-ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp", "copywriter-chimp")
+ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp", "copywriter-chimp", "coder-chimp")
 
 SKIP = {"__pycache__", "node_modules"}
 

@@ -5,7 +5,7 @@
 | Status | built |
 | Date | YYYY-MM-DD |
 | Plan | .agent/example-plan.md |
-| Owner | agent |
+| Type | setup / contract / logic / wire-up |
 | Branch | coder/T-001 at abc1234, or "working folder" |
 
 ## Done when
@@ -14,31 +14,24 @@ The check from the plan, word for word.
 
 ## Steps for you
 
-Run in: the project folder, or the worktree folder in branch mode.
+Run in: the project folder, or the worktree in branch mode. "None" in auto mode when nothing is left for you.
 
-1. `npm install zod` (only if a package was added)
-2. `bash .agent/checks.sh`: ends with "All checks passed.", including the new test
-   "rejects an empty note"
-
-## New checks
-
-Lines added to the check script, or in branch mode still to be added. "None" when the
-script did not need to change.
-
-## For you to check
-
-Auto mode only: what needs a person, such as how a page looks. "None" otherwise.
+1. `bash .agent/checks.sh`: ends with "All checks passed."
 
 ## Result
 
-Filled when the user reports back: "Confirmed by the user on YYYY-MM-DD", or what failed.
-In auto mode, filled by coder-chimp.
+In auto mode, the gate's line exactly as printed, such as `Gate: PASS g-20261203T120000-ab12`. Never write a pass the gate did
+not print: it compares this with its own history. In manual mode: "Confirmed by the user on YYYY-MM-DD", once they say so.
+
+## For you to check
+
+What needs a person. "None" otherwise.
 
 ## Files
 
 | File | Change |
 | ---- | ------ |
-| src/example.ts | created |
+| lib/example.ts | created |
 
 ## Outside Touches
 
@@ -51,11 +44,6 @@ None
 | React check | 0 findings |
 | Scope | no problems |
 
-## React rules
-
-Rules applied, and each React check finding left in place with its reason. "None" when
-the task has no React code.
-
 ## Notes
 
-Assumptions, skipped steps, and suggestions for later tasks. "None" when there are none.
+Assumptions, rules not followed and why, and suggestions. "None" when there are none.

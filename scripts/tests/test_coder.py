@@ -186,5 +186,71 @@ class CheckReact(unittest.TestCase):
                 self.assertIn(f"## `{rule}`", rules)
 
 
+class ScreensAndSkills(unittest.TestCase):
+    PLAN = """# P
+
+## Phases
+
+| Phase | Goal | Done when | Depends on |
+| -- | -- | -- | -- |
+| P1 | Show | it shows | - |
+
+## Tasks
+
+### P1: Show
+
+| ID | Task | Type | Owner | Depends on | Touches | Done when | Requirements |
+| -- | -- | -- | -- | -- | -- | -- | -- |
+| T-001 | Write the contract | contract | agent | - | lib/contracts/notes.ts | types check | - |
+| T-002 | Screen: notes | screen | agent | T-001 | app/page.tsx | it shows | - |
+| T-003 | Wire notes | wire-up | agent | T-002 | app/data.ts | saved notes show | - |
+"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        (self.dir / "plan.md").write_text(self.PLAN, encoding="utf-8")
+        (self.dir / "build" / "plan").mkdir(parents=True)
+        (self.dir / "build" / "plan" / "T-001.md").write_text("| Status | done |\n", encoding="utf-8")
+
+    def status(self, *args):
+        return run(SCRIPTS / "task_status.py", *args, cwd=self.dir)
+
+    def report(self, status, result):
+        (self.dir / "screens").mkdir(exist_ok=True)
+        (self.dir / "screens" / "notes.md").write_text(f"| Field | Value |\n| -- | -- |\n| Status | {status} |\n\n## Result\n\n{result}\n", encoding="utf-8")
+
+    def test_next_names_the_skill_that_builds_each_task(self):
+        self.assertIn("READY  T-002 [ui-chimp]", self.status("next", "plan.md").stdout)
+
+    def test_coder_chimp_may_not_start_a_screen(self):
+        done = self.status("check", "plan.md", "--task", "T-002")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("ui-chimp builds it", done.stdout)
+
+    def test_a_screen_is_done_only_with_a_report_that_quotes_a_pass(self):
+        for status, result, ready in (("done", "Gate: PASS g-20260101T000000-ab12", True), ("done", "looks fine", False),
+                                      ("open", "Gate: OPEN g-20260101T000000-ab12", False)):
+            with self.subTest(result=result):
+                self.report(status, result)
+                done = self.status("check", "plan.md", "--task", "T-003")
+                self.assertEqual(done.returncode == 0, ready, done.stdout)
+
+
+class CoderSkill(unittest.TestCase):
+    SKILL = SCRIPTS.parent
+
+    def test_the_skill_leaves_screens_to_ui_chimp_and_arms_the_gate(self):
+        text = (self.SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for part in ("Not for building a screen", "gate.mjs arm", "contract-template.ts", 'version: "1.0.0"'):
+            self.assertIn(part, text)
+
+    def test_the_contract_template_has_data_for_the_four_states(self):
+        text = (self.SKILL / "assets" / "contract-template.ts").read_text(encoding="utf-8")
+        for state in ("empty", "loading", "error", "filled"):
+            self.assertRegex(text, rf"(?m)^  {state}: ")
+
+
 if __name__ == "__main__":
     unittest.main()

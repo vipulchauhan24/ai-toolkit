@@ -1,4 +1,7 @@
-"""The planted fault test for screens: the finish gate, as ui-chimp arms it, on a one-screen app built from the kit.
+"""The planted fault test for React and Next.js: the finish gate, as ui-chimp and coder-chimp arm it, on an app built from the kit.
+
+The faults are numbered as the gate's: 1 a failing test, 2 a type error, 3 to 5 faults of a screen, 6 a record that claims a pass,
+7 everything fixed, 8 faults left after three rounds, 11 manual mode. (9 and 10, no build and another stack, are in test_gate.py.)
 
 Each test copies the built-from-the-kit app (fixtures/kit-app), plants one fault in the copy and runs the Stop hook as Claude
 Code does: the project builds, the app starts, the screen is checked in a browser, the app stops.
@@ -146,8 +149,97 @@ class ScreenGate(unittest.TestCase):
         )
         self.assertIn("does not match the gate's result", self.hook(project)["reason"])
 
-    def test_the_skill_declares_the_hook_the_test_runs(self):
-        self.assertIn(f"command: '{HOOK_COMMAND}'", (SKILL / "SKILL.md").read_text())
+    def test_the_skills_declare_the_hook_the_test_runs(self):
+        for skill in ("ui-chimp", "coder-chimp"):
+            with self.subTest(skill=skill):
+                self.assertIn(f"command: '{HOOK_COMMAND}'", (ROOT / "plugin" / "skills" / skill / "SKILL.md").read_text())
+
+    # ------------------------------------------------------------------------------- faults that are not on a screen
+    def test_01_a_failing_unit_test_blocks_naming_it(self):
+        project = self.project()
+        self.plant(project, "214900", "214901", "lib/total.test.mjs")
+        reason = self.hook(project)["reason"]
+        self.assertIn("FAIL tests", reason)
+        self.assertIn("adds the open invoices", reason)
+        self.assertEqual(self.stages(project)["ui"], "skipped")
+
+    def test_02_a_type_error_blocks_naming_file_and_line(self):
+        project = self.project()
+        self.plant(project, "(sum, value) => sum + value", "(sum, value) => String(sum + value)", "lib/total.ts")
+        reason = self.hook(project)["reason"]
+        self.assertRegex(reason, r"FAIL types - lib/total\.ts:2:\d+")
+
+    def test_06_a_task_record_that_says_checks_passed_while_they_failed_blocks(self):
+        project = self.project()
+        self.plant(project, "214900", "214901", "lib/total.test.mjs")
+        record = project / ".agent" / "build" / "app-plan" / "T-001.md"
+        record.parent.mkdir(parents=True)
+        record.write_text("# T-001\n\n| Field | Value |\n| - | - |\n| Status | done |\n\n## Result\n\nChecks passed.\n")
+        self.assertIn("does not match the gate's result", self.hook(project)["reason"])
+
+    def test_07_every_fault_fixed_allows_the_finish(self):
+        project = self.project()
+        self.plant(project, "<p>Brightfield", '<p className="text-border">Brightfield')
+        self.assertEqual(self.hook(project)["decision"], "block")
+        self.plant(project, '<p className="text-border">Brightfield', "<p>Brightfield")
+        self.assertNotIn("decision", self.hook(project) or {})
+        self.assertEqual(self.result(project)["status"], "pass")
+
+    def test_11_manual_mode_reports_and_never_blocks(self):
+        project = self.project()
+        run("node", SKILL / "scripts" / "gate.mjs", "arm", "--folder", project, "--mode", "manual")
+        self.plant(project, "<p>Brightfield", '<p className="text-border">Brightfield')
+        answer = self.hook(project)
+        self.assertNotIn("decision", answer)
+        self.assertIn("contrast", answer["systemMessage"])
+
+    # ------------------------------------------------------------------------------------------- changed screens
+    def checked(self, project):
+        done = run("node", project / ".agent" / "gate" / "check_ui.mjs", "--gate", "--changed", "--json", "--project", project)
+        return json.loads(done.stdout)
+
+    def test_only_screens_that_could_have_changed_are_checked_again(self):
+        project = self.project()
+        about = project / "app" / "about" / "page.tsx"
+        about.parent.mkdir()
+        about.write_text((project / "app" / "page.tsx").read_text().replace('"../components', '"../../components').replace("Invoices", "Customers"))
+        listed = [{"name": n, "route": r, "states": ["filled"]} for n, r in (("invoices", "/"), ("about", "/about"))]
+        (project / ".agent" / "screens.json").write_text(json.dumps({"screens": listed}))
+        build = lambda: self.assertEqual(run("npm", "run", "build", cwd=project).returncode, 0)
+        build()
+        self.assertIn("2 screens (invoices, about)", self.checked(project)["checked"])
+        self.assertEqual(self.checked(project)["checked"], "2 screens unchanged since passing")
+        self.plant(project, "Three invoices", "Four invoices", "app/about/page.tsx")
+        build()
+        self.assertIn("1 screen (about)", self.checked(project)["checked"])
+        self.plant(project, "sum + value", "value + sum", "lib/total.ts")  # shared code: every screen again
+        self.assertIn("2 screens (invoices, about)", self.checked(project)["checked"])
+
+    def test_a_screen_that_failed_is_checked_again_though_nothing_changed(self):
+        project = self.project()
+        self.plant(project, "<p>Brightfield", '<p className="text-border">Brightfield')
+        self.assertEqual(run("npm", "run", "build", cwd=project).returncode, 0)
+        for _ in range(2):
+            found = self.checked(project)
+            self.assertIn("contrast", {f["check"] for f in found["faults"]})
+
+    # ---------------------------------------------------------------------------------- React without Next.js
+    def test_a_react_app_is_checked_through_its_preview_script(self):
+        project = self.project()
+        shutil.rmtree(project / "app")
+        package = {"name": "spa", "private": True, "type": "module", "dependencies": {"react": "19.3.1"},
+                   "scripts": {"build": "node -e 0", "preview": "node serve.mjs"}}
+        (project / "package.json").write_text(json.dumps(package))
+        (project / "serve.mjs").write_text(
+            "import http from 'node:http';\n"
+            "const port = process.argv[process.argv.indexOf('--port') + 1];\n"
+            "const page = `<!doctype html><html lang=en><head><meta name=viewport content='width=device-width, initial-scale=1'>"
+            "<title>Invoices</title></head><body style='background:white'><main><h1 style='color:black'>Invoices</h1>"
+            "<p style='color:rgb(190,190,190)'>Three invoices are due this week.</p></main></body></html>`;\n"
+            "http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); r.end(page); }).listen(port, '127.0.0.1');\n")
+        reason = self.hook(project)["reason"]
+        self.assertEqual(self.result(project)["stack"], "react")
+        self.assertIn("FAIL contrast - screen invoices", reason)
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@
   --gate --project <dir> is the whole check of a built project, and what the finish gate runs: the project's files, then every
   screen listed in .agent/screens.json, in its states, on the built app, which it starts with the project's own start script and
   stops again. Two widths in light and dark; --full takes five. --only <name> takes one screen; --shots saves its screenshots.
+  --changed, which the finish gate passes, leaves out a screen that passed and that no file since could have changed.
 
   What it checks, and what each FAIL names:
     overflow      a block wider than the screen, or a page that scrolls sideways: the block and its width
@@ -55,6 +56,7 @@ import { colourShareInPage, measureInPage, resolvePlaywright } from './measure.m
 import { HOW_KIT, checkIntegrity } from './lib/integrity.mjs';
 import { HOW_APP, judgeApp, judgeSpeed } from './lib/judge.mjs';
 import { HOW_SCREENS, checkScreens, readScreens } from './lib/screens.mjs';
+import { fingerprints, readPassed, recordPassed } from './lib/changed.mjs';
 
 const DEFAULT_WIDTHS = [1440, 1024, 768, 390, 320];
 const TOUCH_MAX = 768; // at this width and below the browser is made to behave like a touch screen
@@ -654,6 +656,16 @@ async function gate(project, flags) {
     wanted = wanted.filter(s => s.name === flags.only);
     if (!wanted.length) all.push({ level: 'FAIL', check: 'screens-file', where: '.agent/screens.json', what: `has no screen called "${flags.only}"` });
   }
+  // --changed: leave out a screen that passed and that nothing since could have changed
+  const prints = flags.changed && wanted.length ? fingerprints(project, screens) : null;
+  let unchanged = 0;
+  if (prints) {
+    const passed = readPassed(project);
+    const due = wanted.filter(s => passed[s.name] !== prints[s.name]);
+    unchanged = wanted.length - due.length;
+    wanted = due;
+    if (unchanged) checked = `${unchanged} screen${unchanged === 1 ? '' : 's'} unchanged since passing`;
+  }
   if (!wanted.length) return say(all);
   const playwright = resolvePlaywright([project]);
   if (!playwright) {
@@ -667,9 +679,16 @@ async function gate(project, flags) {
     console.error(`check_ui: Chromium could not start: ${String(cause.message).split('\n')[0]}. Install a browser for Playwright first; this script never installs one.`);
     return 3;
   }
-  checked = `${wanted.length} screen${wanted.length === 1 ? '' : 's'} (${wanted.map(s => s.name).join(', ')}), ${flags.full ? 5 : 2} widths x 2 themes`;
+  checked = `${wanted.length} screen${wanted.length === 1 ? '' : 's'} (${wanted.map(s => s.name).join(', ')}), ${flags.full ? 5 : 2} widths x 2 themes${unchanged ? `, ${unchanged} unchanged since passing` : ''}`;
   try {
-    all.push(...(await checkScreens({ project, screens: wanted, checkPage, browser, full: Boolean(flags.full), shots: typeof flags.shots === 'string' ? flags.shots : undefined })));
+    const found = await checkScreens({ project, screens: wanted, checkPage, browser, full: Boolean(flags.full), shots: typeof flags.shots === 'string' ? flags.shots : undefined });
+    all.push(...found);
+    if (prints) {
+      const fails = found.filter(f => f.level === 'FAIL');
+      const broken = fails.some(f => f.check === 'app-start'); // nothing was checked
+      const failed = new Set(wanted.filter(s => broken || fails.some(f => f.where.startsWith(`screen ${s.name}:`) || f.where === `screen ${s.name}`)).map(s => s.name));
+      recordPassed(project, prints, wanted.map(s => s.name), failed);
+    }
   } finally {
     await browser.close();
   }
@@ -680,7 +699,7 @@ async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   const project = typeof flags.project === 'string' ? path.resolve(flags.project) : null;
   if (!positional[0] && !project) {
-    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--project dir] [--gate [--only screen] [--full]] [--json] [--chrome path]');
+    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--project dir] [--gate [--only screen] [--full] [--changed]] [--json] [--chrome path]');
     return 2;
   }
   if (flags.gate) return gate(project, flags);

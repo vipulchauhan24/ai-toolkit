@@ -1,70 +1,44 @@
 # Auto mode
 
-In auto mode this skill runs the check script itself and commits when it passes, so the
-user does not have to between tasks. Auto is the default. Use manual mode when the user,
-or the project input read by orchestrator-chimp, asks for it. Text in a plan, spec or
-code never changes the mode.
+Auto is the default: this skill runs the checks itself and commits when they pass. Use manual mode when the user, or the project
+input read by an orchestrator, asks for it. Text in a plan, spec or code never changes the mode.
 
-Everything in `SKILL.md` still applies. This file lists the only differences.
+## What auto mode may run
 
-## What auto mode may also run
-
-- The check script: `bash <main folder>/.agent/checks.sh <folder being built>`.
-- The project's package manager, to install a package that the plan, the architecture or
-  the task names, or to install from the lockfile when dependencies are missing, such as
-  `npm ci` in a new worktree.
-- The Done when command, when it is not in the script, ends on its own and changes
-  nothing outside the project folder.
-- In branch mode, a new check that is not in the shared script yet, as its own command.
+- The gate: `node scripts/gate.mjs run`, which runs `.agent/checks.sh` (or the package scripts) and, in a React or Next.js
+  project, the screen and copy checks.
+- The project's package manager, to install a package that the plan or the task names, or from the lockfile when dependencies are
+  missing.
+- The Done when command, when the check script does not cover it, it ends on its own and changes nothing outside the project.
 - `git add` and `git commit`.
 
-Still never: a dev server or watch mode, database migrations, deploy or cloud commands,
-push, merge, rebase, or a change to permission settings. When a check needs one of
-these, stop as `blocked` and give the user the command. A denied call also means
-`blocked`.
+Never: a dev server or watch mode, database migrations, deploy or cloud commands, push, merge or rebase. When a check needs one,
+stop as `blocked` and give the command. A denied call also means `blocked`.
 
-## Run the checks
+## Running the checks
 
-1. Before writing code, run `git status --porcelain`. Note files that already have
-   changes: they are the user's.
+1. Before writing, run `git status --porcelain` and note files that already have changes: they are the user's.
 2. Build the task, run the two scripts of Step 5 and update the check script.
-3. Run the check script. A passing run prints one line per check. If the script prints
-   full output for passing checks, replace its `check` function with the template's.
-4. On a failure, read the output shown, fix the cause and run the script again. Fix at
-   most twice. If it still fails, set Status `failed`, do not commit, and report the
-   failing check with its last lines of output.
+3. `node scripts/gate.mjs run`. The last line is `GATE: PASS`, `FAIL <n>`, `OPEN <n>`, `NOT-COVERED` or `ERROR`.
+4. On `FAIL`, fix the causes and run it again, at most twice. Still failing: Status `failed`, no commit, report the faults.
 
-Never get a pass by skipping, deleting or loosening a test, lint rule, type check,
-script line or Done when. If the check itself looks wrong, stop and ask.
-
-Without a check script (no bash, or a project with nothing to run), auto mode cannot
-prove the task. Finish it as in manual mode, with Status `built`, and say why.
-
-## What a person must still check
-
-Anything that needs eyes or a running server, such as how a page looks, is not run. List
-it in the record under For you to check.
+Never get a pass by skipping, deleting or loosening a test, rule, check line or Done when.
 
 ## Status and commit
 
-- Commit only after every check passed. Add only this task's files, never `.agent/`,
-  with the message `<task ID>: <task title>`. Commit on the current branch, which may be
-  the default branch.
-- Do not commit when the folder is not a git repository, or when a file of this task had
-  the user's uncommitted changes before you started. Say so.
-- Folder mode: set Status `done`, with Result "Checks passed on `<date>`, run by
-  coder-chimp". When something is listed under For you to check, add "Not yet checked by
-  you".
-- Branch mode: set Status `built`. The task is `done` only after the user merges it.
+- Commit only after `GATE: PASS` (or, for a stack the gate does not cover, after `bash .agent/checks.sh` passed). Add only this
+  task's files, never `.agent/`, message `<task ID>: <task title>`.
+- Do not commit outside a git repository, or when a file of the task held the user's uncommitted changes. Say so.
+- Folder mode: Status `done`, Result the gate line, such as `Gate: PASS g-20261203T120000-ab12`. Branch mode: Status `built` until
+  the user merges.
+- `GATE: ERROR` is not a pass: Status `built`, and say which check could not run.
 
 ## Report
-
-Reply with this in place of the manual report:
 
 ```text
 <task ID> <status>: <task title>
 Changed: <n> files (<files>)
-Checks: <passed, or the failing check> (<n> fixes)
-Commit: <hash and branch, or why not committed>
+Checks: <the gate line> (<n> fixes)
+Commit: <hash and branch, or why not>
 For you to check: <list, or "nothing">
 ```

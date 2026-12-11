@@ -47,7 +47,7 @@
               failure). Its output is read for the file and line of a type error, the name of a failing test,
               the place of a lint error.
     ui        React and Next.js only: check_ui.mjs --gate, next to this script: the kit's files unchanged, the dealt tokens, no
-              raw values, and every screen listed in .agent/screens.json on the built app. When the script is not beside the gate
+              raw values, and on the built app every screen listed in .agent/screens.json that changed since it passed. When the script is not beside the gate
               the stage is "unavailable"; when Playwright or a browser is missing it is "error". Neither blocks.
     copy      React and Next.js only: copy_lint.py on the files in .agent/copy/.
     records   task records in .agent/build/<plan>/T-nnn.md and screen reports in .agent/screens/ written since the last pass: one that says "checks passed"
@@ -72,7 +72,7 @@ import { detectStack } from './stacks.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const GATE_DIR = path.join('.agent', 'gate');
-const NEIGHBOURS = ['gate.mjs', 'stacks.mjs', 'check_ui.mjs', 'measure.mjs', 'lib/judge.mjs', 'lib/integrity.mjs', 'lib/screens.mjs', 'copy_lint.py', 'app-copy-rules.md', 'quality-bar.json'];
+const NEIGHBOURS = ['gate.mjs', 'stacks.mjs', 'check_ui.mjs', 'measure.mjs', 'lib/judge.mjs', 'lib/integrity.mjs', 'lib/screens.mjs', 'lib/changed.mjs', 'copy_lint.py', 'app-copy-rules.md', 'quality-bar.json'];
 const DEFAULT_ROUNDS = 3;
 const BUDGET_MS = 570_000; // under the 600 s a Stop hook may take
 const LISTED = 12; // faults listed in one message
@@ -380,7 +380,7 @@ async function evaluate(dir, build, stack) {
     const projectFailed = stages[0].status === 'fail';
     stages.push(projectFailed
       ? { name: 'ui', status: 'skipped', seconds: 0, faults: [], note: 'skipped: the project checks failed' }
-      : await externalStage('ui', dir, 'check_ui.mjs', 'node', ['--gate', '--json', '--project', dir], deadline));
+      : await externalStage('ui', dir, 'check_ui.mjs', 'node', ['--gate', '--changed', '--json', '--project', dir], deadline));
     stages.push(await externalStage('copy', dir, 'copy_lint.py', 'python3', ['--json', '--project', dir], deadline));
   }
   const broke = stages.some(s => s.status === 'error');

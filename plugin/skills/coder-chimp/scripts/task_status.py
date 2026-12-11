@@ -6,15 +6,18 @@ Usage:
     python3 task_status.py check <plan.md> --task T-003 [--records DIR] [--json]
     python3 task_status.py scope <plan.md> --task T-003 --changed FILE [FILE ...]
 
-next   lists the agent tasks that can start now, and the human tasks the plan waits for.
-check  prints READY, or why the task may not start: it is human work, it is done, a task it
-       depends on is not done, or an earlier phase is not finished.
+next   lists the agent tasks that can start now, with the skill that builds each (a screen task is
+       ui-chimp's, the rest are coder-chimp's), and the human tasks the plan waits for.
+check  prints READY, or why coder-chimp may not start the task: it is human work, it is a screen, it
+       is done, a task it depends on is not done, or an earlier phase is not finished.
 scope  lists changed files outside the task's Touches, and fails on any deployment,
        pipeline, infrastructure or secret file, whatever the task says.
 
 Records are one Markdown file per task in --records (default: build/<plan name>/ next to the
 plan), each with a "| Status | ... |" row: done, built, blocked or failed. Only done counts
-as finished; built means the code is written and waits for the user's checks.
+as finished; built means the code is written and waits for the user's checks. A screen task is
+proved by its screen report instead, screens/<name>.md next to the plan: it counts as done when its
+Status is done and it quotes a gate run that passed ("Gate: PASS g-...").
 
 Standard library only. Python 3.8 or newer.
 Exit 0: ready or in scope. Exit 1: not ready or out of scope. Exit 2: bad arguments.
@@ -129,6 +132,29 @@ def statuses(records):
     return found
 
 
+def screen_name(task):
+    m = re.match(r"Screen:\s*`?([a-z0-9-]+)", task["task"])
+    return m.group(1) if m else None
+
+
+def skill_for(task):
+    return "ui-chimp" if task["type"] == "screen" else "coder-chimp"
+
+
+def screen_statuses(tasks, screens):
+    """The screen tasks proved by a screen report."""
+    found = {}
+    for tid, t in tasks.items():
+        name = screen_name(t) if t["type"] == "screen" else None
+        report = screens / f"{name}.md" if name else None
+        if report and report.is_file():
+            text = report.read_text(encoding="utf-8")
+            m = re.search(r"^\|\s*Status\s*\|\s*([\w-]+)", text, re.M | re.I)
+            passed = re.search(r"\bGate:\s*PASS\s+g-[\w-]+", text)
+            found[tid] = "done" if m and m.group(1).lower() == "done" and passed else "built"
+    return found
+
+
 def clean(p):
     p = re.sub(r"\s*\(new\)$", "", p.strip()).replace("\\", "/")
     p = re.sub(r"/?\*.*$", "", p)
@@ -175,7 +201,7 @@ def main():
     plan = Path(args.plan)
     records = Path(args.records) if args.records else plan.parent / "build" / plan.stem
     phases, tasks = load_plan(plan)
-    status = statuses(records)
+    status = {**screen_statuses(tasks, plan.parent / "screens"), **statuses(records)}
     if args.command in ("check", "scope"):
         if not args.task:
             ap.error(f"{args.command} needs --task")
@@ -190,7 +216,7 @@ def main():
                  and all(status.get(d) == "done" for d in t["deps"])
                  and not [b for b in blockers(t["id"], phases, tasks, status) if b.startswith("waiting")]]
         review = sorted(tid for tid, s in status.items() if s == "built")
-        result = {"records": str(records), "ready": ready, "human": human, "built": review,
+        result = {"records": str(records), "ready": ready, "skills": {t: skill_for(tasks[t]) for t in ready}, "human": human, "built": review,
                   "done": sorted(t for t, s in status.items() if s == "done"), "total": len(tasks)}
         if args.json:
             print(json.dumps(result, indent=2))
@@ -198,7 +224,7 @@ def main():
             print(f"Records: {records}")
             print(f"Done: {len(result['done'])} of {len(tasks)}")
             for tid in ready:
-                print(f"READY  {tid}: {tasks[tid]['task']}")
+                print(f"READY  {tid} [{skill_for(tasks[tid])}]: {tasks[tid]['task']}")
             for tid in human:
                 print(f"HUMAN  {tid}: {tasks[tid]['task']} (the user does this, then confirms)")
             for tid in review:
@@ -210,6 +236,8 @@ def main():
     if args.command == "check":
         why = blockers(args.task, phases, tasks, status)
         t = tasks[args.task]
+        if t["type"] == "screen":
+            why.insert(0, f"{args.task} is a screen: ui-chimp builds it, not coder-chimp")
         if args.json:
             print(json.dumps({"task": args.task, "ready": not why, "reasons": why, "touches": t["touches"],
                               "done_when": t["done"]}, indent=2))

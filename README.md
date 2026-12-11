@@ -152,7 +152,7 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 |---|---|---|---|
 | `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Runs the checks and commits each passing task, and stops for your approvals, tasks and merges. Set `Run mode` to `manual` to run the checks and commit yourself | "Run this project" | `.agent/run/<project>.md` and checklists |
 | `ui-chimp` | Builds app screens from the kit in their empty, loading, error and filled states, checks each in a real browser, and does not let itself finish with faults it can fix for three rounds. Needs Playwright with Chromium | "Build the dashboard screen" | Screen code, `.agent/screens/<screen>.md`, screenshots |
-| `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`. By default it runs the script and commits when it passes; in manual mode you run it. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
+| `coder-chimp` | Builds one task that is not a screen: setup, data contract, logic or wire-up. Runs the checks and commits when they pass (or lists them for you), and does not let itself finish with faults it can fix for three rounds. Follows 70 React and Next.js rules | "Build the next task" | Code and tests, `.agent/checks.sh`, a task record |
 
 ### Motion
 
