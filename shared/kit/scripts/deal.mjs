@@ -32,14 +32,14 @@ const RECENT = 12; // deals of the global history that count as recent
 const KEEP = 200;
 
 // ------------------------------------------------------------------------------------------------ data
-function findKit(flag) {
+export function findKit(flag) {
   const candidates = [flag, path.join(HERE, '..'), path.join(HERE, '..', 'assets', 'kit')].filter(Boolean);
   const found = candidates.find(dir => fs.existsSync(path.join(dir, 'kinds.json')) && fs.existsSync(path.join(dir, 'tokens', 'palettes.json')));
   if (!found) throw new Error(`cannot find the kit data (looked in ${candidates.join(', ')})`);
   return found;
 }
 
-function loadData(kit) {
+export function loadData(kit) {
   const read = f => JSON.parse(fs.readFileSync(path.join(kit, f), 'utf8'));
   return {
     kit,

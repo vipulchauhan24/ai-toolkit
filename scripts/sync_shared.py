@@ -71,6 +71,10 @@ SETS = {
         "kit/scripts/specimen.mjs": "scripts/specimen.mjs",
         "kit/specimen/": "assets/specimen/",
     },
+    # showing the dealt looks to a person in a browser, then cleaning up
+    "demo": {
+        "kit/scripts/look-demo.mjs": "scripts/look-demo.mjs",
+    },
     # what an agent reads to build a screen
     "guides": {
         "kit/steps.md": "references/steps.md",
@@ -90,11 +94,11 @@ SKILLS = {
     "orchestrator-chimp": (("gate", "copylint", "checks"), ()),
     "coder-chimp": (("gate", "copylint", "checks"), ()),
     "copywriter-chimp": (("copylint",), ()),
-    "designer-chimp": (("deal", "specimen"), ()),
+    "designer-chimp": (("deal", "specimen", "demo"), ("references/deal-guide.md", "references/design-record-template.md", "scripts/check_design.py")),
     "ui-chimp": (("parts", "checks", "gate", "copylint", "guides"), ()),
 }
 
-ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp")
+ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp")
 
 SKIP = {"__pycache__", "node_modules"}
 

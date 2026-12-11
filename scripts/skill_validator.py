@@ -573,7 +573,9 @@ def validate_skill(skill_dir: Path, known_skills: set) -> SkillResult:
     # orphan files and chained references
     for f in bundled:
         rel = f.relative_to(skill_dir).as_posix()
-        if rel not in mentioned:
+        # a file counts as mentioned when its path is, or when a folder above it is (a folder of copied data is one thing to load)
+        covered = any(rel.startswith(m.rstrip("/") + "/") for m in mentioned if "." not in Path(m).name)
+        if rel not in mentioned and not covered:
             res.add(WARN, "orphan-file", f"'{rel}' is never mentioned in SKILL.md, so the agent will not know to load it", file=rel)
     for f in bundled:
         rel = f.relative_to(skill_dir).as_posix()

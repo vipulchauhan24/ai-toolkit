@@ -34,6 +34,12 @@
       "except": [
         "plugin/skills/resume-chimp/"
       ]
+    },
+    {
+      "pattern": "design_tokens\\.py|design-md-spec\\.md|flavor-guide\\.md|section-guide\\.md|assets/presets",
+      "why": "the designer deals a look from the kit; it has no presets and no design.md format",
+      "enforced": true,
+      "after": "P2-M2"
     }
   ],
   "owners": [

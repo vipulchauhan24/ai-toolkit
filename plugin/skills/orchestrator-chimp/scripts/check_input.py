@@ -6,7 +6,7 @@ Usage:
 
 Checks (errors fail the run, warnings do not):
     - Name and Source are filled; Source text is there when Source is "below"
-    - Profile, Run mode, yes/no fields and Max agents at once have allowed values
+    - Profile, Run mode, Look options (0 to 4), yes/no fields and Max agents at once have allowed values
     - the stages fit together: a review needs the stage it reviews, Build needs a plan or
       Quick tasks, Parallel branches needs a plan, Motion needs Build
 
@@ -29,7 +29,7 @@ PROFILES = {
 YES_NO = ("yes", "no")
 DEFAULTS = {
     "Existing code": "no", "Profile": "standard", "Run mode": "auto", "Parallel branches": "no", "Max agents at once": "2",
-    "Branch prefix": "coder/", "After spec": "yes", "After architecture": "yes", "After plan": "yes",
+    "Branch prefix": "coder/", "After spec": "yes", "After architecture": "yes", "After plan": "yes", "Look options": "3",
 }
 
 
@@ -77,9 +77,10 @@ def main():
     parts = sections(read(args.input))
     errors, warnings = [], []
     fields = dict(DEFAULTS)
-    for name in ("project", "profile", "build", "approvals", "constraints"):
+    for name in ("project", "profile", "look", "build", "approvals", "constraints"):
         if name not in parts:
-            errors.append(f"missing section: ## {name.capitalize()}")
+            if name != "look":  # an older input has no Look section: the default holds
+                errors.append(f"missing section: ## {name.capitalize()}")
             continue
         for c in rows(parts[name]):
             if len(c) >= 2 and c[1]:
@@ -112,6 +113,9 @@ def main():
     if fields["Max agents at once"] not in ("1", "2", "3"):
         errors.append(f"Max agents at once must be 1, 2 or 3, found {fields['Max agents at once']!r}")
 
+    if fields["Look options"] not in ("0", "1", "2", "3", "4"):
+        errors.append(f"Look options must be a whole number from 0 to 4, found {fields['Look options']!r}")
+
     run_mode = fields["Run mode"].lower()
     if run_mode not in ("manual", "auto"):
         errors.append(f"Run mode must be manual or auto, found {fields['Run mode']!r}")
@@ -138,6 +142,7 @@ def main():
         "name": fields.get("Name", ""), "source": fields.get("Source", ""), "kind": fields.get("Kind", ""),
         "existing_code": fields["Existing code"].lower() == "yes", "profile": profile,
         "stages": [s for s in STAGES if s in stages], "skipped": [s for s in STAGES if s not in stages],
+        "look_options": int(fields["Look options"]) if fields["Look options"] in ("0", "1", "2", "3", "4") else 3,
         "run_mode": run_mode, "parallel": parallel, "max_agents": int(fields["Max agents at once"]) if fields["Max agents at once"] in ("1", "2", "3") else 1,
         "default_branch": fields.get("Default branch", ""), "branch_prefix": fields["Branch prefix"],
         "worktree_folder": fields.get("Worktree folder", ""),
@@ -154,6 +159,7 @@ def main():
         for w in warnings:
             print(f"WARN:  {w}")
         print(f"Profile: {profile}")
+        print(f"Look options: {result['look_options']}")
         print(f"Run mode: {run_mode}")
         print(f"Stages: {', '.join(result['stages'])}")
         print(f"Skipped: {', '.join(result['skipped']) or 'none'}")

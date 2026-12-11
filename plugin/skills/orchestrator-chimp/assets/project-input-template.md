@@ -23,6 +23,15 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 > list under Quick tasks, then the review, verify and release checklists. custom: the
 > Stages table below decides. The Stages table is read only for custom.
 
+## Look
+
+| Field | Value | Options |
+| ----- | ----- | ------- |
+| Look options | 3 | 0 to 4. 0: one look is dealt from the kind and the brief and used. 1 to 4: that many looks are dealt and shown to you in your browser, and you pick one |
+
+> Colours, fonts, corner shapes and spacing make a look. With options you see them on a sample screen before any screen is
+> built; with 0 you see the look for the first time on the first built screen.
+
 ## Stages
 
 | Stage | Run | What it does |
