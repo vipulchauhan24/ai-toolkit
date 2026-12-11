@@ -137,11 +137,11 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
-| `spec-chimp` | Writes a specification from a brief, notes or a repository. Unknowns become open questions | "Turn this brief into a spec" | `.agent/<project>-spec.md` |
+| `spec-chimp` | Writes the specification of a SaaS web application from a brief, notes or a repository: requirements, screens, data and technical choices. Unknowns become open questions | "Turn this brief into a spec" | `.agent/<project>-spec.md` |
 | `architect-chimp` | Designs services, diagrams, data flows and the code pattern. Never touches the cloud | "Design the architecture" | `.agent/<project>-architecture.md` |
-| `planner-chimp` | Splits a spec into decisions, phases and tasks. Deployment and cloud work is always yours | "Break this spec into phases" | `.agent/<project>-plan.md` |
+| `planner-chimp` | Maps the screens, then splits the work into phases and tasks (data contract, screen, logic, wire-up). Deployment and cloud work is always yours | "Break this spec into phases" | `.agent/screen-map.md`, `.agent/<project>-plan.md` |
 | `designer-chimp` | Deals the look of an app (colours, typefaces, corners, density, layout) from its kind and brief, shows 1 to 4 options in your browser if you want to see them, applies your pick and records it | "Pick colours and fonts for my app" | `styles/kit/tokens.css`, `.agent/DESIGN.md` |
-| `copywriter-chimp` | Writes copy for sites and apps, using only the facts you give | "Write the copy for my landing page" | Chat reply or `.agent/<product>-copy.md` |
+| `copywriter-chimp` | Writes the words of an application's screens, one name for one thing, using only the facts you give | "Write the copy for the app" | `.agent/copy/` |
 | `reviewer-chimp` | Finds gaps in specs, skill files and articles (`.md`, `.txt`, `.pdf`, `.docx`) | "What is missing from this spec?" | `.agent/<name>.review.md` |
 | `trimmer-chimp` | Cuts filler from `.md` and `.txt` files without changing the meaning | "Tighten this" | A trimmed copy and a changes table in `.agent/` |
 | `markdown-chimp` | Formats Markdown to the Google style guide without changing the wording | "Format this markdown" | The file, edited in place |
