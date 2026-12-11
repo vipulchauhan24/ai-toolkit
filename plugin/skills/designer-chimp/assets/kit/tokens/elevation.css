@@ -1,0 +1,25 @@
+/*
+  Elevation. Panels sit on the ground and are separated by a 1px border or one tone step, never by a shadow.
+  A shadow is for what floats.
+
+    flat      nothing: panels, rows, the page
+    raised    a hairline lift under a resting control (under 8% black)
+    floating  a menu, a popover, a select list, a tooltip
+    overlay   a dialog or a sheet, over its scrim
+
+  Gives Tailwind utilities: shadow-flat, shadow-raised, shadow-floating, shadow-overlay (the default scale is off).
+*/
+@theme static {
+  --shadow-*: initial;
+  --shadow-flat: none;
+  --shadow-raised: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-floating: 0 8px 24px -4px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06);
+  --shadow-overlay: 0 16px 48px -8px rgb(0 0 0 / 0.22), 0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+/* On a dark ground a black shadow barely shows: it is stronger, and the surface step does the rest. */
+:root[data-theme="dark"] {
+  --shadow-raised: none;
+  --shadow-floating: 0 8px 24px -4px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0 16px 48px -8px rgb(0 0 0 / 0.7), 0 4px 12px rgb(0 0 0 / 0.4);
+}

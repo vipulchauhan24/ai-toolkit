@@ -140,7 +140,7 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 | `spec-chimp` | Writes a specification from a brief, notes or a repository. Unknowns become open questions | "Turn this brief into a spec" | `.agent/<project>-spec.md` |
 | `architect-chimp` | Designs services, diagrams, data flows and the code pattern. Never touches the cloud | "Design the architecture" | `.agent/<project>-architecture.md` |
 | `planner-chimp` | Splits a spec into decisions, phases and tasks. Deployment and cloud work is always yours | "Break this spec into phases" | `.agent/<project>-plan.md` |
-| `designer-chimp` | Writes a `DESIGN.md` with design tokens and rules that coding agents can follow | "Create a design.md for this project" | `.agent/DESIGN.md` |
+| `designer-chimp` | Deals the look of an app (colours, typefaces, corners, density, layout) from its kind and brief, shows 1 to 4 options in your browser if you want to see them, applies your pick and records it | "Pick colours and fonts for my app" | `styles/kit/tokens.css`, `.agent/DESIGN.md` |
 | `copywriter-chimp` | Writes copy for sites and apps, using only the facts you give | "Write the copy for my landing page" | Chat reply or `.agent/<product>-copy.md` |
 | `reviewer-chimp` | Finds gaps in specs, skill files and articles (`.md`, `.txt`, `.pdf`, `.docx`) | "What is missing from this spec?" | `.agent/<name>.review.md` |
 | `trimmer-chimp` | Cuts filler from `.md` and `.txt` files without changing the meaning | "Tighten this" | A trimmed copy and a changes table in `.agent/` |
@@ -254,7 +254,7 @@ the plan gives to you.
 Deployment and cloud tasks in the plan are yours, including any the plan needs
 before the build ends.
 
-`designer-chimp` saves to `.agent/DESIGN.md`, which no tool reads on its own.
+`designer-chimp` saves to `.agent/DESIGN.md`; the motion skills read its "Motion level" line, and `styles/kit/tokens.css` holds the look itself.
 Before you build, tell your agent to read it, for example in `CLAUDE.md`.
 
 ## Run the whole flow

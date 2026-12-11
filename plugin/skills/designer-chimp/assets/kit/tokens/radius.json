@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sets": [
+    {
+      "id": "sharp",
+      "panel": 4,
+      "control": 4,
+      "field": 4,
+      "chip": 3
+    },
+    {
+      "id": "soft",
+      "panel": 8,
+      "control": 6,
+      "field": 6,
+      "chip": 4
+    },
+    {
+      "id": "round",
+      "panel": 20,
+      "control": 999,
+      "field": 12,
+      "chip": 999
+    }
+  ]
+}

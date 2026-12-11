@@ -1,0 +1,30 @@
+/*
+  Density: comfortable is the default; compact tightens the same sizes. Three settings move together: control height,
+  row pitch and padding. Set data-density="compact" on <html> for a whole product, or on one area (a table).
+
+  Components use these through arbitrary values: h-(--control-h-md), gap-(--gap), p-(--card-pad).
+  The dealt look may start the product in compact (tokens.css repeats the compact block under :root).
+*/
+:root {
+  --control-h-sm: 1.75rem; /* 28 */
+  --control-h-md: 2.125rem; /* 34: the median control of real app screens */
+  --control-h-lg: 2.5rem; /* 40 */
+  --row-h: 3rem; /* 48: a table or list row */
+  --nav-row-h: 2rem; /* 32: a sidebar item (34 pitch) */
+  --page-pad: 1.5rem; /* 24: canvas gutter */
+  --gap: 1rem; /* 16: the one gap between panels */
+  --card-pad: 1.25rem; /* 20 */
+  --section-gap: 2rem; /* 32 */
+}
+
+[data-density="compact"] {
+  --control-h-sm: 1.625rem; /* 26 */
+  --control-h-md: 1.875rem; /* 30 */
+  --control-h-lg: 2.25rem; /* 36 */
+  --row-h: 2.375rem; /* 38 */
+  --nav-row-h: 1.75rem; /* 28 */
+  --page-pad: 1rem; /* 16 */
+  --gap: 0.75rem; /* 12 */
+  --card-pad: 1rem; /* 16 */
+  --section-gap: 1.5rem; /* 24 */
+}

@@ -1,0 +1,20 @@
+/*
+  Layers: what sits over what. A higher layer is always over a lower one, so no component picks its own z-index.
+  Use them as z-(--layer-popover).
+
+    sticky   a sticky header, a pane header, a bulk action bar
+    popover  a menu, a select list, a combobox list, a date picker
+    overlay  the scrim behind a dialog or a sheet
+    dialog   a dialog, a confirm dialog, a side sheet
+    toast    a toast
+    tooltip  a tooltip, always on top
+*/
+:root {
+  --layer-base: 0;
+  --layer-sticky: 10;
+  --layer-popover: 30;
+  --layer-overlay: 40;
+  --layer-dialog: 50;
+  --layer-toast: 60;
+  --layer-tooltip: 70;
+}
