@@ -45,7 +45,7 @@ The kind decides which styles are offered (a kind offers two or three) and which
 ## Choosing the screens
 
 `--screens` takes names from this list: `overview`, `analytics`, `list`, `detail`, `settings`, `wallet`, `builder`, `inbox`, `home`,
-`report`. Map each screen of the screen map to the nearest one: a table of drafts is `list`, an editor with files and a canvas is
+`report`. Pass the Kind column of `.agent/screen-map.md`, leaving out kinds not in this list. Without a map, map each screen to the nearest one: a table of drafts is `list`, an editor with files and a canvas is
 `builder`, one record's page is `detail`, a page of switches and keys is `settings`. Name at most five. With none, the kind's own
 screens are used.
 

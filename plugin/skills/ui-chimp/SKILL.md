@@ -45,7 +45,7 @@ browser before calling it done.
 
 | Input | Required | Notes |
 |---|---|---|
-| The screen | Yes | Its name, its one question, its kind and its states. From the screen map when there is one |
+| The screen | Yes | Its name, route, one question, kind, shell and states: its row of `.agent/screen-map.md`, when there is one |
 | A dealt look | Yes | `styles/kit/tokens.css` and `.agent/DESIGN.md`. Without them, stop and ask for designer-chimp |
 | Data contract and sample data | No | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`. Without them, write them from the request |
 | Copy | No | `.agent/copy/`. Without it, write the strings in the same table shape, so the copy check reads them |

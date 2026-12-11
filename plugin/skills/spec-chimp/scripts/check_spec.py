@@ -7,12 +7,11 @@ Usage:
 Checks (errors fail the run, warnings do not):
     - every heading of the template is present, and none is empty
     - no HTML comment and no <placeholder> is left
-    - every "Undecided" points at a question row (Q-n) in section 9.1
+    - every "Undecided" points at a question row (Q-n) in section 9
     - every Q-n, FR-n, NFR-n, G-n, EC-n and R-n that is used is defined, and none is defined twice
     - every functional requirement has a priority and acceptance criteria
     - every non-functional requirement has a target
-    - every risk row's RPN equals severity x occurrence x detection difficulty
-    - every section 4.3 block is either filled or marked "Not applicable"
+    - every screen is listed once and asks one question
 
 Standard library only. Python 3.8 or newer.
 Exit 0: no errors. Exit 1: errors found. Exit 2: bad arguments or unreadable file.
@@ -129,7 +128,7 @@ def main():
             err(s["line"], f"empty section: {s['title']}")
 
     # 2. Comments, placeholders, bare Undecided, Not applicable without a reason.
-    open_q = find(spec, "9.1")
+    open_q = find(spec, "9. open")
     q_range = set()
     if open_q:
         q_range = {no for no, _ in open_q["body"]}
@@ -147,7 +146,7 @@ def main():
         if no in q_range:
             continue
         if UNDECIDED_RE.search(plain):
-            err(no, 'bare "Undecided": write it as "Undecided (Q-n)" and add row Q-n to 9.1')
+            err(no, 'bare "Undecided": write it as "Undecided (Q-n)" and add row Q-n to section 9')
         if NA_NO_REASON_RE.search(plain):
             warn(no, '"Not applicable" without a reason: write "Not applicable: <reason>"')
 
@@ -193,8 +192,6 @@ def main():
                 err(no, f"{c[0]}: acceptance criteria are empty")
             elif not re.search(r"\b(given|then|when|shall|within|under|at least|at most|exactly|returns?)\b|\d|undecided", c[3], re.I):
                 warn(no, f"{c[0]}: acceptance criteria may not be testable")
-    else:
-        pass
 
     # 5. Non-functional requirements.
     nfr = find(spec, "3.2")
@@ -210,54 +207,47 @@ def main():
             elif not c[3].strip():
                 err(no, f"{c[0]}: target is empty (write a number, or Not applicable: <reason>)")
 
-    # 6. Risk register arithmetic.
-    risk = find(spec, "6.1")
-    risk_count = 0
-    if risk:
-        _, rows = table_rows(risk)
+    # 6. The screens: each has a name of its own and one question.
+    screens = find(spec, "4. screens")
+    screen_count, names = 0, {}
+    if screens:
+        _, rows = table_rows(screens)
         for no, c in rows:
-            if not c or not c[0].startswith("R-") or len(c) < 8:
+            if len(c) < 6:
+                err(no, f"screen row has {len(c)} columns, expected 6")
                 continue
-            risk_count += 1
-            try:
-                s_, o_, d_, rpn = (int(c[i]) for i in (4, 5, 6, 7))
-            except ValueError:
-                err(no, f"{c[0]}: severity, occurrence, detection and RPN must be whole numbers")
-                continue
-            if not all(1 <= v <= 10 for v in (s_, o_, d_)):
-                err(no, f"{c[0]}: scores must be 1 to 10")
-            if s_ * o_ * d_ != rpn:
-                err(no, f"{c[0]}: RPN is {rpn}, but {s_} x {o_} x {d_} = {s_ * o_ * d_}")
+            screen_count += 1
+            name = c[0].strip().lower()
+            if name in names:
+                err(no, f"screen {c[0]!r} is listed twice (first on line {names[name]})")
+            names[name] = no
+            if not c[1] or c[1].lower().startswith("not applicable"):
+                err(no, f"screen {c[0]!r}: needs the one question it answers")
+            elif c[1].count("?") > 1:
+                err(no, f"screen {c[0]!r}: asks more than one question; split the screen or choose")
+            elif not c[1].rstrip().endswith("?") and not c[1].lower().startswith("undecided"):
+                warn(no, f"screen {c[0]!r}: write its one question as a question")
+        if not screen_count:
+            err(screens["line"], "no screen is listed: an application has screens")
 
-    # 7. Section 4.3 blocks.
-    blocks = [s for s in spec if re.match(r"[a-i]\. ", norm(s["title"])) and s["level"] == 4]
-    filled = 0
-    for b in blocks:
-        body = " ".join(l for _, l in b["body"] if l.strip())
-        if re.match(r"\s*not applicable", body, re.I):
-            continue
-        filled += 1
-    if blocks and filled == 0:
-        warn(blocks[0]["line"], "every 4.3 block is Not applicable: confirm the project type")
-
-    # 8. Open questions table.
-    q_rows = 0
+    # 7. Open questions table.
+    open_rows = 0
     if open_q:
         _, rows = table_rows(open_q)
         for no, c in rows:
             if c and c[0].startswith("Q-"):
-                q_rows += 1
-                if len(c) < 6 or any(not x for x in c[1:6]):
-                    err(no, f"{c[0]}: question, options, decider, needed by and fallback must all be filled")
+                if c[1].strip().lower() == "none":
+                    continue
+                open_rows += 1
+                if len(c) < 5 or any(not x for x in c[1:5]):
+                    err(no, f"{c[0]}: question, options, decider and fallback must all be filled")
 
     na_count = len(re.findall(r"Not applicable", spec_text, re.I))
     for line in errors + warnings:
         print(line)
     print(
-        f"SUMMARY: {len(errors)} errors, {len(warnings)} warnings | "
-        f"{fr_count} functional requirements, {nfr_count} non-functional rows, "
-        f"{risk_count} risks, {q_rows} open questions, "
-        f"{filled} of {len(blocks)} project-type blocks filled, {na_count} Not applicable lines"
+        f"SUMMARY: {len(errors)} errors, {len(warnings)} warnings | {fr_count} functional requirements, "
+        f"{nfr_count} non-functional rows, {screen_count} screens, {open_rows} open questions, {na_count} Not applicable lines"
     )
     if errors:
         sys.exit(1)

@@ -94,12 +94,12 @@ SKILLS = {
     # waiting to be rewritten; each joins ACTIVE in its own milestone
     "orchestrator-chimp": (("gate", "copylint", "checks"), ()),
     "coder-chimp": (("gate", "copylint", "checks"), ()),
-    "copywriter-chimp": (("copylint",), ()),
+    "copywriter-chimp": (("copylint",), ("references/terms-template.md", "references/screen-copy-template.md")),
     "designer-chimp": (("deal", "specimen", "demo"), ("references/deal-guide.md", "references/design-record-template.md", "scripts/check_design.py")),
     "ui-chimp": (("parts", "checks", "gate", "copylint", "guides"), ("references/screen-report-template.md",)),
 }
 
-ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp")
+ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp", "copywriter-chimp")
 
 SKIP = {"__pycache__", "node_modules"}
 

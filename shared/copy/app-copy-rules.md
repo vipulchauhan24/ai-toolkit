@@ -72,3 +72,5 @@ names that are written as they are (a product's name keeps its capitals).
 | `loading-text` | WARN | A loading string such as "Please wait" | A skeleton in the final layout needs no words |
 | `term-synonym` | FAIL | A word the terms file lists under "Instead of" | The term |
 | `generic-noun` | WARN | Item, record, entry, element, stuff, thing, unless the terms file defines it | The product's own word: draft, skill, workflow |
+| `map-screen` | FAIL, WARN | With `--map`: a screen of the screen map has no copy file; a copy file that is no screen of the map (WARN) | One file for each screen, named as the map names it |
+| `map-state` | FAIL | With `--map`: the map lists an empty or error state and the file has no words for it | Write what that state says |

@@ -9,7 +9,7 @@
     {
       "pattern": "check_copy\\.py",
       "why": "replaced by copy_lint.py",
-      "enforced": false,
+      "enforced": true,
       "after": "P2-M4"
     },
     {
@@ -29,7 +29,7 @@
     {
       "pattern": "human-writing\\.md|style-profiles\\.md|surface-rules\\.md",
       "why": "copywriter-chimp writes application copy only",
-      "enforced": false,
+      "enforced": true,
       "after": "P2-M4",
       "except": [
         "plugin/skills/resume-chimp/"

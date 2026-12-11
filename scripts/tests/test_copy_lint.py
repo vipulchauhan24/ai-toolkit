@@ -210,7 +210,7 @@ class Rules(unittest.TestCase):
         self.assertTrue(used <= set(copy_lint.RULES), used - set(copy_lint.RULES))
 
     def test_every_rule_has_a_planted_string_in_these_tests(self):
-        covered = {rule for rule, _, _ in EachRule.planted} | {"exclamation", "no-title", "no-empty-state", "no-error-state", "no-terms", "format"}
+        covered = {rule for rule, _, _ in EachRule.planted} | {"exclamation", "no-title", "no-empty-state", "no-error-state", "no-terms", "format", "map-screen", "map-state"}  # the map rules: test_copywriter.py
         self.assertEqual(set(copy_lint.RULES) - covered, set())
 
 

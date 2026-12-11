@@ -9,7 +9,7 @@ they are: a kit file is never edited in a project (section 5 says what to do whe
 
 ## 1. What you need before the first screen
 
-*   **The screen's entry** from the screen map: its name, its one question, the kind of product, its shell and pattern,
+*   **The screen's entry** from the screen map (`.agent/screen-map.md`): its name, its one question, the kind of product, its shell and pattern,
     and its states. If the one question is not written down, stop and write it.
 *   **The data contract and sample data**: `lib/contracts/<screen>.ts` holds the types; `lib/contracts/<screen>.sample.ts`
     holds the data for the four states, `empty`, `loading`, `error` and `filled`. The data is real-looking, in order, and

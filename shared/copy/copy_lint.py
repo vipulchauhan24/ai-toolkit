@@ -2,7 +2,7 @@
 """Check the copy of an application screen against app-copy-rules.md.
 
 Usage:
-    python3 copy_lint.py <copy file or folder> [...] [--terms terms.md] [--json]
+    python3 copy_lint.py <copy file or folder> [...] [--terms terms.md] [--map screen-map.md] [--json]
     python3 copy_lint.py --project <dir> [--json]       the files in <dir>/.agent/copy/
 
 A copy file is a markdown table of every string a screen can show: State, Where, Kind, Text (the shape is in
@@ -31,7 +31,7 @@ RULES = (
     "format", "empty-text", "no-title", "no-empty-state", "no-error-state", "no-terms", "placeholder-text", "emoji", "greeting", "interjection",
     "exclamation", "model-phrase", "soft-model-phrase", "filler", "em-dash", "not-just", "all-caps", "title-case", "punctuation", "length",
     "generic-button", "weak-button", "button-verb", "button-object", "error-vague", "error-short", "error-no-next-step", "blame", "empty-vague",
-    "empty-no-next-step", "loading-text", "term-synonym", "generic-noun",
+    "empty-no-next-step", "loading-text", "term-synonym", "generic-noun", "map-screen", "map-state",
 )
 PHRASES = ("title", "button", "link", "label", "placeholder", "tooltip")  # strings that are phrases, not sentences
 
@@ -251,6 +251,44 @@ def lint_file(path, terms, have_terms):
     return found
 
 
+def read_map(path):
+    """{screen name: its states} from a screen map's table (columns Screen and States, among others)."""
+    screens, header = {}, None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        cells = split_row(line)
+        if cells is None:
+            header = None
+        elif header is None:
+            header = [c.lower() for c in cells]
+        elif "screen" in header and "states" in header and not all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+            row = dict(zip(header, cells))
+            screens[row.get("screen", "").strip("`")] = [s.strip() for s in row.get("states", "").split(",")]
+    return screens
+
+
+def against_map(map_path, files):
+    """Every screen of the map has its copy file, with words for its empty and error states."""
+    screens = read_map(map_path)
+    found = []
+    add = lambda file, rule, level, message: found.append({"file": str(file), "line": 1, "where": "the screen", "text": "", "rule": rule, "level": level, "message": message})
+    by_name = {f.stem: f for f in files}
+    if not screens:
+        add(map_path, "map-screen", "FAIL", "lists no screen")
+    for name, states in screens.items():
+        file = by_name.get(name)
+        if not file:
+            add(map_path, "map-screen", "FAIL", f'has the screen "{name}", which has no copy file {name}.md')
+            continue
+        rows, _ = read_copy(file)
+        for state in ("empty", "error"):
+            if state in states and not any(state in (r["state"], r["kind"]) for r in rows):
+                add(file, "map-state", "FAIL", f"has no words for the {state} state, which the screen map lists")
+    for name, file in by_name.items():
+        if screens and name not in screens:
+            add(file, "map-screen", "WARN", "is not a screen of the screen map")
+    return found
+
+
 def collect(paths):
     files = []
     for p in paths:
@@ -269,6 +307,7 @@ def main(argv=None):
     ap.add_argument("paths", nargs="*", help="copy files, or folders of them")
     ap.add_argument("--project", help="check the copy of a project: every file in <project>/.agent/copy/ (nothing there is not a fault)")
     ap.add_argument("--terms", help="the terms file (default: terms.md beside the first copy file)")
+    ap.add_argument("--map", help="a screen map: every screen in it has a copy file with words for its states")
     ap.add_argument("--json", action="store_true", help="print the findings as JSON")
     args = ap.parse_args(argv)
     if args.project:
@@ -292,6 +331,8 @@ def main(argv=None):
     try:
         terms = read_terms(terms_path) if have_terms else ({}, set(), [])
         found = [f for file in files for f in lint_file(file, terms, have_terms)]
+        if args.map:
+            found += against_map(Path(args.map), files)
     except (OSError, UnicodeDecodeError) as error:
         print(f"copy_lint: {error}", file=sys.stderr)
         return 2
