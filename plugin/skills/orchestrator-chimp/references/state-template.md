@@ -6,6 +6,7 @@
 | Profile | standard |
 | Mode | branch, from main / folder |
 | Run mode | manual / auto |
+| Look options | 3 |
 | First screen | not built / waiting for you / approved YYYY-MM-DD |
 | Started | YYYY-MM-DD |
 | Updated | YYYY-MM-DD |
@@ -17,14 +18,14 @@ Status is one of: pending, running, waiting for you, done, skipped.
 | Stage | Status | Output | Approved | Note |
 | ----- | ------ | ------ | -------- | ---- |
 | Spec | done | .agent/shop-spec.md | 2026-11-28 | - |
-| Architecture | skipped | - | - | profile standard |
+| Motion | skipped | - | - | the kit's movement is enough |
 
 ## Build
 
-| Wave | Task | Owner | Branch | Status |
-| ---- | ---- | ----- | ------ | ------ |
-| 1 | T-001 | agent | coder/T-001 | built, waiting for merge |
-| 1 | T-002 | human | - | waiting for you |
+| Wave | Task | Type | Skill | Branch | Status |
+| ---- | ---- | ---- | ----- | ------ | ------ |
+| 1 | T-001 | contract | coder-chimp | - | done |
+| 2 | T-002 | screen | ui-chimp | - | waiting for you |
 
 ## Waiting for you
 

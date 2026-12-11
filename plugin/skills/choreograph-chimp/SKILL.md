@@ -2,14 +2,13 @@
 name: choreograph-chimp
 description: >-
   Plans and writes the motion for several elements that move on the same event
-  in a React, Next.js (App Router), Base UI and Tailwind CSS v4 project: a hero
-  entrance, section reveals on scroll, a grid or list stagger, list items added
+  in a React, Next.js (App Router), Base UI and Tailwind CSS v4 project: a grid
+  or list stagger, list items added
   and removed, a view swapping inside a container, and the steps of a flow. It
   gives each element a role, chooses how each pair relates, writes a timeline
   table and checks it against the motion level before any code, then implements
-  it in CSS and proves it with a check script. Use when the user says "animate
-  the hero", "stagger these cards", "reveal sections as I scroll", "make the
-  list animate when items are added", "choreograph the page load" or "make the
+  it in CSS and proves it with a check script. Use when the user says "stagger
+  these cards", "make the list animate when items are added", "choreograph the page load" or "make the
   page load feel designed". Not for one element's own easing, duration or origin
   (use animate-chimp), not for reviewing motion (use review-animations-chimp).
 license: MIT
@@ -27,8 +26,6 @@ Coordinates motion across a group: which element leads, which follows, who stays
 
 ## When to use
 
-- A page or section should enter on load: a hero with a heading, text, buttons and an image.
-- Sections below the fold should appear as the reader scrolls to them.
 - A grid or list of cards should enter together.
 - Items are added to or removed from a list, or two views swap inside one container.
 - A multi-step flow moves forward and back.
@@ -52,7 +49,7 @@ Coordinates motion across a group: which element leads, which follows, who stays
 
 - **Read the rules first.** Load [rules.md](references/rules.md), [levels.md](references/levels.md) and [tokens.md](references/tokens.md). Q7 and S7 matter most here.
 - **Timeline before code.** The table in Step 4 is written, and checked against the level, before any file changes.
-- **The first viewport's main heading is never at opacity 0.** It moves with `animate-rise` or not at all (Q7). Other above-the-fold text may start hidden only when a CSS animation on the same element brings it in.
+- **The first viewport's main heading is never at opacity 0** (Q7). Other above-the-fold text may start hidden only when a CSS animation on the same element brings it in.
 - **One entrance per container.** Never animate a parent and stagger its children together.
 - **A return is not a first visit.** With `cacheComponents: true` in `next.config`, a load entrance replays when the reader comes back to the page. Use the once-per-document wrapper in [references/patterns.md](references/patterns.md#once-per-document-load); a client wrapper that only switches animation off is allowed by Q11.
 - **Never stagger keyboard-triggered or high-frequency UI**: menus, tabs, lists the user works in all day.
@@ -88,11 +85,11 @@ Apply the gate from [rules.md](references/rules.md) (S1, S2) to the whole group.
 
 ### Step 4: Write the timeline and check it
 
-Read the pattern for the case in [references/patterns.md](references/patterns.md) (hero entrance, section reveal, grid stagger, list add and remove, view swap, steps). Write the timeline table from the end of that file in your working notes, then check it against the level:
+Read the pattern for the case in [references/patterns.md](references/patterns.md) (grid stagger, list add and remove, view swap, steps). Write the timeline table from the end of that file in your working notes, then check it against the level:
 
 - [ ] Every duration is at most the level's longest duration; an exit is no longer than its entrance, and shorter where the pattern shortens it.
-- [ ] List and grid items: the gap is within the level's stagger range. A hero uses the `--motion-delay-hero-*` tokens, which shrink, and the range check does not apply to it.
-- [ ] Every Movement cell is a token and at most the level's item travel. At calm, entrances are fade only and the hero has no delays; the grid stagger keeps the 30ms step; list add and remove drop the translate.
+- [ ] List and grid items: the gap is within the level's stagger range.
+- [ ] Every Movement cell is a token and at most the level's item travel. At calm, entrances are fade only; the grid stagger keeps the 30ms step; list add and remove drop the translate.
 - [ ] No spring, parallax, text effect, view transition or hover scale beyond what the level allows.
 - [ ] One entrance per container; exits go together.
 - [ ] The main heading is never at opacity 0; other first-viewport text starts hidden only with a CSS animation on the same element; every effect ends visible when its animation is off (Q7, Q15).
@@ -106,10 +103,9 @@ If a line fails, change the plan before writing code. Over budget needs the user
 Implement in CSS, in this order of preference:
 
 1. Time-based entrances: the shared keyframes and `animate-*` classes from the patterns file, with a per-item `--i` for stagger.
-2. Scroll reveals: `animation-timeline: view()` inside `@supports`, with the content visible without it.
-3. An `IntersectionObserver` client wrapper only where CSS cannot do it. Keep it small, and keep the content visible by default: script adds the hidden state, and a `<noscript>` rule or the reduced-motion branch leaves it shown.
+2. An `IntersectionObserver` client wrapper only where CSS cannot do it. Keep it small, and keep the content visible by default: script adds the hidden state, and a `<noscript>` rule or the reduced-motion branch leaves it shown.
 
-Add the shared CSS from the patterns file to `app/globals.css` once, under the marker `/* motion keyframes v1 */` (replace an older one). Leave out the `.reveal` block at calm. Keep components on the server; put `'use client'` only on a small wrapper that needs state, a handler or a browser API. Edit the listed elements only.
+Add the shared CSS from the patterns file to `app/globals.css` once, under the marker `/* motion keyframes v1 */` (replace an older one). Keep components on the server; put `'use client'` only on a small wrapper that needs state, a handler or a browser API. Edit the listed elements only.
 
 ### Step 6: Check
 
@@ -136,36 +132,35 @@ Edited components, an updated `app/globals.css` (the shared keyframes, once), an
 
 ## Examples
 
-### Example 1: the portfolio hero
+### Example 1: cards on an overview
 
-**User says:** "animate the hero on the home page"
+**User says:** "stagger the summary cards on the overview"
 
 **Actions:**
-1. Step 2: heading, intro line, two buttons, portrait, header.
-2. Step 3: heading lead, intro and buttons support, portrait decoration, header static. Relations: overlap, then together.
-3. Step 4: timeline 0, 120, 200, 0 ms, durations 600, 600, 600, 200 ms, total 800 ms; fits expressive; nothing hidden in the server HTML.
-4. Step 5: `animate-rise` on the heading, `animate-rise-in` with `delay-hero-support` and `delay-hero-action` on the rest.
+1. Step 2: three cards and the page title.
+2. Step 3: the first card leads, the others follow, the title is static. Relation: overlap.
+3. Step 4: timeline 0, 50, 100 ms; at calm they fade only, with a 30ms step.
+4. Step 5: `stagger-item animate-fade-in` with `--i` on each card.
 5. Step 6: `check_motion.py` prints `OK`.
 
-**Result:** a server-rendered hero with no JavaScript, and a reply that says to view source and see the heading text.
+**Result:** server-rendered cards with no JavaScript, and a reply that says what to check by eye.
 
-### Example 2: below-the-fold project cards
+### Example 2: a screen seen all day
 
-**User says:** "stagger the project cards"
+**User says:** "animate the rows of the payments table when the page loads"
 
 **Actions:**
-1. The cards are below the first viewport. A time-based stagger would finish before anyone scrolls there.
-2. Use pattern 2: each card gets `reveal`, so each enters when it arrives. That is one scroll-linked effect, the expressive budget.
-3. Reply explains why there are no delays, and that without scroll-driven animation the cards are simply visible.
+1. Step 3: the gate (S1): the table is used all day, so an entrance costs more than it gives.
+2. Reply says so, and offers motion for rows that are added or removed instead (pattern 2).
 
-**Result:** natural stagger from the scroll, fully visible without support.
+**Result:** no motion added, with the reason.
 
 ### Example 3: a list a user edits
 
 **User says:** "make the tags animate when I add and remove them"
 
 **Actions:**
-1. Pattern 4: `starting:` classes for adding; a small client component marks an item removing and unmounts on `transitionend`.
+1. Pattern 2: `starting:` classes for adding; a small client component marks an item removing and unmounts on `transitionend`.
 2. Reply notes that siblings close the gap at once, and why.
 
 **Result:** items fade and shift in and out; the reflow is not animated, and the reply says so.
@@ -180,26 +175,14 @@ Edited components, an updated `app/globals.css` (the shared keyframes, once), an
 | [assets/tokens.css](assets/tokens.css) | The token block, to install or compare |
 | [scripts/check_motion.py](scripts/check_motion.py) | The check step |
 | [references/NOTICE.md](references/NOTICE.md) | Only if asked where the rules come from |
-| [references/patterns.md](references/patterns.md) | Always at Step 4: the shared CSS, the six patterns, and the timeline table |
+| [references/patterns.md](references/patterns.md) | Always at Step 4: the shared CSS, the four patterns, and the timeline table |
 
 ## Troubleshooting
 
-**Error:** `check_motion.py` prints `M013` on the hero heading.
+**Error:** `check_motion.py` prints `M013` on a heading.
 **Cause:** the heading has `opacity-0` or `invisible` and no CSS animation, or `motion-reduce:animate-none` turns the animation off.
-**Solution:** use `animate-rise` (movement only), or give the reduced branch a visible state.
-
-**Error:** `M012` says there are too many scroll-linked effects.
-**Cause:** more `animation-timeline` declarations than the level allows, or several routes scanned at once.
-**Solution:** merge the reveals into one `.reveal` rule, scan one route at a time, or drop an effect. Over budget needs the user's say-so.
+**Solution:** do not hide a heading before it enters, or give the reduced branch a visible state.
 
 **Error:** the staggered cards all appear at once.
 **Cause:** `--i` is missing on the items, or `.stagger-item` is not in `app/globals.css`.
 **Solution:** add the shared CSS from the patterns file and set `style={{ '--i': i }}` on each item.
-
-**Error:** content below the fold is invisible in an older browser.
-**Cause:** the `reveal` rule is outside `@supports (animation-timeline: view())`.
-**Solution:** wrap it, so the content is visible where the feature is missing.
-
-**Error:** `python3` is not found.
-**Cause:** Python is not installed or is called `py` (Windows).
-**Solution:** try `py -3`. With none, stop and ask the user to set up Python 3.8 or newer (setup-chimp, if available, has the steps).

@@ -38,7 +38,9 @@ For each agent task, up to Max agents at once at a time:
 git worktree add -b coder/T-003 ../shop-worktrees/T-003 main
 ```
 
-4. Run coder-chimp in branch mode with: the plan path in the main folder, the task ID,
+4. Copy `.agent/screens.json`, `.agent/copy/`, `.agent/screen-map.md` and `.agent/DESIGN.md`, those that exist, into the
+   worktree's `.agent/`, and install the project's packages in the worktree from its lockfile (auto mode).
+5. Run the task's skill (coder-chimp, or ui-chimp for a `screen` task) in branch mode with: the plan path in the main folder, the task ID,
    the worktree folder as Project, the branch, the default branch, and the records folder
    `<main folder>/.agent/build/<plan name>/`.
    - **One agent task in the wave:** run it in this session with the Skill tool.
@@ -46,6 +48,9 @@ git worktree add -b coder/T-003 ../shop-worktrees/T-003 main
      `ai-toolkit:runner-chimp`, with a prompt of `Skill`, `Task`, `Inputs` and
      `Project`), all in the same message, so they run at the same time. If runner-chimp
      is not available, run the tasks in this session one at a time.
+
+The finish gate is armed in each worktree by the skill that builds there, never in the main folder: the main folder does not
+hold the task's changes. Each record or screen report quotes the gate run of its worktree.
 
 Human tasks in the wave are shown to the user with their Human steps at the same time.
 
@@ -55,7 +60,8 @@ For a helper, record its agent ID, tokens, tool uses and `Reads`. On `NEEDS_INPU
 the user and send the answers to the same agent with SendMessage. On `BLOCKED` or
 `FAILED`, act as for a stage. A failed step in its branch goes back to the same agent.
 
-For each `built` task, coder-chimp has committed on its branch. In auto mode it
+For each screen task, copy its report to the main folder's `.agent/screens/` and add its entry to the main
+`.agent/screens.json`. For each `built` task, coder-chimp or ui-chimp has committed on its branch. In auto mode it
 committed only after the checks passed; a `failed` task has no commit. Then:
 
 ```bash

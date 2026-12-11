@@ -7,8 +7,8 @@ Usage:
 Checks (errors fail the run, warnings do not):
     - Name and Source are filled; Source text is there when Source is "below"
     - Profile, Run mode, Look options (0 to 4), yes/no fields and Max agents at once have allowed values
-    - the stages fit together: a review needs the stage it reviews, Build needs a plan or
-      Quick tasks, Parallel branches needs a plan, Motion needs Build
+    - the stages fit together: each has the stages it builds on, building needs a plan or Quick tasks, and Parallel
+      branches needs a plan
 
 Standard library only. Python 3.8 or newer.
 Exit 0: no errors. Exit 1: errors found. Exit 2: bad arguments or unreadable file.
@@ -19,17 +19,20 @@ import re
 import sys
 from pathlib import Path
 
-STAGES = ("Spec", "Spec review", "Architecture", "Design", "Copy", "Plan", "Plan review", "Build",
-          "Motion", "Review", "Verify", "Release", "Retrospective")
+STAGES = ("Spec", "Spec review", "Screen map", "Copy", "Look", "Plan", "Plan review", "Data contract", "Screens", "Logic",
+          "Wire-up", "Motion", "Review", "Verify", "Release", "Retrospective")
+BUILD = ("Data contract", "Screens", "Logic", "Wire-up")
 PROFILES = {
-    "full": set(STAGES),
-    "standard": set(STAGES) - {"Architecture"},
-    "quick": {"Build", "Review", "Verify", "Release", "Retrospective"},
+    "standard": set(STAGES),
+    "quick": set(BUILD) | {"Review", "Verify", "Release", "Retrospective"},
 }
+# a stage and what it cannot run without
+NEEDS = (("Spec review", "Spec"), ("Screen map", "Spec"), ("Copy", "Screen map"), ("Look", "Screen map"), ("Plan", "Screen map"),
+         ("Plan review", "Plan"), ("Screens", "Data contract"), ("Wire-up", "Screens"), ("Wire-up", "Logic"), ("Motion", "Screens"))
 YES_NO = ("yes", "no")
 DEFAULTS = {
     "Existing code": "no", "Profile": "standard", "Run mode": "auto", "Parallel branches": "no", "Max agents at once": "2",
-    "Branch prefix": "coder/", "After spec": "yes", "After architecture": "yes", "After plan": "yes", "Look options": "3",
+    "Branch prefix": "coder/", "After spec": "yes", "After plan": "yes", "Look options": "3",
 }
 
 
@@ -95,7 +98,7 @@ def main():
 
     profile = fields["Profile"].lower()
     if profile not in (*PROFILES, "custom"):
-        errors.append(f"Profile must be full, standard, quick or custom, found {fields['Profile']!r}")
+        errors.append(f"Profile must be standard, quick or custom, found {fields['Profile']!r}")
         profile = "standard"
     if profile == "custom":
         table = {c[0]: c[1].lower() for c in rows(parts.get("stages", [])) if len(c) >= 2}
@@ -107,7 +110,7 @@ def main():
     else:
         stages = set(PROFILES[profile])
 
-    for key in ("Existing code", "Parallel branches", "After spec", "After architecture", "After plan"):
+    for key in ("Existing code", "Parallel branches", "After spec", "After plan"):
         if fields[key].lower() not in YES_NO:
             errors.append(f"{key} must be yes or no, found {fields[key]!r}")
     if fields["Max agents at once"] not in ("1", "2", "3"):
@@ -122,31 +125,30 @@ def main():
         run_mode = "auto"
 
     quick = [c for c in rows(parts.get("quick tasks", [])) if len(c) >= 2 and c[1]]
-    for need, stage in (("Spec", "Spec review"), ("Plan", "Plan review"), ("Build", "Motion")):
-        if stage in stages and need not in stages:
-            errors.append(f"{stage} needs the {need} stage")
-    if "Build" in stages and "Plan" not in stages and not quick:
-        errors.append("Build without a plan needs at least one row under Quick tasks")
+    if profile == "custom":
+        for stage, need in NEEDS:
+            if stage in stages and need not in stages:
+                errors.append(f"{stage} needs the {need} stage")
+    if stages & set(BUILD) and "Plan" not in stages and not quick:
+        errors.append("Building without a plan needs at least one row under Quick tasks")
     parallel = fields["Parallel branches"].lower() == "yes"
     if parallel and "Plan" not in stages:
         errors.append("Parallel branches needs the Plan stage, which decides what can run together")
-    if "Architecture" in stages and "Spec" not in stages:
-        warnings.append("Architecture without a spec works only if Source already states the requirements")
     if quick and "Plan" in stages:
         warnings.append("Quick tasks are ignored because the Plan stage makes the tasks")
-    for key in ("After spec", "After architecture", "After plan"):
+    for key in ("After spec", "After plan"):
         if fields[key].lower() == "no":
             warnings.append(f"{key} is no: choices stay proposals and the run does not stop for them")
 
     result = {
-        "name": fields.get("Name", ""), "source": fields.get("Source", ""), "kind": fields.get("Kind", ""),
+        "name": fields.get("Name", ""), "source": fields.get("Source", ""),
         "existing_code": fields["Existing code"].lower() == "yes", "profile": profile,
         "stages": [s for s in STAGES if s in stages], "skipped": [s for s in STAGES if s not in stages],
         "look_options": int(fields["Look options"]) if fields["Look options"] in ("0", "1", "2", "3", "4") else 3,
         "run_mode": run_mode, "parallel": parallel, "max_agents": int(fields["Max agents at once"]) if fields["Max agents at once"] in ("1", "2", "3") else 1,
         "default_branch": fields.get("Default branch", ""), "branch_prefix": fields["Branch prefix"],
         "worktree_folder": fields.get("Worktree folder", ""),
-        "approvals": {k: fields[k].lower() == "yes" for k in ("After spec", "After architecture", "After plan")},
+        "approvals": {k: fields[k].lower() == "yes" for k in ("After spec", "After plan")},
         "constraints": {k: fields.get(k, "") for k in ("Cloud provider", "Fixed stack", "Budget", "Personal data")},
         "quick_tasks": [{"id": c[0], "task": c[1], "files": c[2] if len(c) > 2 else "", "done_when": c[3] if len(c) > 3 else ""} for c in quick],
         "errors": errors, "warnings": warnings,

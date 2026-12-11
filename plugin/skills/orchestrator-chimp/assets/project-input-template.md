@@ -1,8 +1,8 @@
 # Project input
 
-Fill in the Value column, keep the tables as they are, save the file and give it back to
-Claude (for example: "Here is my project input: .agent/orchestrator-input.md"). An empty
-value uses the default named in Options. Lines starting with `>` are help text; leave them.
+Fill in the Value column, keep the tables as they are, save the file and give it back to Claude (for example: "Here is my project
+input: .agent/orchestrator-input.md"). An empty value uses the default named in Options. Lines starting with `>` are help text;
+leave them. This runs SaaS web applications: apps people sign in to and work in.
 
 ## Project
 
@@ -10,18 +10,16 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 | ----- | ----- | ------- |
 | Name | | A short name, used in file names |
 | Source | | Path to a brief, notes, spec or repository folder, or `below` to paste the brief under Source text |
-| Kind | | web app, website, API, mobile app, CLI, library, data pipeline, change to an existing system, other |
 | Existing code | no | yes, no |
 
 ## Profile
 
 | Field | Value | Options |
 | ----- | ----- | ------- |
-| Profile | standard | full, standard, quick, custom |
+| Profile | standard | standard, quick, custom |
 
-> full: every stage. standard: no architecture. quick: build tasks you
-> list under Quick tasks, then the review, verify and release checklists. custom: the
-> Stages table below decides. The Stages table is read only for custom.
+> standard: every stage. quick: build the tasks you list under Quick tasks, then the review, verify and release checklists.
+> custom: the Stages table below decides. The Stages table is read only for custom.
 
 ## Look
 
@@ -36,19 +34,24 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 
 | Stage | Run | What it does |
 | ----- | --- | ------------ |
-| Spec | yes | spec-chimp writes the spec from the source |
+| Spec | yes | spec-chimp writes the spec |
 | Spec review | yes | reviewer-chimp finds gaps in the spec |
-| Architecture | no | architect-chimp picks services, the code pattern and draws diagrams |
-| Design | yes | designer-chimp writes DESIGN.md (skipped when there is no interface) |
-| Copy | yes | copywriter-chimp writes the interface text (skipped when there is none) |
-| Plan | yes | planner-chimp splits the work into phases and tasks |
+| Screen map | yes | planner-chimp names every screen, its one question and its states |
+| Copy | yes | copywriter-chimp writes the words of every screen |
+| Look | yes | designer-chimp deals the look |
+| Plan | yes | planner-chimp splits the work into tasks |
 | Plan review | yes | reviewer-chimp finds gaps in the plan |
-| Build | yes | coder-chimp builds the tasks; Run mode says who runs the checks |
-| Motion | yes | animate-chimp, choreograph-chimp and review-animations-chimp (React and Next.js only) |
-| Review | yes | a list of review steps for you, such as /code-review |
-| Verify | yes | a checklist of tests, lint and build for you to run on the finished work |
-| Release | yes | your deployment and cloud tasks, and the checks after release |
+| Data contract | yes | coder-chimp writes each screen's data shape and sample data |
+| Screens | yes | ui-chimp builds each screen on the sample data and checks it in a browser |
+| Logic | yes | coder-chimp builds data, APIs and tests |
+| Wire-up | yes | coder-chimp swaps in the real data and ui-chimp checks the screens again |
+| Motion | yes | the motion skills add only what the kit does not already move |
+| Review | yes | a list of review steps for you |
+| Verify | yes | a checklist for you to run on the finished work |
+| Release | yes | your deployment and cloud tasks |
 | Retrospective | yes | feedback files for anything that went wrong |
+
+> To see the screens before any logic is written: custom, with Logic and Wire-up set to no.
 
 ## Build
 
@@ -66,8 +69,7 @@ value uses the default named in Options. Lines starting with `>` are help text; 
 | Field | Value | Options |
 | ----- | ----- | ------- |
 | After spec | yes | yes, no. no keeps the spec's choices as proposals and carries on |
-| After architecture | yes | yes, no |
-| After plan | yes | yes, no |
+| After plan | yes | yes, no. The screen map is approved with the plan |
 
 ## Constraints
 

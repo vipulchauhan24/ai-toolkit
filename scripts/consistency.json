@@ -3,7 +3,7 @@
     {
       "pattern": "architect-chimp",
       "why": "the skill is deleted; the spec carries the technical choices",
-      "enforced": false,
+      "enforced": true,
       "after": "P2-M6"
     },
     {
@@ -15,14 +15,14 @@
     {
       "pattern": "Design before Plan",
       "why": "the kit decides the look: the screens decide what copy is needed, and the look is dealt after the copy",
-      "enforced": false,
+      "enforced": true,
       "after": "P2-M6",
       "ignore_case": true
     },
     {
       "pattern": "Screen: tasks built by coder-chimp",
       "why": "screens are built by ui-chimp",
-      "enforced": false,
+      "enforced": true,
       "after": "P2-M6",
       "ignore_case": true
     },

@@ -155,14 +155,14 @@ One file: `.agent/motion-review.md` (or the next free name, or the path the user
 
 ### Example 3: an approved overage
 
-**User says:** "review motion, the hero is allowed to be 900ms"
+**User says:** "review motion, the side sheet is allowed to be 900ms"
 
 **Actions:**
 1. Step 3: run with `--waive M005`; the script lists every over-budget duration as WAIVED.
-2. Step 4: only the hero was approved, so the other WAIVED line is not covered: it becomes a finding.
-3. The report puts the hero under Waived with the user's reason.
+2. Step 4: only the sheet was approved, so the other WAIVED line is not covered: it becomes a finding.
+3. The report puts the sheet under Waived with the user's reason.
 
-**Result:** verdict Block, because the uncovered duration is an ERROR; the hero waiver is on record. (The script alone would print `OK` for the waived hero.)
+**Result:** verdict Block, because the uncovered duration is an ERROR; the sheet waiver is on record. (The script alone would print `OK` for the waived sheet.)
 
 ## Bundled resources
 

@@ -45,40 +45,66 @@ class CheckInput(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("Name is empty", proc.stdout)
 
-    def test_filled_template_uses_standard_profile(self):
+    def custom(self, *off):
+        table = TEMPLATE.read_text(encoding="utf-8").split("## Stages")[1].split("## Build")[0]
+        edits = [("| Profile | standard |", "| Profile | custom |")]
+        for stage in off:
+            row = next(l for l in table.splitlines() if l.startswith(f"| {stage} |"))
+            edits.append((row, row.replace("| yes |", "| no |", 1)))
+        return self.check(*edits)
+
+    def test_the_standard_profile_runs_the_sixteen_stages_in_order(self):
         code, data = self.check()
         self.assertEqual(code, 0, data["errors"])
-        self.assertNotIn("Architecture", data["stages"])
-        self.assertIn("Build", data["stages"])
-        self.assertIn("Motion", data["stages"])
+        self.assertEqual(data["stages"], ["Spec", "Spec review", "Screen map", "Copy", "Look", "Plan", "Plan review", "Data contract",
+                                          "Screens", "Logic", "Wire-up", "Motion", "Review", "Verify", "Release", "Retrospective"])
+        self.assertEqual(data["look_options"], 3)
         self.assertFalse(data["parallel"])
+
+    def test_the_template_and_the_stage_table_name_the_same_stages(self):
+        code, data = self.check()
+        rows = lambda text: [l.split("|")[1].strip() for l in text.splitlines() if l.startswith("|")][2:]
+        self.assertEqual(rows(TEMPLATE.read_text(encoding="utf-8").split("## Stages")[1].split("## Build")[0]), data["stages"])
+        reference = (SKILL / "references" / "stages.md").read_text(encoding="utf-8").split("The finish gate")[0]
+        named = [l.split("|")[2].strip() for l in reference.splitlines() if l.startswith("| ") and l.split("|")[1].strip().isdigit()]
+        self.assertEqual(named, ["Input", *data["stages"]])
+
+    def test_screens_can_be_built_without_logic(self):
+        code, data = self.custom("Logic", "Wire-up")
+        self.assertEqual(code, 0, data["errors"])
+        self.assertIn("Screens", data["stages"])
+        self.assertNotIn("Logic", data["stages"])
+
+    def test_a_stage_needs_the_stages_it_builds_on(self):
+        for off, message in (("Look", None), ("Screen map", "Plan needs the Screen map stage"), ("Data contract", "Screens needs the Data contract stage"),
+                             ("Logic", "Wire-up needs the Logic stage"), ("Spec", "Spec review needs the Spec stage")):
+            with self.subTest(off=off):
+                code, data = self.custom(off)
+                if message:
+                    self.assertEqual(code, 1)
+                    self.assertIn(message, data["errors"])
+                else:
+                    self.assertEqual(code, 0, data["errors"])  # an existing look is possible; ui-chimp stops without one
 
     def test_quick_profile_needs_tasks(self):
         code, data = self.check(("| Profile | standard |", "| Profile | quick |"))
         self.assertEqual(code, 1)
         self.assertTrue(any("Quick tasks" in e for e in data["errors"]))
         code, data = self.check(("| Profile | standard |", "| Profile | quick |"),
-                                ("| T-001 | | | |", "| T-001 | Add a footer | src/footer.tsx | it shows |"))
+                                ("| T-001 | | | |", "| T-001 | Add a footer | | it shows |"))
         self.assertEqual(code, 0, data["errors"])
-        self.assertEqual(data["quick_tasks"][0]["task"], "Add a footer")
 
     def test_parallel_needs_a_plan(self):
-        code, data = self.check(("| Profile | standard |", "| Profile | quick |"),
-                                ("| T-001 | | | |", "| T-001 | Add a footer | | |"),
+        code, data = self.check(("| Profile | standard |", "| Profile | quick |"), ("| T-001 | | | |", "| T-001 | Add a footer | | it shows |"),
                                 ("| Parallel branches | no |", "| Parallel branches | yes |"))
         self.assertEqual(code, 1)
         self.assertTrue(any("Parallel branches needs the Plan stage" in e for e in data["errors"]))
 
-    def test_custom_stages_must_fit_together(self):
-        code, data = self.check(("| Profile | standard |", "| Profile | custom |"),
-                                ("| Plan | yes |", "| Plan | no |"))
-        self.assertEqual(code, 1)
-        self.assertTrue(any("Plan review needs the Plan stage" in e for e in data["errors"]))
-
-    def test_design_and_copy_come_before_plan(self):
-        stages = self.check()[1]["stages"]
-        self.assertLess(stages.index("Design"), stages.index("Plan"))
-        self.assertLess(stages.index("Copy"), stages.index("Plan"))
+    def test_the_skill_arms_the_gate_at_the_build_and_names_no_retired_flow(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for part in ("node scripts/gate.mjs arm", "Look options", "ui-chimp", 'version: "1.0.0"'):
+            self.assertIn(part, text)
+        self.assertNotIn("architect", text.lower())
 
     def test_run_mode(self):
         code, data = self.check()

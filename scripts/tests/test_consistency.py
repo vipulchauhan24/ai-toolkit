@@ -106,10 +106,9 @@ class Real(unittest.TestCase):
     def test_every_enforced_row_holds_in_the_plugin_today(self):
         self.assertEqual(cc.main([]), 0)
 
-    def test_the_rows_still_waiting_for_a_rewrite_are_the_ones_the_plan_says(self):
-        waiting = {(r.get("pattern") or r["job"]) for r in DATA["retired"] + DATA["owners"] if not r["enforced"]}
-        for term in ("architect-chimp", "Design before Plan"):
-            self.assertIn(term, waiting)
+    def test_no_row_waits_for_a_rewrite_any_more(self):
+        waiting = [(r.get("pattern") or r["job"]) for r in DATA["retired"] + DATA["owners"] if not r["enforced"]]
+        self.assertEqual(waiting, [])
 
     def test_the_owners_are_skills_of_the_plugin_or_skills_still_to_be_written(self):
         existing = {p.parent.name for p in (ROOT / "plugin" / "skills").glob("*/SKILL.md")}

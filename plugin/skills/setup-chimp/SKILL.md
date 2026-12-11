@@ -2,7 +2,7 @@
 name: setup-chimp
 description: >-
   Checks which tools the other ai-toolkit skills need (Python, python-docx,
-  pypdf, bash, git, poppler, Node.js and npm) and gives install commands for the
+  pypdf, bash, git, poppler, Node.js, npm, Playwright and Chromium) and gives install commands for the
   user's operating system, without installing anything itself. Use when a skill
   stops because a tool or module is missing, or the user says "python3 not
   found", "No module named docx", "how do I install python-docx", "set up the
@@ -49,14 +49,15 @@ If a skill or error message named the tool, check only that one. If the user nam
 
 | Tool | Needed by | Minimum |
 |---|---|---|
-| Python | animate-chimp, architect-chimp, coder-chimp, choreograph-chimp, orchestrator-chimp, review-animations-chimp, copywriter-chimp, designer-chimp, markdown-chimp, planner-chimp, reviewer-chimp, spec-chimp, trimmer-chimp; resume-chimp for `.docx` | 3.8 |
+| Python | animate-chimp, coder-chimp, choreograph-chimp, orchestrator-chimp, review-animations-chimp, copywriter-chimp, designer-chimp, ui-chimp, markdown-chimp, planner-chimp, reviewer-chimp, spec-chimp, trimmer-chimp; resume-chimp for `.docx` | 3.8 |
 | python-docx | reviewer-chimp and resume-chimp, `.docx` input only | any |
 | pypdf | reviewer-chimp, `.pdf` input only | any |
-| bash | markdown-chimp (on Windows: WSL or Git Bash) | any |
+| bash | markdown-chimp, ui-chimp, coder-chimp, orchestrator-chimp (on Windows: WSL or Git Bash) | any |
 | git | review-animations-chimp when reviewing a diff; parallel branches in planner-chimp and orchestrator-chimp; markdown-chimp uses it to skip backups of tracked files | any |
 | curl and unzip | coder-chimp, only for tasks that download fonts or other free assets | any |
 | poppler | Optional. Only if reading a PDF in resume-chimp fails and the message names poppler or `pdftoppm` | any |
-| Node.js and npm | planner-chimp and coder-chimp use `npm view` to look up package versions. Also to run the user's own React or Next.js project | Node 20.9 for Next.js 16 |
+| Node.js and npm | designer-chimp, ui-chimp, coder-chimp and orchestrator-chimp run their scripts with it; planner-chimp uses `npm view` | 22 |
+| Playwright with Chromium | ui-chimp, coder-chimp and orchestrator-chimp, to check screens in a browser | any current |
 
 ### Step 2: Check
 
@@ -75,6 +76,7 @@ unzip -v
 pdftoppm -v
 node --version
 npm --version
+npm ls -g --depth=0 playwright
 ```
 
 On native Windows (not WSL), use `py -3` in place of `python3`.
@@ -99,6 +101,9 @@ System tools:
 - **curl and unzip on Windows:** Windows 10 and newer include `curl`, and Git Bash includes `unzip`.
 - **Homebrew or winget missing:** point to <https://brew.sh>, or to the installers at <https://www.python.org/downloads/>, <https://git-scm.com/downloads> and <https://nodejs.org/en/download>.
 - **Other systems:** name the package and let the user use their package manager.
+- **Playwright and Chromium**, after Node.js, as two commands: `npm install -g playwright`, then `npx playwright install chromium`.
+  On Linux and WSL the browser also needs system libraries: `sudo npx playwright install-deps chromium`. Whether Chromium itself is
+  there is only known when a screen check runs: it says "Chromium could not start" if not.
 
 Python modules:
 

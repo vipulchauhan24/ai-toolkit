@@ -23,7 +23,6 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/sync_shared.py` | Copies `shared/motion/` into the motion skills |
 | `scripts/spring_curve.py` | Developer tool that turns a spring into CSS |
 | `scripts/tests/test_motion.py` | Tests for the motion scripts |
-| `scripts/tests/test_architecture.py` | Tests for the architecture check script |
 | `scripts/tests/test_coder.py` | Tests for the coder-chimp task status and React check scripts |
 | `scripts/tests/test_orchestrator.py` | Tests for the orchestrator scripts and the feedback collector |
 | `scripts/tests/test_planner.py` | Tests for the screen map and plan check script |
@@ -140,7 +139,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 Run the tests:
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_spec.py scripts/tests/test_copywriter.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_screen_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py scripts/tests/test_deal.py scripts/tests/test_check_ui.py scripts/tests/test_lab.py
+python3 -m unittest scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_spec.py scripts/tests/test_copywriter.py scripts/tests/test_standalone.py scripts/tests/test_gate.py scripts/tests/test_screen_gate.py scripts/tests/test_measure.py scripts/tests/test_kit.py scripts/tests/test_deal.py scripts/tests/test_check_ui.py scripts/tests/test_lab.py
 ```
 
 Check that the motion copies match their source:

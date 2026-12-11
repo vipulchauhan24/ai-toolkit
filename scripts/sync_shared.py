@@ -93,7 +93,10 @@ SKILLS = {
     "choreograph-chimp": (("motion",), ("references/patterns.md",)),
     "review-animations-chimp": (("motion",), ("references/report-format.md",)),
     # waiting to be rewritten; each joins ACTIVE in its own milestone
-    "orchestrator-chimp": (("gate", "copylint", "checks"), ()),
+    "orchestrator-chimp": (("gate", "copylint", "checks"), (
+        "assets/project-input-template.md", "references/branch-mode.md", "references/feedback-template.md", "references/stages.md",
+        "references/state-template.md", "scripts/check_input.py", "scripts/git_state.py",
+    )),
     "coder-chimp": (("gate", "copylint", "checks"), (
         "assets/checks-template.sh", "assets/contract-template.ts", "references/NOTICE.md", "references/auto-mode.md",
         "references/record-template.md", "scripts/check_react.py", "scripts/task_status.py",
@@ -104,7 +107,7 @@ SKILLS = {
     "ui-chimp": (("parts", "checks", "gate", "copylint", "guides"), ("references/screen-report-template.md",)),
 }
 
-ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp", "copywriter-chimp", "coder-chimp")
+ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp", "copywriter-chimp", "coder-chimp", "orchestrator-chimp")
 
 SKIP = {"__pycache__", "node_modules"}
 

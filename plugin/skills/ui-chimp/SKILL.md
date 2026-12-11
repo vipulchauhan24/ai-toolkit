@@ -50,6 +50,7 @@ browser before calling it done.
 | Data contract and sample data | No | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`. Without them, write them from the request |
 | Copy | No | `.agent/copy/`. Without it, write the strings in the same table shape, so the copy check reads them |
 | Project folder | Yes | It may hold only a brief; the steps say how to create the project |
+| Branch mode | No | Set by an orchestrator: the worktree is the project folder. Arm and run the gate there with `--folder`, and commit the screen to the task branch only |
 
 Ask once for everything missing that you cannot write yourself, then continue.
 

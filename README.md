@@ -14,7 +14,7 @@ Claude Code is required. The other tools depend on which skills you use.
 
 | Tool | Needed for |
 |---|---|
-| Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `orchestrator-chimp`, `designer-chimp`, `ui-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
+| Python 3.8 or newer | The motion skills and `coder-chimp`, `copywriter-chimp`, `orchestrator-chimp`, `designer-chimp`, `ui-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
 | `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
 | npm and network access | Looking up package versions in `planner-chimp` and `coder-chimp`, for npm projects |
@@ -138,7 +138,6 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
 | `spec-chimp` | Writes the specification of a SaaS web application from a brief, notes or a repository: requirements, screens, data and technical choices. Unknowns become open questions | "Turn this brief into a spec" | `.agent/<project>-spec.md` |
-| `architect-chimp` | Designs services, diagrams, data flows and the code pattern. Never touches the cloud | "Design the architecture" | `.agent/<project>-architecture.md` |
 | `planner-chimp` | Maps the screens, then splits the work into phases and tasks (data contract, screen, logic, wire-up). Deployment and cloud work is always yours | "Break this spec into phases" | `.agent/screen-map.md`, `.agent/<project>-plan.md` |
 | `designer-chimp` | Deals the look of an app (colours, typefaces, corners, density, layout) from its kind and brief, shows 1 to 4 options in your browser if you want to see them, applies your pick and records it | "Pick colours and fonts for my app" | `styles/kit/tokens.css`, `.agent/DESIGN.md` |
 | `copywriter-chimp` | Writes the words of an application's screens, one name for one thing, using only the facts you give | "Write the copy for the app" | `.agent/copy/` |
@@ -205,64 +204,33 @@ It comes with the plugin, not with a single copied skill.
 
 ## A typical flow for a new project
 
-Use this order for software, a website or any other project. Skip the steps
-your project does not need. Boxes that name a skill use this toolkit; the rest
-is work for you and Claude Code.
+The toolkit builds SaaS web applications: apps people sign in to and work in, on React or Next.js with Tailwind CSS and Base UI.
+Boxes that name a skill use this toolkit; the rest is work for you.
 
 ```mermaid
 flowchart TD
     start([Brief, notes or repository]) --> spec["spec-chimp<br/>write the spec"]
     spec --> review["reviewer-chimp<br/>find the gaps"]
-    review --> gaps{Gaps that matter?}
-    gaps -- Yes --> fix[Answer questions and fix the spec]
-    fix --> review
-    gaps -- No --> arch["architect-chimp<br/>services, diagrams, code pattern"]
-    arch --> ui{Has a visual interface?}
-
-    ui -- Yes --> design["designer-chimp<br/>write DESIGN.md"]
-    design --> copy["copywriter-chimp<br/>write page and UI text"]
-    ui -- "No, but has user-facing text" --> copy
-    ui -- "No text either" --> plan
-    copy --> plan["planner-chimp<br/>phases and tasks"]
-    plan --> planreview["reviewer-chimp<br/>check the plan"]
-    planreview --> build["coder-chimp<br/>build one task, then the next"]
-
-    build --> yours["You: run the listed checks,<br/>merge branches"]
-    yours --> more{More tasks?}
-    more -- Yes --> build
-    more -- No --> motion{"Needs motion, on the<br/>supported web stack?"}
-    motion -- No --> finish["You: review and verify<br/>from the checklists"]
-    finish --> ship["You: deploy and set up the cloud"]
-    ship --> retro["Feedback files for<br/>what went wrong"]
-    retro --> done([Done])
-    motion -- "One element" --> animate["animate-chimp"]
-    motion -- "Several elements together" --> choreo["choreograph-chimp"]
-    animate --> check["review-animations-chimp<br/>review the motion"]
-    choreo --> check
-    check --> verdict{Verdict?}
-    verdict -- "Block: one element" --> animate
-    verdict -- "Block: several elements" --> choreo
-    verdict -- Approve --> finish
+    review --> map["planner-chimp<br/>screen map"]
+    map --> copy["copywriter-chimp<br/>words of every screen"]
+    copy --> look["designer-chimp<br/>deal the look, you pick"]
+    look --> plan["planner-chimp<br/>tasks, then reviewer-chimp"]
+    plan --> contract["coder-chimp<br/>data contracts"]
+    contract --> screens["ui-chimp<br/>screens on sample data"]
+    screens --> first{First screen right?}
+    first -- No --> screens
+    first -- Yes --> logic["coder-chimp<br/>logic, then wire-up"]
+    logic --> again["ui-chimp<br/>screens checked with real data"]
+    again --> finish["You: review, verify, deploy"]
 ```
 
-The supported web stack for motion is React or Next.js (App Router) with Base UI
-and Tailwind CSS v4.
-
-If the plan review finds gaps that matter, fix the plan before you go on.
-`coder-chimp` does not run your tests, lint or build. After each task it lists
-the exact steps; run them, then tell it the task passed. It also stops at tasks
-the plan gives to you.
-Deployment and cloud tasks in the plan are yours, including any the plan needs
-before the build ends.
-
-`designer-chimp` saves to `.agent/DESIGN.md`; the motion skills read its "Motion level" line, and `styles/kit/tokens.css` holds the look itself.
-Before you build, tell your agent to read it, for example in `CLAUDE.md`.
+While the build runs, a finish gate checks the project, each screen that changed and its words, and does not let the agent finish
+with faults it can fix for three rounds. Motion skills are used only for movement the kit does not already have.
 
 ## Run the whole flow
 
-`orchestrator-chimp` runs the flow above for you. Ask it to start a project and
-it saves a blank input file to `.agent/orchestrator-input.md`. Fill it in and
-give it back:
+`orchestrator-chimp` runs the flow above for you. Ask it to start a project and it saves a blank input file to
+`.agent/orchestrator-input.md`. Fill it in and give it back:
 
 ```text
 Here is my project input: .agent/orchestrator-input.md
@@ -270,27 +238,17 @@ Here is my project input: .agent/orchestrator-input.md
 
 The input file sets:
 
-*   **The profile:** `full` runs every stage. `standard`, the default, skips
-    architecture; motion runs for React and Next.js interfaces. `quick` builds a
-    task list you write in the file. `custom` lets you turn each stage on or
-    off.
-*   **Parallel branches:** with `yes`, `planner-chimp` groups independent tasks,
-    such as an API and the screens that use it, after a task that fixes the
-    contract between them. Each task runs in its own git worktree, on a branch
-    made from your default branch, and is committed there. You push, open pull
-    requests and merge, in the order it suggests. The next wave starts only
-    after the branches are merged and your local default branch is up to date.
-    Without a git repository it asks you to run `git init`, or plans every task
-    one at a time.
-*   **Run mode:** `auto`, the default, runs the checks and commits each task
-    that passes. `manual` lists the checks for you to run, and you commit.
-*   **Approvals** after the spec, the architecture and the plan. It also stops
-    after the first screen is built, even in auto mode, so you can check the
-    look before more screens are built.
+*   **The profile:** `standard`, the default, runs every stage. `quick` builds a task list you write in the file. `custom` lets
+    you turn each stage on or off, for example to stop at screens on sample data.
+*   **Look options:** how many looks (0 to 4) you want to see in your browser before one is used.
+*   **Parallel branches:** with `yes`, independent tasks run in their own git worktrees, on branches made from your default
+    branch. You push, open pull requests and merge; the next wave starts after that.
+*   **Run mode:** `auto`, the default, runs the checks and commits each task that passes. `manual` lists the checks for you to
+    run, and you commit.
+*   **Approvals** after the spec and the plan. It also stops after the first screen, even in auto mode.
 
-It keeps its state in `.agent/run/`, so "continue the project" picks up where it
-stopped. When something goes wrong, it writes a short feedback file to
-`.agent/feedback/`. Nothing is sent anywhere.
+It keeps its state in `.agent/run/`, so "continue the project" picks up where it stopped. When something goes wrong, it writes a
+short feedback file to `.agent/feedback/`. Nothing is sent anywhere.
 
 These skills fit in at any point:
 
@@ -328,7 +286,7 @@ python3 scripts/skill_validator.py --strict plugin/skills
 ```
 
 ```bash
-python3 -m unittest scripts/tests/test_architecture.py scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
+python3 -m unittest scripts/tests/test_coder.py scripts/tests/test_motion.py scripts/tests/test_orchestrator.py scripts/tests/test_planner.py scripts/tests/test_standalone.py
 ```
 
 ## License

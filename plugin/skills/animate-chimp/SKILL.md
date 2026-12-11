@@ -4,8 +4,7 @@ description: >-
   Adds or fixes the motion of one element or one component in a React, Next.js
   (App Router), Base UI and Tailwind CSS v4 project, and writes the code: button
   press, links, focus, card hover, popovers, tooltips, menus, selects, dialogs,
-  accordions, tab indicators, toasts, label swaps, scroll progress, parallax
-  images, count-up numbers and route transitions. It installs the project's
+  accordions, tab indicators, toasts and label swaps. It installs the project's
   motion tokens, decides whether the element should move at all, picks the
   cheapest tool in the stack, and proves the result with a check script. Use
   when the user says "animate this button", "add a hover effect", "make this
@@ -36,7 +35,7 @@ No animation library. Motion comes from CSS transitions and keyframes, Tailwind 
 
 ## When not to use
 
-- Several elements move on the same event (a hero entrance, a staggered grid, sections revealing on scroll, a list adding items) -> use choreograph-chimp.
+- Several elements move on the same event (a staggered grid, a list adding items, a view swapping, the steps of a flow) -> use choreograph-chimp.
 - Reviewing or auditing motion that already exists -> use review-animations-chimp.
 - Choosing colours, type or the motion level for the project -> use designer-chimp.
 - A project with another framework or an animation library the user wants kept. Stop and say so (Step 1).
@@ -120,7 +119,7 @@ Take every property, easing, duration, scale, travel and blur from the tokens. F
 - The hover gate on any hover transform.
 - A visible focus ring that is not animated.
 
-Edit the target only. Add motion, not design: do not add a hover colour, state or style the element does not already have; if a recipe needs one, ask first. A request that names the effect ("give these links a hover colour") is already that approval. Put `'use client'` on the smallest file that needs state, a handler or a browser API. A recipe that is plain CSS (scroll progress, parallax, count-up, route transition) goes at the end of the CSS entry file, below the token block, scoped by its class.
+Edit the target only. Add motion, not design: do not add a hover colour, state or style the element does not already have; if a recipe needs one, ask first. A request that names the effect ("give these links a hover colour") is already that approval. Put `'use client'` on the smallest file that needs state, a handler or a browser API. A recipe that is plain CSS (such as a keyframe loop) goes at the end of the CSS entry file, below the token block, scoped by its class.
 
 ### Step 7: Check
 
@@ -211,10 +210,6 @@ Read only the recipe you need.
 | [references/recipes/tabs-indicator.md](references/recipes/tabs-indicator.md) | Base UI Tabs and the moving marker |
 | [references/recipes/toast.md](references/recipes/toast.md) | Base UI Toast |
 | [references/recipes/swap.md](references/recipes/swap.md) | A label or icon that changes in place |
-| [references/recipes/scroll-progress.md](references/recipes/scroll-progress.md) | A reading progress bar |
-| [references/recipes/parallax-image.md](references/recipes/parallax-image.md) | A hero image that moves with scroll (showpiece only) |
-| [references/recipes/count-up.md](references/recipes/count-up.md) | A stat that counts up |
-| [references/recipes/route-transition.md](references/recipes/route-transition.md) | A shared image between routes (showpiece only) |
 
 ## Troubleshooting
 
