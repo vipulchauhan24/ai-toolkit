@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f6f6; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  main { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+  h1 { margin: 0; font-size: 24px; line-height: 32px; }
+  .row { display: flex; gap: 0; height: 480px; border: 1px solid #e5e5e5; background: #ffffff; }
+  .pane { flex: 1; border-right: 1px solid #e5e5e5; background: #ffffff; padding: 16px; }
+  .card { height: 320px; border: 1px solid #e5e5e5; border-radius: 8px; background: #ffffff; padding: 16px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Templates</h1>
+<div class="row" data-kit="Panes">
+  <section class="pane" aria-label="List"><p>First reminder</p></section>
+  <section class="pane" aria-label="Message"><p>Hello, this is a reminder.</p></section>
+</div>
+<section class="card" aria-label="Notes"><h2 style="margin:0;font-size:16px">Notes</h2><p>One line at the top of a tall card.</p></section>
+</main>
+</body>
+</html>

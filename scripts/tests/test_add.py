@@ -68,6 +68,7 @@ class Parts(Case):
         self.assertEqual(done.returncode, 0, done.stderr)
         listed = {f"{p['group']}/{p['name']}" for p in json.loads(done.stdout)}
         on_disk = {f"{p.parent.name}/{p.stem}" for p in (KIT / "components").glob("*/*.tsx") if p.parent.name != "lib"}
+        on_disk |= {f"templates/{p.name}" for p in (KIT / "templates").iterdir() if p.is_dir()}
         self.assertEqual(listed, on_disk)
         self.assertGreaterEqual(len(listed), 52)
 
@@ -171,6 +172,47 @@ class Copy(Case):
         for rel in ("data/DataTable.tsx", "basic/Menu.tsx", "basic/Skeleton.tsx", "structure/BulkActionBar.tsx"):
             self.assertEqual(files.get(f"components/kit/{rel}"), "new", rel)
         self.assertIn("@tanstack/react-table@9.3.1", result["install"])
+
+    def test_a_template_lands_as_the_projects_own_code_with_its_imports_pointed_at_the_kit(self):
+        code, result = self.run_add("overview-dashboard", "--no-tokens")
+        self.assertEqual(code, 0)
+        files = self.statuses(result)
+        screens = self.project / "components" / "screens"
+        for rel in ("overview-dashboard/OverviewDashboard.tsx", "overview-dashboard/contract.ts", "overview-dashboard/sample.ts", "screen-state.ts"):
+            self.assertEqual(files.get(f"components/screens/{rel}"), "new", rel)
+        text = (screens / "overview-dashboard" / "OverviewDashboard.tsx").read_text()
+        self.assertIn('from "../../kit/data/FiguresGrid"', text)
+        self.assertNotIn("../../components/", text)
+        manifest = json.loads((self.project / "components/kit/kit.json").read_text())["files"]
+        self.assertFalse(any(k.startswith("components/screens/") for k in manifest), "a screen is edited freely")
+        self.assertIn("components/kit/charts/LineChart.tsx", manifest, "the parts it uses come as parts")
+        self.assertIn("echarts@6.1.0", result["install"])
+
+    def test_every_import_of_every_template_resolves_in_the_project(self):
+        self.run_add("overview-dashboard", "list-table", "record-detail", "editor-workspace", "--no-tokens")
+        for file in (self.project / "components" / "screens").rglob("*.ts*"):
+            text = re.sub(r"/\*.*?\*/|//[^\n]*", "", file.read_text(), flags=re.S)
+            for spec in re.findall(r"""from\s+["'](\.[^"']*)["']""", text):
+                base = (file.parent / spec).resolve()
+                found = any(Path(str(base) + ext).is_file() for ext in ("", ".ts", ".tsx"))
+                self.assertTrue(found, f"{file.relative_to(self.project)} imports {spec}")
+
+    def test_a_template_the_project_changed_is_kept_unless_forced_and_to_moves_it(self):
+        self.run_add("list-table", "--no-tokens")
+        mine = self.project / "components/screens/list-table/sample.ts"
+        mine.write_text("// our own data\n")
+        code, result = self.run_add("list-table", "--no-tokens")
+        self.assertEqual(code, 0, "keeping the project's own screen is not an error")
+        self.assertEqual(self.statuses(result)["components/screens/list-table/sample.ts"], "kept")
+        self.assertEqual(mine.read_text(), "// our own data\n")
+        _, result = self.run_add("list-table", "--no-tokens", "--force")
+        self.assertEqual(self.statuses(result)["components/screens/list-table/sample.ts"], "replaced")
+        _, result = self.run_add("record-detail", "--no-tokens", "--to", "app/customers/_screen")
+        self.assertEqual(self.statuses(result)["app/customers/_screen/RecordDetail.tsx"], "new")
+        self.assertIn('from "../../../components/kit/structure/PageHeader"', (self.project / "app/customers/_screen/RecordDetail.tsx").read_text())
+        self.assertTrue((self.project / "app/customers/screen-state.ts").is_file())
+        done = add(self.project, "record-detail", "list-table", "--to", "x")
+        self.assertEqual(done.returncode, 2, "--to takes one template")
 
     def test_the_packages_to_install_come_with_the_versions_the_kit_was_written_for(self):
         _, result = self.run_add("Button")

@@ -55,9 +55,13 @@ export function ActivityFeed({ label, items, max, viewAll, loading = false, empt
       {loading ? (
         <ul className="m-0 flex list-none flex-col gap-4 p-0">
           {Array.from({ length: Math.min(max ?? 4, 6) }, (_, i) => (
-            <li key={i} className="flex items-center gap-3">
+            // a skeleton row as tall as a real one: the sentence, then the time or a short detail
+            <li key={i} className="flex items-start gap-3 py-2">
               <Skeleton shape="circle" width="auto" />
-              <Skeleton width="half" />
+              <span className="flex flex-1 flex-col gap-2">
+                <Skeleton width="half" />
+                <Skeleton width="third" />
+              </span>
             </li>
           ))}
         </ul>

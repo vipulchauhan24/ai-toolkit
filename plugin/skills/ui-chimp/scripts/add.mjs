@@ -17,6 +17,13 @@
   file that was edited. Nothing is installed: the packages the parts need are printed as one command to run, for the
   project's own package manager (pnpm, yarn, bun or npm, by its lock file).
 
+  A template is a whole screen to start from: overview-dashboard, list-table, record-detail, editor-workspace (--list shows
+  them). Its folder (the template, contract.ts with the data types, sample.ts with words and data for each state) is copied
+  into <project>/components/screens/<template>/ (or --to <dir>, for one template) as the project's own code, with
+  screen-state.ts beside it and its imports pointed at components/kit/. It is not recorded in kit.json: a screen built from it
+  is edited freely. A template file already in the project is kept as it is unless --force; the kit parts it uses come as
+  for any part.
+
   Exit 0 done, 1 a file was refused because the project edited it, 2 bad arguments or an unknown part.
   Standard library only. Node.js 22 or newer.
 */
@@ -27,6 +34,8 @@ import { hashOf, MANIFEST, normalise, stripComments } from './lib/integrity.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PARTS_DIR = 'components/kit';
+const SCREENS_DIR = 'components/screens';
+const KIT_IMPORT = '../../components/';
 const STYLES_DIR = 'styles/kit';
 const NOT_PACKAGES = new Set(['react', 'react-dom', 'next']); // the project's own
 
@@ -54,6 +63,23 @@ export function listParts(kit) {
     }
   }
   return parts;
+}
+
+/** Every screen template of the kit: a folder under templates/ with its main component, contract and sample. */
+export function listTemplates(kit) {
+  const root = path.join(kit, 'templates');
+  if (!fs.existsSync(root)) return [];
+  return fs
+    .readdirSync(root, { withFileTypes: true })
+    .filter(e => e.isDirectory())
+    .map(e => e.name)
+    .sort()
+    .map(name => {
+      const dir = path.join(root, name);
+      const files = fs.readdirSync(dir).filter(f => /\.tsx?$/.test(f)).sort().map(f => path.join(dir, f));
+      const main = files.find(f => f.endsWith('.tsx'));
+      return { group: 'templates', name, also: main ? [path.basename(main, '.tsx')] : [], file: dir, files, template: true };
+    });
 }
 
 function resolvePart(parts, query) {
@@ -108,6 +134,29 @@ export function needs(kit, partFiles) {
   return { files: [...files].sort(), packages: [...packages].sort() };
 }
 
+/** The kit component files a template imports, by its ../../components/ paths. */
+function templateNeeds(kit, template) {
+  const files = new Set();
+  for (const file of [...template.files, path.join(kit, 'templates', 'screen-state.ts')].filter(f => fs.existsSync(f))) {
+    for (const spec of importsOf(file)) {
+      if (!spec.startsWith(KIT_IMPORT)) continue;
+      const dep = resolveRelative(file, spec, path.join(kit, 'components'));
+      if (!dep) throw new Error(`${path.relative(kit, file)} imports "${spec}", which is not in the kit`);
+      files.add(dep);
+    }
+  }
+  return [...files];
+}
+
+/** A template file as the project gets it: its kit imports pointed at components/kit/ from where it lands. */
+function rewriteImports(text, destDir, project) {
+  return text.replace(/(["'])\.\.\/\.\.\/components\/([^"']+)\1/g, (_, quote, rest) => {
+    let rel = posix(path.relative(destDir, path.join(project, PARTS_DIR, rest)));
+    if (!rel.startsWith('.')) rel = `./${rel}`;
+    return `${quote}${rel}${quote}`;
+  });
+}
+
 /** `pnpm add`, `yarn add`, `bun add` or `npm install`: the project's own package manager, from its lock file or its package.json. */
 function installVerb(project, pkg) {
   const has = f => fs.existsSync(path.join(project, f));
@@ -151,7 +200,7 @@ function main() {
   } catch (error) {
     return fail(error.message);
   }
-  const parts = listParts(kit);
+  const parts = [...listParts(kit), ...listTemplates(kit)];
 
   if (flags.list) {
     if (flags.json) console.log(JSON.stringify(parts.map(p => ({ group: p.group, name: p.name, also: p.also })), null, 2));
@@ -169,9 +218,11 @@ function main() {
   const project = path.resolve(typeof flags.project === 'string' ? flags.project : '.');
   if (!fs.existsSync(project)) return fail(`${project} is not a folder`);
 
+  const templates = chosen.filter(c => c.template);
+  if (flags.to && templates.length !== 1) return fail('--to takes one template');
   let plan;
   try {
-    plan = needs(kit, chosen.map(c => c.file));
+    plan = needs(kit, [...chosen.filter(c => !c.template).map(c => c.file), ...templates.flatMap(t => templateNeeds(kit, t))]);
   } catch (error) {
     return fail(error.message);
   }
@@ -203,6 +254,26 @@ function main() {
     if (status !== 'edited') have[to] = want;
     results.push({ path: to, status });
   }
+  // templates: the project's own code from here on, so a file it already has is kept unless --force
+  for (const t of templates) {
+    const destDir = typeof flags.to === 'string' ? path.resolve(project, flags.to) : path.join(project, SCREENS_DIR, t.name);
+    const own = [
+      ...t.files.map(from => ({ from, dest: path.join(destDir, path.basename(from)) })),
+      { from: path.join(kit, 'templates', 'screen-state.ts'), dest: path.join(path.dirname(destDir), 'screen-state.ts') },
+    ];
+    for (const { from, dest } of own) {
+      const text = normalise(rewriteImports(fs.readFileSync(from, 'utf8'), path.dirname(dest), project));
+      let status;
+      if (!fs.existsSync(dest)) status = 'new';
+      else if (normalise(fs.readFileSync(dest, 'utf8')) === text) status = 'same';
+      else status = flags.force ? 'replaced' : 'kept';
+      if ((status === 'new' || status === 'replaced') && !flags['dry-run']) {
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, text);
+      }
+      results.push({ path: posix(path.relative(project, dest)), status, own: true });
+    }
+  }
   const sorted = Object.fromEntries(Object.entries(have).sort(([a], [b]) => a.localeCompare(b)));
   if (!flags['dry-run']) {
     fs.mkdirSync(path.dirname(manifestFile), { recursive: true });
@@ -225,11 +296,13 @@ function main() {
   } else {
     console.log(`add: ${chosen.map(c => c.name).join(', ')}${flags['dry-run'] ? ' (dry run: nothing written)' : ''}`);
     for (const r of results.filter(x => x.status !== 'same')) console.log(`  ${r.status.padEnd(8)} ${r.path}`);
-    const counts = ['new', 'updated', 'replaced', 'same', 'edited'].map(s => [s, results.filter(r => r.status === s).length]).filter(([, n]) => n);
+    const counts = ['new', 'updated', 'replaced', 'same', 'edited', 'kept'].map(s => [s, results.filter(r => r.status === s).length]).filter(([, n]) => n);
     console.log(counts.map(([s, n]) => `${n} ${s}`).join(', '));
     if (refused) console.log('edited files were left alone: a kit file is used as it is. Use --force to put the kit\'s version back.');
     if (install) console.log(`install: ${install}`);
     if (unknown.length) console.log(`also needs: ${unknown.join(', ')} (the kit has no version for it)`);
+    if (results.some(r => r.status === 'kept')) console.log('kept: a template file the project already has stays as it is (--force puts the kit\'s back).');
+    for (const t of templates) console.log(`next: render <${t.also[0]} copy={...} state={...} /> in the AppShell's canvas; start from ${posix(path.relative(project, typeof flags.to === 'string' ? path.resolve(project, flags.to) : path.join(project, SCREENS_DIR, t.name)))}/sample.ts and replace its words and data with the product's own`);
     if (firstTokens) console.log(`next: in the stylesheet that imports tailwindcss, import ${STYLES_DIR}/index.css and then ${STYLES_DIR}/tokens.css (node deal.mjs --pick writes that one)`);
   }
   return refused ? 1 : 0;

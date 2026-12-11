@@ -192,9 +192,22 @@ export function measureInPage() {
   }
   const lefts = boxes.map(r => r.left).sort((a, b) => a - b);
   const rights = boxes.map(r => r.right).sort((a, b) => a - b);
-  const canvas = boxes.length
+  let canvas = boxes.length
     ? { left: Math.round(lefts[Math.floor(lefts.length * 0.02)] - x0), right: Math.round(W - rights[Math.floor(rights.length * 0.98)]) }
     : null;
+
+  // the title's edge: where its row starts, so a mark beside the title (an identity tile, an avatar) is the edge
+  const titleLeft = h => {
+    let left = h.getBoundingClientRect().left;
+    for (let p = h.parentElement, i = 0; p && i < 3; p = p.parentElement, i++) {
+      const cs = getComputedStyle(p);
+      if (/flex/.test(cs.display) && /^row/.test(cs.flexDirection) && p.getBoundingClientRect().left < left - 2) {
+        left = p.getBoundingClientRect().left;
+        break;
+      }
+    }
+    return left;
+  };
 
   // 3. panels: boxes that read as cards (a fill one step from the ground, a border, or a shadow)
   const panels = [];
@@ -260,6 +273,9 @@ export function measureInPage() {
   };
   const maxNesting = panels.length ? Math.max(...panels.map(nesting)) : 0;
   const tops = panels.filter(p => nesting(p) === 0 && (p.w < W * 0.97 || p.h < H * 2));
+  // a card that runs to the right edge uses the canvas, however short the text inside it (an alert, an empty state)
+  const panelRight = Math.max(-Infinity, ...tops.filter(p => p.left >= x0 - 1).map(p => p.right));
+  if (canvas && Number.isFinite(panelRight)) canvas = { ...canvas, right: Math.min(canvas.right, Math.round(W - panelRight)) };
   const radiusUsed = [...radii.entries()].filter(([, n]) => n >= 2).map(([rad]) => rad);
   const radiusCount = radiusUsed.length || radii.size;
   // padding as the eye sees it: from a panel's inner edge to the left edge of the first thing inside it, wherever
@@ -310,6 +326,8 @@ export function measureInPage() {
     return true;
   };
   for (const p of tops) {
+    // a workspace pane fills the height of the screen by design: it is a region, not a card, so its air is not a void
+    if (p.el.closest('[data-kit="Panes"]')) continue;
     if (p.el.matches('nav, aside, header, footer, dialog, [role="navigation"], [role="dialog"]') || p.el.querySelector('nav') || (sidebar && p.left < sidebar.w - 4) || p.h < 120) continue;
     if (panels.filter(q => q.el !== p.el && p.el.contains(q.el)).length >= 2) continue;
     const cs = getComputedStyle(p.el);
@@ -577,7 +595,7 @@ export function measureInPage() {
   };
   Object.assign(details, {
     viewport: { w: W, h: H },
-    h1Left: h1 ? Math.round(h1.getBoundingClientRect().left) : null,
+    h1Left: h1 ? Math.round(titleLeft(h1)) : null,
     headings,
     monoShare: allChars ? Math.round((monoChars / allChars) * 100) / 100 : null,
     solidButtons,

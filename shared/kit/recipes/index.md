@@ -139,3 +139,16 @@ chart type the kit does not have, building its option from `echarts-theme.ts`.
 | [Bar and stacked bar chart](charts/bar-chart.md) | How much per period, who ranks, or what a total is made of |
 | [Donut chart](charts/donut-chart.md) | The share of three to five parts of one whole, with a table beside it |
 | [Sparkline](charts/sparkline.md) | The shape of a trend beside one figure |
+
+## Screen templates
+
+Whole screens to start from, each a folder in `templates/` with the template, `contract.ts` (its words and its data,
+as types) and `sample.ts` (words and data for its filled, empty, loading and error states). `add.mjs <template>`
+copies one into `components/screens/` as the project's own code.
+
+| Template | Use it for |
+| -------- | ---------- |
+| [Overview dashboard](templates/overview-dashboard.md) | The first screen: figures, one trend, what needs doing, recent activity |
+| [List and table](templates/list-table.md) | The full list of one kind of record: views, search, filters, a table with bulk actions |
+| [Record detail](templates/record-detail.md) | One record: its identity, figures, facts, related rows and history |
+| [Editor workspace](templates/editor-workspace.md) | Making or changing one thing among many: a list, the document, its settings |

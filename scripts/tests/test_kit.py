@@ -417,6 +417,67 @@ class Drawings(unittest.TestCase):
         self.assertIn('aria-hidden="true"', self.text)
 
 
+def templates():
+    """Every template folder: its name and its main component."""
+    root = KIT / "templates"
+    found = []
+    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+        mains = sorted(folder.glob("*.tsx"))
+        found.append((folder.name, mains[0].stem if mains else None))
+    return found
+
+
+class Templates(unittest.TestCase):
+    """A template folder holds the template, contract.ts and sample.ts, has a recipe and a lab preview, takes its words
+    in a copy object and its data in a state, and gives a sample for each of the four states."""
+
+    def test_every_folder_has_its_three_files_a_recipe_and_a_preview(self):
+        found = templates()
+        self.assertGreaterEqual(len(found), 4)
+        titles = (ROOT / "lab" / "previews" / "titles.ts").read_text(encoding="utf-8")
+        index = (KIT / "recipes" / "index.md").read_text(encoding="utf-8")
+        for name, main in found:
+            with self.subTest(template=name):
+                folder = KIT / "templates" / name
+                self.assertIsNotNone(main, "no template component")
+                self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted([f"{main}.tsx", "contract.ts", "sample.ts"]))
+                self.assertTrue((KIT / "recipes" / "templates" / f"{name}.md").is_file())
+                self.assertIn(f"templates/{name}.md", index)
+                self.assertIn(f'"{name}"', titles, "the lab shows it, so check-kit checks it")
+
+    def test_words_and_data_are_apart_and_every_state_has_a_sample(self):
+        import re
+        for name, main in templates():
+            with self.subTest(template=name):
+                folder = KIT / "templates" / name
+                contract = (folder / "contract.ts").read_text(encoding="utf-8")
+                sample = (folder / "sample.ts").read_text(encoding="utf-8")
+                component = (folder / f"{main}.tsx").read_text(encoding="utf-8")
+                self.assertRegex(contract, r"export type \w+Copy = ", "the screen's words, shown at once")
+                self.assertRegex(contract, r"export type \w+State = ScreenState<", "the data, or why there is none")
+                self.assertRegex(sample, r"export const \w+Copy: \w+Copy = ")
+                self.assertRegex(sample, r"export const \w+Samples: Samples<")
+                for state in ("filled", "empty", "loading", "error"):
+                    self.assertRegex(sample, rf"\n  {state}: \{{ status: ", f"no {state} sample")
+                self.assertNotRegex(sample, r"\bformat\s*:|\bon[A-Z]\w*\s*:", "no function inside the data: a server page hands it to the template")
+                self.assertIn("copy:", component)
+                self.assertIn('live title={state.message}', component.replace("\n", " "), "the error is announced")
+
+    def test_templates_use_only_kit_parts_and_no_raw_values(self):
+        import json
+        import re
+        import shutil
+        import subprocess
+        for name, main in templates():
+            for path in (KIT / "templates" / name).glob("*.ts*"):
+                for spec in re.findall(r"""from\s+["']([^"']+)["']""", path.read_text(encoding="utf-8")):
+                    self.assertTrue(spec.startswith(("../../components/", "../screen-state", "./", "react")), f"{path.name} imports {spec}")
+        if shutil.which("node") is None:
+            self.skipTest("node is missing")
+        done = subprocess.run(["node", str(KIT / "scripts" / "lib" / "integrity.mjs"), "--raw", str(KIT / "templates"), "--json"], capture_output=True, text=True, timeout=60, cwd=ROOT)
+        self.assertEqual(json.loads(done.stdout), [])
+
+
 class Guides(unittest.TestCase):
     """steps.md and critique.md are followed by an agent. A step that names a script, a flag, a file or a part that does not
     exist sends it nowhere, so each name is checked."""

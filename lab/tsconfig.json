@@ -38,12 +38,16 @@
     "app/**/*.tsx",
     "matrix/**/*.ts",
     "matrix/**/*.tsx",
+    "previews/**/*.ts",
+    "previews/**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next-check/types/**/*.ts",
     ".next-check/dev/types/**/*.ts",
     "../shared/kit/components/**/*.ts",
-    "../shared/kit/components/**/*.tsx"
+    "../shared/kit/components/**/*.tsx",
+    "../shared/kit/templates/**/*.ts",
+    "../shared/kit/templates/**/*.tsx"
   ],
   "exclude": [
     "node_modules"

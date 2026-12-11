@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity title</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f6f6; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 40px; height: 40px; border-radius: 8px; background: #dbeafe; flex: none; }
+  h1 { margin: 0; font-size: 24px; line-height: 32px; }
+  .card { border: 1px solid #e5e5e5; border-radius: 8px; background: #ffffff; padding: 16px; min-height: 120px; }
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+</style>
+</head>
+<body>
+<main>
+<div class="head"><span class="mark" aria-hidden="true"></span><h1>Kestrel Labs</h1></div>
+<section class="card" aria-label="Details"><h2 style="margin:0;font-size:16px">Details</h2><p>Billing email, tax number and address of the customer.</p></section>
+<div class="grid">
+  <section class="card" aria-label="Invoices"><h2 style="margin:0;font-size:16px">Invoices</h2><p>Five invoices, two of them overdue by more than a week.</p></section>
+  <section class="card" aria-label="Activity"><h2 style="margin:0;font-size:16px">Activity</h2><p>A reminder was sent today.</p></section>
+</div>
+</main>
+</body>
+</html>

@@ -8,6 +8,7 @@ export {
   ArrowUpRight,
   Bell,
   Bold,
+  Braces,
   Calendar,
   Check,
   ChevronDown,

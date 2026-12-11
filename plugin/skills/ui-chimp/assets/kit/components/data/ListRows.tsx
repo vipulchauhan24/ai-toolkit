@@ -39,6 +39,8 @@ export type ListRowsProps = {
   dividers?: boolean;
   /** Skeleton rows at their real height. */
   loading?: boolean;
+  /** The shape of the loading rows: 2 for rows with a second line. Taken from the rows when there are some. */
+  lines?: 1 | 2;
   /** One sentence, or an EmptyState, when there are no rows. */
   empty?: ReactNode;
   /** Layout only. */
@@ -48,9 +50,9 @@ export type ListRowsProps = {
 const count = new Intl.NumberFormat();
 
 /** A short list of objects: an icon or avatar, a name, a second line, a status, a figure and one action. */
-export function ListRows({ label, rows, max, viewAll, dividers = true, loading = false, empty, className }: ListRowsProps) {
+export function ListRows({ label, rows, max, viewAll, dividers = true, loading = false, lines, empty, className }: ListRowsProps) {
   const shown = max === undefined ? rows : rows.slice(0, max);
-  const twoLine = rows.some((r) => r.meta);
+  const twoLine = rows.length ? rows.some((r) => r.meta) : lines === 2;
   const hasLeading = rows.some((r) => r.leading);
   return (
     <div data-kit="ListRows" className={cx("flex min-w-0 flex-col", className)}>

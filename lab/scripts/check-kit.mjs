@@ -13,6 +13,11 @@
     palettes           violet, safety-orange, ink and night-sky (a dark-on-light, a light-on-dark and a near-black
                        accent), 1440 and 390, light and dark
 
+  Each template page (/templates/<name>, listed on the lab's index) is a whole screen: it is checked in screen mode
+  (the 23 app checks, hierarchy, shared edges; no speed budget, which the lab's one route for every template would
+  distort) in its four states, filled, empty, loading and error, in the default look at five widths in light and dark,
+  compact at 1440 and 390, and two palettes in dark.
+
   --quick checks the default look only.
 
   --dev starts `next dev` instead (in its own folder, .next-check, so `pnpm dev` can stay open) and checks every page
@@ -48,6 +53,12 @@ const looks = [
   { name: 'sharp', widths: [1440, 390], themes: ['light'], query: 'radius=sharp' },
   { name: 'round', widths: [1440, 390], themes: ['light'], query: 'radius=round' },
   ...['violet', 'safety-orange', 'ink', 'night-sky'].map(p => ({ name: p, widths: [1440, 390], themes: ['light', 'dark'], query: `palette=${p}` })),
+];
+// a template runs in four states, so it takes fewer looks: the default at five widths, compact, and two palettes
+const templateLooks = [
+  { name: 'default', widths: [1440, 1024, 768, 390, 320], themes: ['light', 'dark'] },
+  { name: 'compact', widths: [1440, 390], themes: ['light'], query: 'density=compact' },
+  ...['violet', 'night-sky'].map(p => ({ name: p, widths: [1440, 390], themes: ['dark'], query: `palette=${p}` })),
 ];
 
 async function loadChecker() {
@@ -107,8 +118,11 @@ async function main() {
     return 2;
   }
   let pages = [...new Set([...index.matchAll(/href="\/matrix\/([a-z0-9-]+(?:\?open=[a-z0-9-]+)?)"/g)].map(m => m[1]))];
+  // templates are whole screens: checked in screen mode, in each of their four states
+  const templates = [...new Set([...index.matchAll(/href="\/templates\/([a-z0-9-]+)"/g)].map(m => `templates/${m[1]}`))];
+  pages = [...pages.map(p => `matrix/${p}`), ...templates];
   const only = flag('only');
-  if (typeof only === 'string') pages = pages.filter(p => only.split(',').includes(p.split('?')[0]));
+  if (typeof only === 'string') pages = pages.filter(p => only.split(',').includes(p.split('?')[0].replace(/^(matrix|templates)\//, '')));
   if (!pages.length) {
     console.error('check-kit: no matrix page to check');
     return 2;
@@ -126,8 +140,16 @@ async function main() {
     for (const page of pages) {
       const found = new Map();
       let runs = 0;
-      for (const look of dev ? devLooks : flag('quick') ? looks.slice(0, 1) : looks) {
-        const result = await checkPage(browser, { target: `${base}/matrix/${page}`, widths: look.widths, themes: look.themes, query: look.query });
+      const screen = page.startsWith('templates/');
+      const set = dev ? devLooks : screen ? templateLooks : looks;
+      for (const look of flag('quick') ? set.slice(0, 1) : set) {
+        const result = await checkPage(browser, {
+          target: `${base}/${page}`,
+          widths: look.widths,
+          themes: look.themes,
+          query: look.query,
+          ...(screen ? { screen: true, speed: false, states: ['filled', 'empty', 'loading', 'error'] } : {}),
+        });
         runs += result.runs.length;
         for (const f of result.faults) {
           const key = `${f.level}|${f.check}|${f.where}|${f.what}`;
@@ -139,7 +161,7 @@ async function main() {
       const fails = faults.filter(f => f.level === 'FAIL').length;
       if (fails) failed = true;
       report.push({ page, runs, fails, warns: faults.length - fails, faults });
-      console.log(`${fails ? 'FAIL' : 'ok  '} ${page.padEnd(16)} ${fails} FAIL, ${faults.length - fails} WARN (${runs} runs)`);
+      console.log(`${fails ? 'FAIL' : 'ok  '} ${page.replace(/^matrix\//, '').padEnd(16)} ${fails} FAIL, ${faults.length - fails} WARN (${runs} runs)`);
       for (const f of faults) console.log(`  ${f.level} ${f.check}: ${f.where} ${f.what}  [${f.at.slice(0, 6).join(', ')}${f.at.length > 6 ? `, +${f.at.length - 6}` : ''}]`);
     }
   } finally {

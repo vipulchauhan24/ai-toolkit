@@ -2,3 +2,5 @@
 @import "../../shared/kit/tokens/index.css";
 @source "../../shared/kit/components";
 @source "../matrix";
+@source "../../shared/kit/templates";
+@source "../previews";

@@ -33,10 +33,10 @@ class CheckUi(unittest.TestCase):
         if probe.returncode == 3:
             raise unittest.SkipTest(probe.stderr.strip())
 
-    def found(self, page, widths="1440,390", themes="light"):
-        key = (page, widths, themes)
+    def found(self, page, widths="1440,390", themes="light", *extra):
+        key = (page, widths, themes, extra)
         if key not in CheckUi.cache:
-            done = run(page, "--widths", widths, "--themes", themes, "--json")
+            done = run(page, "--widths", widths, "--themes", themes, "--json", *extra)
             self.assertIn(done.returncode, (0, 1), done.stderr)
             CheckUi.cache[key] = (done.returncode, json.loads(done.stdout))
         return CheckUi.cache[key]
@@ -95,6 +95,14 @@ class Planted(CheckUi):
 
     def test_a_sentence_of_spans_that_wraps_does_not_collide_with_itself(self):
         self.assertEqual(self.faults("wrapped", "collide", widths="390"), [], "each line of a wrapped span is its own box")
+
+    def test_a_title_beside_its_mark_starts_where_the_mark_starts(self):
+        found = [f for f in self.found("identity-title", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "edges"]
+        self.assertEqual(found, [], "the title row's edge is the mark's edge")
+
+    def test_a_full_width_card_with_short_text_uses_the_canvas(self):
+        found = [f for f in self.found("sparse-state", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "unused-canvas"]
+        self.assertEqual(found, [], "the alert runs to the right edge")
 
     def test_an_inset_ring_is_measured_on_the_control_it_is_drawn_over(self):
         found = self.faults("inset-ring", "focus-contrast", widths="1440")

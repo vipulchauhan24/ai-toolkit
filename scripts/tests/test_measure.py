@@ -153,6 +153,32 @@ class BadPage(MeasureCase):
 
 
 class Usage(unittest.TestCase):
+    def test_a_workspace_pane_is_not_a_card_with_a_void_but_a_tall_card_is(self):
+        page = Path(__file__).resolve().parent / "fixtures" / "measure" / "panes.html"
+        done = measure(page)
+        if done.returncode == 3:
+            self.skipTest(done.stderr.strip())
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+        def find(node, key):
+            if isinstance(node, dict):
+                for k, v in node.items():
+                    if k == key:
+                        return v
+                    hit = find(v, key)
+                    if hit is not None:
+                        return hit
+            if isinstance(node, list):
+                for v in node:
+                    hit = find(v, key)
+                    if hit is not None:
+                        return hit
+            return None
+
+        result = json.loads(done.stdout)
+        self.assertEqual(find(result, "alignment.voids"), 1, "the two panes are left out; the tall card is not")
+        self.assertEqual([v["panel"] for v in find(result, "voids")], ["Notes"])
+
     def test_list_and_snippet_need_no_browser(self):
         listing = subprocess.run(["node", str(MEASURE), "--list"], capture_output=True, text=True)
         self.assertEqual(listing.returncode, 0)

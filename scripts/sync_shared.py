@@ -60,6 +60,7 @@ SETS = {
         "kit/scripts/icons.mjs": "scripts/icons.mjs",
         "kit/icons/index.json": "assets/kit/icons/index.json",
         "kit/components/": "assets/kit/components/",
+        "kit/templates/": "assets/kit/templates/",
         "kit/tokens/": "assets/kit/tokens/",
     },
     # dealing a look: the dealer and the data it deals from
