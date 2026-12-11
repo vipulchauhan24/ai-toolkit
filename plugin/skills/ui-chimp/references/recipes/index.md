@@ -115,6 +115,18 @@ implementation.
 | [Diff view](data/diff-view.md) | What changed between two versions of a text, line by line |
 | [Log viewer](data/log-viewer.md) | Output that arrives line by line, filtered by level, following the end |
 
+
+## Feedback and states
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Empty state](feedback/empty-state.md) | Where data will be but is not yet: illustrated, icon or one inline line; the 12 drawings |
+| [Notice strip](feedback/notice-strip.md) | One line of news about a page or a section, dismissible |
+| [Inline alert](feedback/inline-alert.md) | A message beside what it is about: a block that failed, a form that could not be saved |
+| [Blocking banner](feedback/banner.md) | The whole product limited: offline, read only, trial ended |
+| [Error page](feedback/error-page.md) | A page that cannot be shown: 404, 500, no access |
+| [Unsaved changes guard](feedback/unsaved-changes-guard.md) | Asking before a person leaves changes that are not saved |
+
 ## Charts
 
 Every chart draws in the `Chart` frame (`components/charts/Chart.tsx`): ECharts loaded after the page, drawn in SVG
