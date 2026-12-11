@@ -128,7 +128,7 @@ export function judgeApp(m, d, { width }) {
       if (row) row.items.push(p);
       else rows.push({ top: p.top, items: [p] });
     }
-    const box = r => ({ left: Math.min(...r.items.map(i => i.left)), right: Math.max(...r.items.map(i => i.right)) });
+    const box = r => ({ left: Math.min(...r.items.map(i => i.rowLeft ?? i.left)), right: Math.max(...r.items.map(i => i.right)) });
     const spans = rows.map(box);
     const widest = Math.max(...spans.map(s => s.right - s.left));
     const lefts = spans.map(s => s.left);

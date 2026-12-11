@@ -29,6 +29,13 @@ TEMPLATES = [
     ("list-table", "ListTable", "listCopy", "listSamples", PRIMARY),
     ("record-detail", "RecordDetail", "recordCopy", "recordSamples", PRIMARY),
     ("editor-workspace", "EditorWorkspace", "editorCopy", "editorSamples", ""),
+    ("settings-general", "SettingsGeneral", "generalCopy", "generalSamples", " areas={AREAS}"),
+    ("settings-members", "SettingsMembers", "membersCopy", "membersSamples", " areas={AREAS}"),
+    ("settings-billing", "SettingsBilling", "billingCopy", "billingSamples", " areas={AREAS}"),
+    ("settings-api-keys", "SettingsApiKeys", "apiKeysCopy", "apiKeysSamples", " areas={AREAS}"),
+    ("settings-integrations", "SettingsIntegrations", "integrationsCopy", "integrationsSamples", " areas={AREAS}"),
+    ("settings-notifications", "SettingsNotifications", "notificationsCopy", "notificationsSamples", " areas={AREAS}"),
+    ("settings-danger-zone", "SettingsDangerZone", "dangerCopy", "dangerSamples", " areas={AREAS}"),
 ]
 
 PAGE = """import {{ Button }} from "../../components/kit/basic/Button";
@@ -38,6 +45,8 @@ import {{ {component} }} from "../../components/screens/{name}/{component}";
 import {{ {copy}, {samples} }} from "../../components/screens/{name}/sample";
 
 type Props = {{ searchParams: Promise<{{ state?: string }}> }};
+
+const AREAS = ["general", "members", "billing", "api-keys", "integrations", "notifications", "danger-zone"].map((id) => ({{ id, label: id.replace("-", " "), href: `/settings-${{id}}` }}));
 
 export default async function Page({{ searchParams }}: Props) {{
   const asked = (await searchParams).state;

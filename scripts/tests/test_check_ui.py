@@ -104,6 +104,10 @@ class Planted(CheckUi):
         found = [f for f in self.found("sparse-state", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "unused-canvas"]
         self.assertEqual(found, [], "the alert runs to the right edge")
 
+    def test_a_panel_beside_its_own_label_column_starts_its_row_at_the_label(self):
+        found = [f for f in self.found("label-column", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "edges"]
+        self.assertEqual(found, [], "a settings row starts at its label")
+
     def test_an_inset_ring_is_measured_on_the_control_it_is_drawn_over(self):
         found = self.faults("inset-ring", "focus-contrast", widths="1440")
         self.assertEqual(len(found), 1, found)

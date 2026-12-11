@@ -19,6 +19,11 @@ A 384px dialog: a title that asks the question with its object ("Delete the draf
 | Closing | Cancel, Escape, or the confirm button. A click on the scrim does not close it by accident |
 | Working | `loading` shows a spinner on the confirm button |
 
+## Opening it from state
+
+Leave out `trigger` and pass `open` and `onOpenChange` when the question follows something else: a menu item ("Revoke
+key"), a row action in a table. Keep the object it names in state beside `open`, so the title can say which one.
+
 ## Rules
 
 *   The confirm label is a verb and an object: "Delete draft". Never "OK" or "Yes".

@@ -4,4 +4,11 @@ export const titles: Record<string, string> = {
   "list-table": "List and table",
   "record-detail": "Record detail",
   "editor-workspace": "Editor workspace",
+  "settings-general": "General settings",
+  "settings-members": "Members settings",
+  "settings-billing": "Billing settings",
+  "settings-api-keys": "API key settings",
+  "settings-integrations": "Integration settings",
+  "settings-notifications": "Notification settings",
+  "settings-danger-zone": "Danger zone",
 };

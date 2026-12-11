@@ -12,3 +12,8 @@ export type SampleState = (typeof SAMPLE_STATES)[number];
 
 /** One sample per state: what the data contract stage starts from, and what the screen check opens with ?state=. */
 export type Samples<T> = Record<SampleState, ScreenState<T>>;
+
+/** Copy with named gaps filled: fill("Delete {workspace}?", { workspace: "Northwind" }) gives "Delete Northwind?". */
+export function fill(text: string, values: Record<string, string>): string {
+  return text.replace(/\{(\w+)\}/g, (gap, key: string) => values[key] ?? gap);
+}

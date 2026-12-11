@@ -152,3 +152,11 @@ copies one into `components/screens/` as the project's own code.
 | [List and table](templates/list-table.md) | The full list of one kind of record: views, search, filters, a table with bulk actions |
 | [Record detail](templates/record-detail.md) | One record: its identity, figures, facts, related rows and history |
 | [Editor workspace](templates/editor-workspace.md) | Making or changing one thing among many: a list, the document, its settings |
+| [Settings frame](templates/settings.md) | The frame every settings view shares: the menu, sections of label and panel, one save model |
+| [Settings: General](templates/settings-general.md) | The workspace, the profile and preferences |
+| [Settings: Members](templates/settings-members.md) | Seats, people, invites and roles |
+| [Settings: Billing](templates/settings-billing.md) | Usage, plans, the payment method and past invoices |
+| [Settings: API keys](templates/settings-api-keys.md) | Keys, creating one with its secret shown once, revoking |
+| [Settings: Integrations](templates/settings-integrations.md) | Connected products and the ones that can be |
+| [Settings: Notifications](templates/settings-notifications.md) | Which events reach the person, by channel |
+| [Settings: Danger zone](templates/settings-danger-zone.md) | Export, transfer ownership, delete |

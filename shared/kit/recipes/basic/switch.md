@@ -9,7 +9,7 @@ A setting that turns on or off and takes effect the moment it is flipped. A choi
 
 ## Anatomy
 
-A settings row: the label (14px, 500) and an optional description on the left, the switch on the right. The switch is a 36x20 track with a 16px thumb. On is the `success` colour, off is the faint text colour.
+A settings row: the label (14px, 500) and an optional grey 14px description on the left, the switch on the right. The switch is a 36x20 track with a 16px thumb. On is the `success` colour, off is the faint text colour.
 
 ## States
 

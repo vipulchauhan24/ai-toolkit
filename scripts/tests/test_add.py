@@ -188,8 +188,20 @@ class Copy(Case):
         self.assertIn("components/kit/charts/LineChart.tsx", manifest, "the parts it uses come as parts")
         self.assertIn("echarts@6.1.0", result["install"])
 
+    def test_a_settings_template_brings_the_settings_frame_beside_it(self):
+        code, result = self.run_add("settings-members", "--no-tokens")
+        self.assertEqual(code, 0)
+        files = self.statuses(result)
+        self.assertEqual(files.get("components/screens/settings/SettingsLayout.tsx"), "new")
+        self.assertEqual(files.get("components/screens/settings-members/SettingsMembers.tsx"), "new")
+        self.assertIn('from "../settings/SettingsLayout"', (self.project / "components/screens/settings-members/SettingsMembers.tsx").read_text())
+        self.assertIn('from "../../kit/structure/PageHeader"', (self.project / "components/screens/settings/SettingsLayout.tsx").read_text())
+        _, again = self.run_add("settings-billing", "--no-tokens")
+        self.assertEqual(self.statuses(again).get("components/screens/settings/SettingsLayout.tsx"), "same", "one frame for every settings screen")
+
     def test_every_import_of_every_template_resolves_in_the_project(self):
-        self.run_add("overview-dashboard", "list-table", "record-detail", "editor-workspace", "--no-tokens")
+        every = [p.name for p in (KIT / "templates").iterdir() if p.is_dir()]
+        self.run_add(*every, "--no-tokens")
         for file in (self.project / "components" / "screens").rglob("*.ts*"):
             text = re.sub(r"/\*.*?\*/|//[^\n]*", "", file.read_text(), flags=re.S)
             for spec in re.findall(r"""from\s+["'](\.[^"']*)["']""", text):

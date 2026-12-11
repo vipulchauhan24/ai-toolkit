@@ -9,8 +9,8 @@ import { Button } from "./Button";
 // Written for @base-ui/react 1.9, React 19 and Tailwind CSS 4.3.
 
 export type ConfirmDialogProps = {
-  /** The control that opens it. */
-  trigger: ReactElement;
+  /** The control that opens it. Leave it out to open the question from state with `open`: after a menu item, say. */
+  trigger?: ReactElement;
   /** The question, with its object: "Delete the draft new-skill?". */
   title: string;
   /** Names what will be lost, in words: "Its 3 files and 12 saved revisions are removed from this browser. This cannot be undone." */
@@ -23,6 +23,8 @@ export type ConfirmDialogProps = {
   onConfirm?: () => void;
   /** Shows a spinner on the confirm button while the work runs. */
   loading?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** Opens at first render. For showing the dialog; people open it themselves. */
   defaultOpen?: boolean;
 };
@@ -31,10 +33,10 @@ export type ConfirmDialogProps = {
  * A question that must be answered before something that cannot be taken back. It does not close on a click outside
  * or on Escape by accident: it asks. Cancel takes the focus first, so Enter never destroys anything.
  */
-export function ConfirmDialog({ trigger, title, description, confirmLabel, cancelLabel = "Cancel", tone = "destructive", onConfirm, loading, defaultOpen }: ConfirmDialogProps) {
+export function ConfirmDialog({ trigger, title, description, confirmLabel, cancelLabel = "Cancel", tone = "destructive", onConfirm, loading, open, onOpenChange, defaultOpen }: ConfirmDialogProps) {
   return (
-    <AlertDialog.Root defaultOpen={defaultOpen}>
-      <AlertDialog.Trigger render={trigger} />
+    <AlertDialog.Root open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} defaultOpen={defaultOpen}>
+      {trigger ? <AlertDialog.Trigger render={trigger} /> : null}
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className={dialogBackdrop} />
         <AlertDialog.Viewport className={dialogViewport}>

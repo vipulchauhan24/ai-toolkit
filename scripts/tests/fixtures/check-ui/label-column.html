@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label column</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; }
+  h1 { margin: 0 0 24px; font-size: 24px; line-height: 32px; }
+  .row { display: grid; grid-template-columns: 2fr 3fr; gap: 32px; padding: 32px 0; border-top: 1px solid #e5e5e5; }
+  .row:first-of-type { border-top: 0; padding-top: 0; }
+  .label h2 { margin: 0; font-size: 16px; font-weight: 500; }
+  .label p { margin: 4px 0 0; color: #555555; }
+  .panel { background: #ffffff; border-radius: 12px; padding: 16px; min-height: 96px; }
+</style>
+</head>
+<body>
+<main>
+<h1>General</h1>
+<section class="row" aria-label="Workspace"><div class="label"><h2>Workspace</h2><p>The name your team sees.</p></div><div class="panel"><p style="margin:0">Northwind Freight, at app.northwind.test/northwind-freight</p></div></section>
+<section class="row" aria-label="Profile"><div class="label"><h2>Profile</h2><p>How you appear to your team.</p></div><div class="panel"><p style="margin:0">Imani Okafor, imani@northwind-freight.test</p></div></section>
+</main>
+</body>
+</html>

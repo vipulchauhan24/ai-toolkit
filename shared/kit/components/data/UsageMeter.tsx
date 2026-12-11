@@ -21,8 +21,8 @@ export type UsageMeterProps = {
   action?: ReactNode;
   /** Share of the limit at which it warns. 0.8 by default. */
   warnAt?: number;
-  /** "card" is a tile of its own; "none" is a cell of a FiguresGrid or a settings panel. */
-  frame?: "card" | "none";
+  /** "card" is a tile of its own; "none" is a cell of a FiguresGrid; "plain" sits inside a panel that has its own padding. */
+  frame?: "card" | "none" | "plain";
   /** Layout only. */
   className?: string;
 };
@@ -34,7 +34,7 @@ export function UsageMeter({ label, used, limit, format = (n) => whole.format(n)
   const ratio = limit ? used / limit : 0;
   const state = limit === null ? "unlimited" : ratio >= 1 ? "at" : ratio >= warnAt ? "near" : "under";
   const fill = state === "at" ? "bg-error" : state === "near" ? "bg-warning" : "bg-accent";
-  const box = frame === "card" ? "rounded-panel border border-border bg-surface p-(--card-pad)" : "bg-surface p-4";
+  const box = frame === "card" ? "rounded-panel border border-border bg-surface p-(--card-pad)" : frame === "none" ? "bg-surface p-4" : "";
   const reading = limit === null ? `${format(used)} used` : `${format(used)} of ${format(limit)}`;
   return (
     <div data-kit="UsageMeter" data-state={state} className={cx("flex min-w-0 flex-col gap-2", box, className)}>

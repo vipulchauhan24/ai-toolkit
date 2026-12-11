@@ -417,11 +417,15 @@ class Drawings(unittest.TestCase):
         self.assertIn('aria-hidden="true"', self.text)
 
 
+# Template folders that hold a frame other templates share, not a screen of their own (structure map, naming rules).
+FRAMES = {"settings": "SettingsLayout"}
+
+
 def templates():
     """Every template folder: its name and its main component."""
     root = KIT / "templates"
     found = []
-    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+    for folder in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in FRAMES):
         mains = sorted(folder.glob("*.tsx"))
         found.append((folder.name, mains[0].stem if mains else None))
     return found
@@ -445,6 +449,14 @@ class Templates(unittest.TestCase):
                 self.assertIn(f"templates/{name}.md", index)
                 self.assertIn(f'"{name}"', titles, "the lab shows it, so check-kit checks it")
 
+    def test_a_frame_folder_holds_only_its_frame_and_has_a_recipe(self):
+        for name, main in FRAMES.items():
+            folder = KIT / "templates" / name
+            self.assertEqual([p.name for p in folder.iterdir()], [f"{main}.tsx"])
+            self.assertTrue((KIT / "recipes" / "templates" / f"{name}.md").is_file())
+            users = [t for t, _ in templates() if f"../{name}/{main}" in "".join(p.read_text(encoding="utf-8") for p in (KIT / "templates" / t).glob("*.tsx"))]
+            self.assertGreaterEqual(len(users), 1, f"no template uses the {name} frame")
+
     def test_words_and_data_are_apart_and_every_state_has_a_sample(self):
         import re
         for name, main in templates():
@@ -458,7 +470,7 @@ class Templates(unittest.TestCase):
                 self.assertRegex(sample, r"export const \w+Copy: \w+Copy = ")
                 self.assertRegex(sample, r"export const \w+Samples: Samples<")
                 for state in ("filled", "empty", "loading", "error"):
-                    self.assertRegex(sample, rf"\n  {state}: \{{ status: ", f"no {state} sample")
+                    self.assertRegex(sample, rf"\n  {state}: \{{\s*status: ", f"no {state} sample")
                 self.assertNotRegex(sample, r"\bformat\s*:|\bon[A-Z]\w*\s*:", "no function inside the data: a server page hands it to the template")
                 self.assertIn("copy:", component)
                 self.assertIn('live title={state.message}', component.replace("\n", " "), "the error is announced")
@@ -471,7 +483,8 @@ class Templates(unittest.TestCase):
         for name, main in templates():
             for path in (KIT / "templates" / name).glob("*.ts*"):
                 for spec in re.findall(r"""from\s+["']([^"']+)["']""", path.read_text(encoding="utf-8")):
-                    self.assertTrue(spec.startswith(("../../components/", "../screen-state", "./", "react")), f"{path.name} imports {spec}")
+                    frames = tuple(f"../{f}/" for f in FRAMES)
+                    self.assertTrue(spec.startswith(("../../components/", "../screen-state", "./", "react") + frames), f"{path.name} imports {spec}")
         if shutil.which("node") is None:
             self.skipTest("node is missing")
         done = subprocess.run(["node", str(KIT / "scripts" / "lib" / "integrity.mjs"), "--raw", str(KIT / "templates"), "--json"], capture_output=True, text=True, timeout=60, cwd=ROOT)

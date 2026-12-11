@@ -12,6 +12,21 @@ import { RecordDetail } from "@kit/templates/record-detail/RecordDetail";
 import { recordCopy, recordSamples } from "@kit/templates/record-detail/sample";
 import { EditorWorkspace } from "@kit/templates/editor-workspace/EditorWorkspace";
 import { editorCopy, editorSamples } from "@kit/templates/editor-workspace/sample";
+import { SettingsGeneral } from "@kit/templates/settings-general/SettingsGeneral";
+import { generalCopy, generalSamples } from "@kit/templates/settings-general/sample";
+import { SettingsMembers } from "@kit/templates/settings-members/SettingsMembers";
+import { membersCopy, membersSamples } from "@kit/templates/settings-members/sample";
+import { SettingsBilling } from "@kit/templates/settings-billing/SettingsBilling";
+import { billingCopy, billingSamples } from "@kit/templates/settings-billing/sample";
+import { SettingsApiKeys } from "@kit/templates/settings-api-keys/SettingsApiKeys";
+import { apiKeysCopy, apiKeysSamples } from "@kit/templates/settings-api-keys/sample";
+import { SettingsIntegrations } from "@kit/templates/settings-integrations/SettingsIntegrations";
+import { integrationsCopy, integrationsSamples } from "@kit/templates/settings-integrations/sample";
+import { SettingsNotifications } from "@kit/templates/settings-notifications/SettingsNotifications";
+import { notificationsCopy, notificationsSamples } from "@kit/templates/settings-notifications/sample";
+import { SettingsDangerZone } from "@kit/templates/settings-danger-zone/SettingsDangerZone";
+import { dangerCopy, dangerSamples } from "@kit/templates/settings-danger-zone/sample";
+import { settingsAreas } from "./areas";
 import { PreviewShell } from "./shell";
 
 // Every template the lab renders, with its sample state chosen by ?state=. The index lists them, so check-kit finds them.
@@ -67,6 +82,62 @@ export const previews: Record<string, PreviewEntry> = {
     render: (state) => (
       <PreviewShell current="templates" title="Email templates">
         <EditorWorkspace copy={editorCopy} state={editorSamples[state]} onRetry={() => {}} onSave={() => {}} onCreate={() => {}} />
+      </PreviewShell>
+    ),
+  },
+  "settings-general": {
+    title: "General settings",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsGeneral copy={generalCopy} state={generalSamples[state]} areas={settingsAreas} onRetry={() => {}} />
+      </PreviewShell>
+    ),
+  },
+  "settings-members": {
+    title: "Members settings",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsMembers copy={membersCopy} state={membersSamples[state]} areas={settingsAreas} onRetry={() => {}} />
+      </PreviewShell>
+    ),
+  },
+  "settings-billing": {
+    title: "Billing settings",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsBilling copy={billingCopy} state={billingSamples[state]} areas={settingsAreas} onRetry={() => {}} />
+      </PreviewShell>
+    ),
+  },
+  "settings-api-keys": {
+    title: "API key settings",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsApiKeys copy={apiKeysCopy} state={apiKeysSamples[state]} areas={settingsAreas} onRetry={() => {}} onCreate={async () => "sk_example_not_a_real_key_00000000000a91"} />
+      </PreviewShell>
+    ),
+  },
+  "settings-integrations": {
+    title: "Integration settings",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsIntegrations copy={integrationsCopy} state={integrationsSamples[state]} areas={settingsAreas} onRetry={() => {}} />
+      </PreviewShell>
+    ),
+  },
+  "settings-notifications": {
+    title: "Notification settings",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsNotifications copy={notificationsCopy} state={notificationsSamples[state]} areas={settingsAreas} onRetry={() => {}} />
+      </PreviewShell>
+    ),
+  },
+  "settings-danger-zone": {
+    title: "Danger zone",
+    render: (state) => (
+      <PreviewShell current="settings" title="Settings">
+        <SettingsDangerZone copy={dangerCopy} state={dangerSamples[state]} areas={settingsAreas} onRetry={() => {}} />
       </PreviewShell>
     ),
   },

@@ -12,6 +12,7 @@ action that uses it up. For progress towards a goal, use Progress; for a share o
 
 *   The label at the left in grey; the reading at the right: the amount used in ink and "of" the limit in grey.
 *   An 8px bar, fully rounded, filled at the true ratio, never past its end.
+*   `frame`: `card` (a tile), `none` (a FiguresGrid cell), `plain` (inside a settings panel, which has its own padding).
 *   A line under it: when it resets (`resets`), or what happens near and at the limit, and an `action`.
 
 ## States

@@ -134,6 +134,27 @@ export function needs(kit, partFiles) {
   return { files: [...files].sort(), packages: [...packages].sort() };
 }
 
+/** The other template folders a template imports, such as the settings frame (../settings/SettingsLayout): they come with it. */
+function siblingsOf(kit, template, all) {
+  const found = new Map();
+  const queue = [template];
+  while (queue.length) {
+    const t = queue.shift();
+    for (const file of t.files) {
+      for (const spec of importsOf(file)) {
+        const m = spec.match(/^\.\.\/([a-z0-9-]+)\//);
+        if (!m || m[1] === template.name || found.has(m[1])) continue;
+        const other = all.find(x => x.name === m[1]);
+        if (other) {
+          found.set(other.name, other);
+          queue.push(other);
+        }
+      }
+    }
+  }
+  return [...found.values()];
+}
+
 /** The kit component files a template imports, by its ../../components/ paths. */
 function templateNeeds(kit, template) {
   const files = new Set();
@@ -219,10 +240,14 @@ function main() {
   if (!fs.existsSync(project)) return fail(`${project} is not a folder`);
 
   const templates = chosen.filter(c => c.template);
+  const allTemplates = parts.filter(p => p.template);
+  // a template's frame (the settings frame) comes with it, beside it
+  const siblings = new Map();
+  for (const t of templates) for (const sib of siblingsOf(kit, t, allTemplates)) if (!templates.includes(sib)) siblings.set(sib.name, sib);
   if (flags.to && templates.length !== 1) return fail('--to takes one template');
   let plan;
   try {
-    plan = needs(kit, [...chosen.filter(c => !c.template).map(c => c.file), ...templates.flatMap(t => templateNeeds(kit, t))]);
+    plan = needs(kit, [...chosen.filter(c => !c.template).map(c => c.file), ...[...templates, ...siblings.values()].flatMap(t => templateNeeds(kit, t))]);
   } catch (error) {
     return fail(error.message);
   }
@@ -255,13 +280,17 @@ function main() {
     results.push({ path: to, status });
   }
   // templates: the project's own code from here on, so a file it already has is kept unless --force
-  for (const t of templates) {
-    const destDir = typeof flags.to === 'string' ? path.resolve(project, flags.to) : path.join(project, SCREENS_DIR, t.name);
+  const handled = new Set();
+  const baseDir = typeof flags.to === 'string' ? path.dirname(path.resolve(project, flags.to)) : path.join(project, SCREENS_DIR);
+  for (const t of [...templates, ...siblings.values()]) {
+    const destDir = typeof flags.to === 'string' && templates.includes(t) ? path.resolve(project, flags.to) : path.join(baseDir, t.name);
     const own = [
       ...t.files.map(from => ({ from, dest: path.join(destDir, path.basename(from)) })),
       { from: path.join(kit, 'templates', 'screen-state.ts'), dest: path.join(path.dirname(destDir), 'screen-state.ts') },
     ];
     for (const { from, dest } of own) {
+      if (handled.has(dest)) continue; // screen-state.ts is shared by every template added
+      handled.add(dest);
       const text = normalise(rewriteImports(fs.readFileSync(from, 'utf8'), path.dirname(dest), project));
       let status;
       if (!fs.existsSync(dest)) status = 'new';

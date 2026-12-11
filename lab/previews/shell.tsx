@@ -27,7 +27,7 @@ export function PreviewShell({ current, title, children }: { current: string; ti
             label="Main"
             head={<WorkspaceSwitcher workspaces={[{ id: "northwind", name: "Northwind Freight" }, { id: "harbour", name: "Harbour Row" }]} value="northwind" onValueChange={() => {}} />}
             groups={groups}
-            utilities={[{ href: "#settings", label: "Settings", icon: <Settings {...iconProps} /> }]}
+            utilities={[{ href: "/templates/settings-general", label: "Settings", icon: <Settings {...iconProps} />, current: current === "settings" }]}
             foot={<AccountMenu variant="row" name="Imani Okafor" email="imani@northwind-freight.test" onSignOut={() => {}} />}
           />
         }

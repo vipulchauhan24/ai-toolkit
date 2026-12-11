@@ -273,6 +273,15 @@ export function measureInPage() {
   };
   const maxNesting = panels.length ? Math.max(...panels.map(nesting)) : 0;
   const tops = panels.filter(p => nesting(p) === 0 && (p.w < W * 0.97 || p.h < H * 2));
+  // a panel beside its own label column (a settings section) starts its row where the label starts
+  for (const p of tops) {
+    const parent = p.el.parentElement;
+    if (!parent || panelEls.has(parent)) continue;
+    const pcs = getComputedStyle(parent);
+    if (!/grid|flex/.test(pcs.display) || (/flex/.test(pcs.display) && !/^row/.test(pcs.flexDirection))) continue;
+    const label = [...parent.children].find(c => c !== p.el && c.getBoundingClientRect().right <= p.left + 1 && (c.innerText || '').trim());
+    if (label && Math.abs(label.getBoundingClientRect().top - p.top + SY) < 40) p.rowLeft = Math.round(label.getBoundingClientRect().left);
+  }
   // a card that runs to the right edge uses the canvas, however short the text inside it (an alert, an empty state)
   const panelRight = Math.max(-Infinity, ...tops.filter(p => p.left >= x0 - 1).map(p => p.right));
   if (canvas && Number.isFinite(panelRight)) canvas = { ...canvas, right: Math.min(canvas.right, Math.round(W - panelRight)) };
@@ -599,7 +608,7 @@ export function measureInPage() {
     headings,
     monoShare: allChars ? Math.round((monoChars / allChars) * 100) / 100 : null,
     solidButtons,
-    tops: tops.slice(0, 40).map(p => ({ left: p.left, right: p.right, top: p.top, bottom: p.bottom })),
+    tops: tops.slice(0, 40).map(p => ({ left: p.left, right: p.right, top: p.top, bottom: p.bottom, ...(p.rowLeft !== undefined ? { rowLeft: p.rowLeft } : {}) })),
     dark,
     ground: hex(pageBg),
     sidebar,

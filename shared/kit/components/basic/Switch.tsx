@@ -22,7 +22,7 @@ export function Switch({ label, description, className, ...root }: SwitchProps) 
     <label data-kit="Switch" className={cx("flex cursor-pointer items-start justify-between gap-4 has-[[data-disabled]]:cursor-not-allowed pointer-coarse:min-h-11", className)}>
       <span className="flex min-w-0 flex-col">
         <span className="text-body font-medium text-text">{label}</span>
-        {description ? <span className="text-meta text-text-muted">{description}</span> : null}
+        {description ? <span className="text-body text-text-muted">{description}</span> : null}
       </span>
       <BaseSwitch.Root
         className={cx(
