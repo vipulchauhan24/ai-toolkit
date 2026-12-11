@@ -48,6 +48,7 @@ SETS = {
         "kit/scripts/measure.mjs": "scripts/measure.mjs",
         "kit/scripts/lib/judge.mjs": "scripts/lib/judge.mjs",
         "kit/scripts/lib/integrity.mjs": "scripts/lib/integrity.mjs",
+        "kit/scripts/lib/screens.mjs": "scripts/lib/screens.mjs",
         "kit/quality-bar.json": "assets/quality-bar.json",
     },
     # putting kit parts into a project: the copier, and the parts it copies
@@ -95,10 +96,10 @@ SKILLS = {
     "coder-chimp": (("gate", "copylint", "checks"), ()),
     "copywriter-chimp": (("copylint",), ()),
     "designer-chimp": (("deal", "specimen", "demo"), ("references/deal-guide.md", "references/design-record-template.md", "scripts/check_design.py")),
-    "ui-chimp": (("parts", "checks", "gate", "copylint", "guides"), ()),
+    "ui-chimp": (("parts", "checks", "gate", "copylint", "guides"), ("references/screen-report-template.md",)),
 }
 
-ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp")
+ACTIVE = ("animate-chimp", "choreograph-chimp", "review-animations-chimp", "designer-chimp", "ui-chimp")
 
 SKIP = {"__pycache__", "node_modules"}
 

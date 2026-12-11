@@ -3,6 +3,7 @@
 
 Usage:
     python3 copy_lint.py <copy file or folder> [...] [--terms terms.md] [--json]
+    python3 copy_lint.py --project <dir> [--json]       the files in <dir>/.agent/copy/
 
 A copy file is a markdown table of every string a screen can show: State, Where, Kind, Text (the shape is in
 app-copy-rules.md). A folder is searched for *.md files; a file called terms.md is the product's terms, not a screen.
@@ -265,10 +266,19 @@ def collect(paths):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Check application copy against app-copy-rules.md.")
-    ap.add_argument("paths", nargs="+", help="copy files, or folders of them")
+    ap.add_argument("paths", nargs="*", help="copy files, or folders of them")
+    ap.add_argument("--project", help="check the copy of a project: every file in <project>/.agent/copy/ (nothing there is not a fault)")
     ap.add_argument("--terms", help="the terms file (default: terms.md beside the first copy file)")
     ap.add_argument("--json", action="store_true", help="print the findings as JSON")
     args = ap.parse_args(argv)
+    if args.project:
+        folder = Path(args.project) / ".agent" / "copy"
+        if not folder.is_dir() or not collect([folder]):
+            print(json.dumps({"files": [], "faults": [], "fails": 0, "warns": 0}) if args.json else "SUMMARY 0 FAIL, 0 WARN (no copy files)\nPASS")
+            return 0
+        args.paths = [str(folder)]
+    elif not args.paths:
+        ap.error("give a copy file or folder, or --project")
     try:
         files = collect(args.paths)
     except FileNotFoundError as error:
@@ -288,6 +298,9 @@ def main(argv=None):
     fixes = rule_ids_and_fixes()
     for f in found:
         f["how"] = fixes.get(f["rule"], "")
+        # the names the finish gate reads
+        f["check"] = f["rule"]
+        f["what"] = (f'"{f["text"]}" ' if f["text"] else "") + f["message"]
     fails = sum(f["level"] == "FAIL" for f in found)
     if args.json:
         print(json.dumps({"files": [str(f) for f in files], "faults": found, "fails": fails, "warns": len(found) - fails}, indent=2))

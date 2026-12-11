@@ -1,0 +1,95 @@
+# Recipes
+
+One recipe per component. Read the recipe of every component before using it: it says when to use it, its variants,
+its measured numbers, its states and its keyboard behaviour. A recipe is the contract; the component file is its
+implementation.
+
+## Foundations
+
+| Component | Use it for |
+| --------- | ---------- |
+| [ThemeSwitch](foundations/theme-switch.md) | Choosing system, light or dark, remembered, with the script that sets it before paint |
+
+## Basic components
+
+### Actions and links
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Button](basic/button.md) | Any action; one filled primary per screen |
+| [Link](basic/text-link.md) | Anything that goes somewhere, inline or standalone |
+| [Copy button](basic/copy-button.md) | Copying a value, with the change announced |
+| [Menu](basic/menu.md) | A list of actions on a control |
+| [Context menu](basic/context-menu.md) | The menu of the thing under the pointer, as a shortcut |
+
+### Fields
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Text input](basic/text-input.md) | One line of text, with a label, help, an error, a prefix and a suffix |
+| [Text area](basic/text-area.md) | More than one line of text; grows with its content |
+| [Select](basic/select.md) | One choice from six or more |
+| [Combobox](basic/combobox.md) | Search a long list and pick one value or several |
+| [Checkbox and group](basic/checkbox.md) | A yes or no saved with a form, or several answers to one question |
+| [Radio group](basic/radio-group.md) | One choice out of a few, all visible; as a list or as cards |
+| [Switch](basic/switch.md) | A setting that applies the moment it is flipped |
+| [Slider](basic/slider.md) | A value or a range chosen by dragging |
+| [Number field](basic/number-field.md) | An exact number with a minus and a plus |
+| [Code input](basic/code-input.md) | A one-time code in separate boxes |
+| [Date field, date picker and range](basic/date-picker.md) | One date or a range, typed or picked |
+| [Form, field and fieldset](basic/form.md) | Stacking fields, grouping them, validating on submit |
+
+### Overlays
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Tooltip](basic/tooltip.md) | A short hint on hover and focus |
+| [Popover](basic/popover.md) | A small task anchored to a control |
+| [Dialog](basic/dialog.md) | One task that needs the whole of a person's attention |
+| [Confirm dialog](basic/confirm-dialog.md) | A question before something that cannot be undone |
+| [Side sheet](basic/sheet.md) | Details or a short task beside the work |
+| [Toast](basic/toast.md) | A short report of what just happened |
+
+### Navigation and disclosure
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Tabs](basic/tabs.md) | Several views of one thing, one shown at a time |
+| [Segmented control](basic/segmented.md) | Two to five modes of the same content |
+| [Accordion](basic/accordion.md) | A list of sections that each open and close |
+| [Collapsible](basic/collapsible.md) | One section that opens and closes |
+
+### Display
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Avatar and group](basic/avatar.md) | A person, or a stack of people |
+| [Identity tile](basic/identity-tile.md) | The mark of a workspace, a project or an object with no picture |
+| [Badge and status pill](basic/badge.md) | A small label, or the state of a row |
+| [Tag](basic/tag.md) | A chosen value you can remove |
+| [Keyboard key](basic/kbd.md) | A keyboard shortcut |
+| [Separator](basic/separator.md) | A 1px rule |
+| [Scroll area](basic/scroll-area.md) | A region that scrolls on its own |
+| [Progress, meter and ring](basic/progress.md) | Work toward a goal, a reading inside a limit, a share of a whole |
+| [Skeleton and spinner](basic/skeleton.md) | Loading, with and without a known shape |
+
+## App structure
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Layout primitives](structure/layout.md) | The width of a block and the space between components: Container, Stack, Cluster, Grid |
+| [App shell](structure/app-shell.md) | The frame of every app screen: navigation, a top bar, a canvas that scrolls; five shells, folded below 1100px |
+| [Sidebar](structure/sidebar.md) | The destinations of an app, with groups, counts, a fold and a rail form |
+| [Workspace switcher](structure/workspace-switcher.md) | The workspace or account a person works in, at the head of the sidebar |
+| [Top bar, search and notifications](structure/top-bar.md) | A bar that holds where you are, one search and who you are |
+| [Account menu](structure/account-menu.md) | The signed-in person: their pages, the theme, sign out |
+| [Breadcrumbs](structure/breadcrumbs.md) | Where a person is in a product that nests, with a long trail folded into a menu |
+| [Page header](structure/page-header.md) | The title of a screen and its actions, in plain, identity and work forms |
+| [Section header](structure/section-header.md) | The title of one block: a heading, a count, one action |
+| [Pane header](structure/pane-header.md) | The 48px head of a pane, with icon actions |
+| [Toolbar](structure/toolbar.md) | Grouped icon actions with names, on one tab stop |
+| [Workspace panes](structure/panes.md) | A list and a detail, with an inspector; resizable; one region at a time on a phone |
+| [Inspector panel](structure/inspector.md) | The details of the selected object beside the work |
+| [Command palette](structure/command-palette.md) | Search and actions in one window, keyboard first |
+| [Filter bar and saved views](structure/filter-bar.md) | What a list is narrowed by: views, search, filter chips |
+| [Bulk action bar](structure/bulk-action-bar.md) | What can be done to the selected rows |

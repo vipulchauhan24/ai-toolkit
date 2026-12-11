@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "pairings": [
+    {
+      "id": "geist",
+      "sans": {
+        "family": "Geist",
+        "package": "@fontsource-variable/geist",
+        "css": "\"Geist Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "Geist Mono",
+        "package": "@fontsource-variable/geist-mono",
+        "css": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "inter",
+      "sans": {
+        "family": "Inter",
+        "package": "@fontsource-variable/inter",
+        "css": "\"Inter Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "JetBrains Mono",
+        "package": "@fontsource-variable/jetbrains-mono",
+        "css": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "plex",
+      "sans": {
+        "family": "IBM Plex Sans",
+        "package": "@fontsource-variable/ibm-plex-sans",
+        "css": "\"IBM Plex Sans Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "IBM Plex Mono",
+        "package": "@fontsource/ibm-plex-mono",
+        "css": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "dm-sans",
+      "sans": {
+        "family": "DM Sans",
+        "package": "@fontsource-variable/dm-sans",
+        "css": "\"DM Sans Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "DM Mono",
+        "package": "@fontsource/dm-mono",
+        "css": "\"DM Mono\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "instrument",
+      "sans": {
+        "family": "Instrument Sans",
+        "package": "@fontsource-variable/instrument-sans",
+        "css": "\"Instrument Sans Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "DM Mono",
+        "package": "@fontsource/dm-mono",
+        "css": "\"DM Mono\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "manrope",
+      "sans": {
+        "family": "Manrope",
+        "package": "@fontsource-variable/manrope",
+        "css": "\"Manrope Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "JetBrains Mono",
+        "package": "@fontsource-variable/jetbrains-mono",
+        "css": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "public-sans",
+      "sans": {
+        "family": "Public Sans",
+        "package": "@fontsource-variable/public-sans",
+        "css": "\"Public Sans Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "Roboto Mono",
+        "package": "@fontsource-variable/roboto-mono",
+        "css": "\"Roboto Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "hanken",
+      "sans": {
+        "family": "Hanken Grotesk",
+        "package": "@fontsource-variable/hanken-grotesk",
+        "css": "\"Hanken Grotesk Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "DM Mono",
+        "package": "@fontsource/dm-mono",
+        "css": "\"DM Mono\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "onest",
+      "sans": {
+        "family": "Onest",
+        "package": "@fontsource-variable/onest",
+        "css": "\"Onest Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "JetBrains Mono",
+        "package": "@fontsource-variable/jetbrains-mono",
+        "css": "\"JetBrains Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "figtree",
+      "sans": {
+        "family": "Figtree",
+        "package": "@fontsource-variable/figtree",
+        "css": "\"Figtree Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "Geist Mono",
+        "package": "@fontsource-variable/geist-mono",
+        "css": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "mona",
+      "sans": {
+        "family": "Mona Sans",
+        "package": "@fontsource-variable/mona-sans",
+        "css": "\"Mona Sans Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "Geist Mono",
+        "package": "@fontsource-variable/geist-mono",
+        "css": "\"Geist Mono Variable\", ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    {
+      "id": "albert",
+      "sans": {
+        "family": "Albert Sans",
+        "package": "@fontsource-variable/albert-sans",
+        "css": "\"Albert Sans Variable\", ui-sans-serif, system-ui, sans-serif"
+      },
+      "mono": {
+        "family": "IBM Plex Mono",
+        "package": "@fontsource/ibm-plex-mono",
+        "css": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, monospace"
+      }
+    }
+  ]
+}

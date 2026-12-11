@@ -14,7 +14,7 @@ Claude Code is required. The other tools depend on which skills you use.
 
 | Tool | Needed for |
 |---|---|
-| Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `orchestrator-chimp`, `designer-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
+| Python 3.8 or newer | The motion skills and `architect-chimp`, `coder-chimp`, `copywriter-chimp`, `orchestrator-chimp`, `designer-chimp`, `ui-chimp`, `markdown-chimp`, `planner-chimp`, `reviewer-chimp`, `spec-chimp` and `trimmer-chimp`. `resume-chimp` needs it only for `.docx` |
 | `python-docx` | `.docx` input in `reviewer-chimp` and `resume-chimp` |
 | `pypdf` | `.pdf` input in `reviewer-chimp` |
 | npm and network access | Looking up package versions in `planner-chimp` and `coder-chimp`, for npm projects |
@@ -151,6 +151,7 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
 | `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Runs the checks and commits each passing task, and stops for your approvals, tasks and merges. Set `Run mode` to `manual` to run the checks and commit yourself | "Run this project" | `.agent/run/<project>.md` and checklists |
+| `ui-chimp` | Builds app screens from the kit in their empty, loading, error and filled states, checks each in a real browser, and does not let itself finish with faults it can fix for three rounds. Needs Playwright with Chromium | "Build the dashboard screen" | Screen code, `.agent/screens/<screen>.md`, screenshots |
 | `coder-chimp` | Builds one plan task in your stack and keeps one check script, `.agent/checks.sh`. By default it runs the script and commits when it passes; in manual mode you run it. Refuses deployment and cloud tasks. Follows 70 React and Next.js rules from Vercel | "Build the next task" | Edited code and `.agent/build/<plan>/<task>.md` |
 
 ### Motion

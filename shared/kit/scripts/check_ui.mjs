@@ -17,6 +17,10 @@
   kit-unlisted, kit-manifest, tokens (styles/kit/tokens.css is not what deal.mjs --pick wrote) and raw-value (a screen
   holds a raw colour, size, radius, shadow or font). With a page too, both run. Without a page it needs none.
 
+  --gate --project <dir> is the whole check of a built project, and what the finish gate runs: the project's files, then every
+  screen listed in .agent/screens.json, in its states, on the built app, which it starts with the project's own start script and
+  stops again. Two widths in light and dark; --full takes five. --only <name> takes one screen; --shots saves its screenshots.
+
   What it checks, and what each FAIL names:
     overflow      a block wider than the screen, or a page that scrolls sideways: the block and its width
     overlap       two controls on top of each other, or two pieces of text on top of each other
@@ -50,6 +54,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { colourShareInPage, measureInPage, resolvePlaywright } from './measure.mjs';
 import { HOW_KIT, checkIntegrity } from './lib/integrity.mjs';
 import { HOW_APP, judgeApp, judgeSpeed } from './lib/judge.mjs';
+import { HOW_SCREENS, checkScreens, readScreens } from './lib/screens.mjs';
 
 const DEFAULT_WIDTHS = [1440, 1024, 768, 390, 320];
 const TOUCH_MAX = 768; // at this width and below the browser is made to behave like a touch screen
@@ -71,7 +76,7 @@ const HOW = {
   console: 'Fix the error shown; a hydration error means the server and the browser drew different markup.',
 };
 
-Object.assign(HOW, HOW_APP, HOW_KIT);
+Object.assign(HOW, HOW_APP, HOW_KIT, HOW_SCREENS);
 
 // ---------------------------------------------------------------------------------------- in the page
 /* Runs inside the page, takes no arguments but a config and uses nothing outside itself. Returns the faults found
@@ -517,7 +522,7 @@ function stateFacts() {
  * width, and the speed budget on the first load. With `states` it opens the page once per state with ?state=<name>, and
  * says so when a state looks the same as the filled screen. With `shots` it saves a full-page screenshot of every run.
  */
-export async function checkPage(browser, { target, widths = DEFAULT_WIDTHS, themes = ['light', 'dark'], density, query, click, screen = false, speed = true, states, stateParam = 'state', shots }) {
+export async function checkPage(browser, { target, widths = DEFAULT_WIDTHS, themes = ['light', 'dark'], density, query, click, screen = false, speed = true, states, stateParam = 'state', shots, slug: shotName }) {
   const base = /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(path.resolve(target)).href;
   const withQuery = (u, q) => (q ? u + (u.includes('?') ? '&' : '?') + q.replace(/^[?&]/, '') : u);
   const url = withQuery(base, query);
@@ -528,7 +533,7 @@ export async function checkPage(browser, { target, widths = DEFAULT_WIDTHS, them
   let stops = 0;
   let speedTaken = !(screen && speed);
   if (shots) fs.mkdirSync(shots, { recursive: true });
-  const slug = (new URL(base).pathname.split('/').filter(Boolean).pop() || 'screen').replace(/\.html?$/i, '').replace(/[^a-z0-9-]+/gi, '-');
+  const slug = shotName || (new URL(base).pathname.split('/').filter(Boolean).pop() || 'screen').replace(/\.html?$/i, '').replace(/[^a-z0-9-]+/gi, '-');
   const record = (at, level, check, where, what) => {
     const key = `${level}|${check}|${where}|${what}`;
     if (!found.has(key)) found.set(key, { level, check, where, what, how: HOW[check] || '', at: [] });
@@ -618,18 +623,67 @@ function render(result) {
   }
   const fails = result.faults.filter(f => f.level === 'FAIL').length;
   const warns = result.faults.length - fails;
-  lines.push(result.widths.length ? `SUMMARY ${fails} FAIL, ${warns} WARN (${result.widths.length} widths x ${result.themes.length} themes, ${result.stops} keyboard stops)` : `SUMMARY ${fails} FAIL, ${warns} WARN (the project's files)`);
+  lines.push(result.widths.length ? `SUMMARY ${fails} FAIL, ${warns} WARN (${result.widths.length} widths x ${result.themes.length} themes, ${result.stops} keyboard stops)` : `SUMMARY ${fails} FAIL, ${warns} WARN (${result.checked || "the project's files"})`);
   lines.push(fails ? 'FAIL' : 'PASS');
   return lines.join('\n');
+}
+
+/**
+ * --gate: what the finish gate runs. The project's files, then every screen listed in .agent/screens.json on the built app, which
+ * this starts and stops. A project with no kit files and no screen list has nothing to check here.
+ */
+async function gate(project, flags) {
+  let checked = 'the project\'s files'; // becomes the screens and widths once screens are checked
+  const say = faults => {
+    const out = { url: null, runs: [], stops: 0, widths: [], themes: [], checked, faults: faults.map(f => ({ at: ['project'], ...f, how: HOW[f.check] || f.how || '' })) };
+    // the finish gate reads only where and what, so the JSON says in `what` which runs showed the fault
+    const seen = f => (f.at[0] === 'project' ? f.what : `${f.what} [${f.at.slice(0, 3).join(', ')}${f.at.length > 3 ? ', ...' : ''}]`);
+    console.log(flags.json ? JSON.stringify({ ...out, faults: out.faults.map(f => ({ ...f, what: seen(f) })) }, null, 2) : render(out));
+    return out.faults.some(f => f.level === 'FAIL') ? 1 : 0;
+  };
+  if (!project) {
+    console.error('check_ui: --gate needs --project <dir>');
+    return 2;
+  }
+  const { screens, faults } = readScreens(project);
+  if (screens === null && !fs.existsSync(path.join(project, 'components', 'kit'))) return say([]);
+  const all = [...checkIntegrity(project), ...faults];
+  if (screens === null) all.push({ level: 'FAIL', check: 'screens-file', where: '.agent/screens.json', what: 'is missing: the project has kit parts and no screen is listed, so no screen was checked' });
+  let wanted = screens || [];
+  if (typeof flags.only === 'string') {
+    wanted = wanted.filter(s => s.name === flags.only);
+    if (!wanted.length) all.push({ level: 'FAIL', check: 'screens-file', where: '.agent/screens.json', what: `has no screen called "${flags.only}"` });
+  }
+  if (!wanted.length) return say(all);
+  const playwright = resolvePlaywright([project]);
+  if (!playwright) {
+    console.error('check_ui: Playwright is not installed here. Set it up first (setup-chimp lists the tools); this script never installs it.');
+    return 3;
+  }
+  let browser;
+  try {
+    browser = await playwright.chromium.launch({ headless: true, executablePath: (typeof flags.chrome === 'string' && flags.chrome) || process.env.CHROME_PATH || undefined });
+  } catch (cause) {
+    console.error(`check_ui: Chromium could not start: ${String(cause.message).split('\n')[0]}. Install a browser for Playwright first; this script never installs one.`);
+    return 3;
+  }
+  checked = `${wanted.length} screen${wanted.length === 1 ? '' : 's'} (${wanted.map(s => s.name).join(', ')}), ${flags.full ? 5 : 2} widths x 2 themes`;
+  try {
+    all.push(...(await checkScreens({ project, screens: wanted, checkPage, browser, full: Boolean(flags.full), shots: typeof flags.shots === 'string' ? flags.shots : undefined })));
+  } finally {
+    await browser.close();
+  }
+  return say(all);
 }
 
 async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
   const project = typeof flags.project === 'string' ? path.resolve(flags.project) : null;
   if (!positional[0] && !project) {
-    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--project dir] [--json] [--chrome path]');
+    console.error('usage: check_ui.mjs <url | file.html> [--widths 1440,1024,768,390,320] [--themes light,dark] [--density compact] [--query "radius=round"] [--click selector] [--screen [--no-speed]] [--states empty,loading,error,filled [--state-param state]] [--shots dir] [--project dir] [--gate [--only screen] [--full]] [--json] [--chrome path]');
     return 2;
   }
+  if (flags.gate) return gate(project, flags);
   // the project's own files: the kit's files unchanged, the dealt tokens, no raw values. No browser is needed for it.
   const integrity = project ? checkIntegrity(project).map(f => ({ ...f, how: HOW[f.check] || '', at: ['project'] })) : [];
   if (!positional[0]) {

@@ -1,0 +1,18 @@
+/*
+  Every token file of the kit, in order. Import this after `@import "tailwindcss";`, then the dealt tokens.css,
+  which replaces the default colours, fonts and radius:
+
+    @import "tailwindcss";
+    @import "./kit/index.css";
+    @import "./kit/tokens.css";
+*/
+@import "./breakpoints.css";
+@import "./spacing.css";
+@import "./type.css";
+@import "./radius.css";
+@import "./roles.css";
+@import "./density.css";
+@import "./elevation.css";
+@import "./layers.css";
+@import "./motion.css";
+@import "./base.css";

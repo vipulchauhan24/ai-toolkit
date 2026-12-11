@@ -75,7 +75,7 @@
       "job": "builds a screen from the kit",
       "owner": "ui-chimp",
       "marker": "\\bscreens? from the kit\\b",
-      "enforced": false,
+      "enforced": true,
       "after": "P2-M3"
     },
     {

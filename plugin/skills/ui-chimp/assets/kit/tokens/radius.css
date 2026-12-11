@@ -1,0 +1,19 @@
+/*
+  Corner radius, by role. The default is the "soft" set; a dealt look (tokens.css) replaces these four values with
+  its own set (sharp, soft or round). Components use only these names, never a raw radius:
+
+    panel    a card, a panel, a popover, a dialog
+    control  a button, a tab, a toggle
+    field    an input, a select, a text area
+    chip     a badge, a tag, a key, a small marker
+
+  Gives Tailwind utilities rounded-panel, rounded-control, rounded-field, rounded-chip. Tailwind's own radius scale
+  (rounded-lg and the rest) is switched off so a raw radius cannot slip into a component.
+*/
+@theme static {
+  --radius-*: initial;
+  --radius-panel: 0.5rem;
+  --radius-control: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-chip: 0.25rem;
+}

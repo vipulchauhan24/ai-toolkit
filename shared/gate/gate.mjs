@@ -46,10 +46,11 @@
     project   bash .agent/checks.sh, else the package.json scripts typecheck, lint, test, build (stops at the first
               failure). Its output is read for the file and line of a type error, the name of a failing test,
               the place of a lint error.
-    ui        React and Next.js only: check_ui.mjs next to this script. Not written yet in this release, so the
-              stage says "unavailable" and never blocks.
-    copy      React and Next.js only: copy_lint.py. Same.
-    records   task records in .agent/build/<plan>/T-nnn.md written since the last pass: one that says "checks passed"
+    ui        React and Next.js only: check_ui.mjs --gate, next to this script: the kit's files unchanged, the dealt tokens, no
+              raw values, and every screen listed in .agent/screens.json on the built app. When the script is not beside the gate
+              the stage is "unavailable"; when Playwright or a browser is missing it is "error". Neither blocks.
+    copy      React and Next.js only: copy_lint.py on the files in .agent/copy/.
+    records   task records in .agent/build/<plan>/T-nnn.md and screen reports in .agent/screens/ written since the last pass: one that says "checks passed"
               while this run failed, or quotes a gate run that does not say what it claims, is a fault.
 
   Rounds: each blocked stop is one round. After --rounds blocks (default 3) the next stop is allowed, the faults
@@ -71,7 +72,7 @@ import { detectStack } from './stacks.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const GATE_DIR = path.join('.agent', 'gate');
-const NEIGHBOURS = ['gate.mjs', 'stacks.mjs', 'check_ui.mjs', 'measure.mjs', 'copy_lint.py', 'quality-bar.json'];
+const NEIGHBOURS = ['gate.mjs', 'stacks.mjs', 'check_ui.mjs', 'measure.mjs', 'lib/judge.mjs', 'lib/integrity.mjs', 'lib/screens.mjs', 'copy_lint.py', 'app-copy-rules.md', 'quality-bar.json'];
 const DEFAULT_ROUNDS = 3;
 const BUDGET_MS = 570_000; // under the 600 s a Stop hook may take
 const LISTED = 12; // faults listed in one message
@@ -287,17 +288,19 @@ async function projectStage(dir, stack, deadline) {
   return stage;
 }
 
-/** ui and copy: a script that sits next to the gate. Absent in this release, so the stage is "unavailable". */
+/** ui and copy: a script that sits next to the gate. When it is not there, the stage is "unavailable". */
 async function externalStage(name, dir, file, command, args, deadline) {
   const gateDir = path.join(dir, GATE_DIR);
   if (!fs.existsSync(path.join(gateDir, file))) {
-    return { name, status: 'unavailable', seconds: 0, faults: [], note: `${file} is not installed in this release; this check did not run` };
+    return { name, status: 'unavailable', seconds: 0, faults: [], note: `${file} is not beside the gate; this check did not run` };
   }
   const r = await run(command, [path.join(gateDir, file), ...args], { cwd: dir, timeoutMs: deadline - Date.now() });
   if (r.error || r.timedOut) return { name, status: 'error', seconds: r.seconds, faults: [], note: r.timedOut ? 'ran out of time' : r.error };
+  if (r.code === 3) return { name, status: 'error', seconds: r.seconds, faults: [], note: oneLine(r.output, 300) }; // a tool is missing
   let faults = [];
   try {
-    faults = (JSON.parse(r.output).faults || []).map(f => makeFault(f.check || name, f.where || '', f.what || '', f.how || HOW.checks, f.level || 'FAIL'));
+    const json = r.output.slice(r.output.indexOf('{'), r.output.lastIndexOf('}') + 1); // a warning may be printed around it
+    faults = (JSON.parse(json).faults || []).map(f => makeFault(f.check || name, f.where || '', f.what || '', f.how || HOW.checks, f.level || 'FAIL'));
   } catch {
     return { name, status: 'error', seconds: r.seconds, faults: [], note: `${file} printed something other than JSON` };
   }
@@ -331,6 +334,19 @@ function readRecords(dir) {
         mtimeMs: fs.statSync(file).mtimeMs,
       });
     }
+  }
+  for (const f of ls(path.join(dir, '.agent', 'screens')).filter(d => d.isFile() && d.name.endsWith('.md'))) {
+    const file = path.join(dir, '.agent', 'screens', f.name);
+    const text = fs.readFileSync(file, 'utf8');
+    const quote = text.match(/\bGate:\s*(PASS|FAIL|OPEN)\s+(g-[\w-]+)/i);
+    list.push({
+      id: f.name.replace(/\.md$/i, ''),
+      file: path.relative(dir, file),
+      status: ((text.match(/^\|\s*Status\s*\|\s*([^|]+?)\s*\|/im) || [])[1] || '').toLowerCase(),
+      result: (text.match(/^##\s+Result\s*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/im) || [])[1] || '',
+      quote: quote ? { status: quote[1].toLowerCase(), runId: quote[2] } : null,
+      mtimeMs: fs.statSync(file).mtimeMs,
+    });
   }
   return list;
 }
@@ -541,7 +557,14 @@ function arm(flags) {
   const from = path.dirname(SELF);
   if (path.resolve(from) !== path.resolve(gateDir)) {
     for (const name of NEIGHBOURS) {
-      if (fs.existsSync(path.join(from, name))) fs.copyFileSync(path.join(from, name), path.join(gateDir, name));
+      // beside the gate, or where a skill keeps its data and its reading
+      const source = [path.join(from, name), path.join(from, '..', 'assets', name), path.join(from, '..', 'references', name)].find(f => fs.existsSync(f));
+      if (!source) continue;
+      fs.mkdirSync(path.dirname(path.join(gateDir, name)), { recursive: true });
+      const dest = path.join(gateDir, name);
+      if (!name.endsWith('.mjs')) fs.copyFileSync(source, dest);
+      // the project's linter reads dot folders too; these copies are not the project's code
+      else fs.writeFileSync(dest, fs.readFileSync(source, 'utf8').replace(/^(#!.*\n)?/, '$1/* eslint-disable */\n'));
     }
   }
   const stack = detectStack(dir);

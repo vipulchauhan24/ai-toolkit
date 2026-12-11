@@ -4,8 +4,8 @@ Each test copies a small test project, plants one fault in the copy, arms the ga
 as Claude Code runs it: the command from the skill frontmatter, started by a shell, with Claude Code's JSON
 message on its input and an answer on its output.
 
-Faults 1, 2, 6 to 11 need no browser and are tested here. Faults 3, 4 and 5 need check_ui.mjs, which does not
-exist yet; their tests are skipped and say so.
+Faults 1, 2, 6 to 11 need no browser and are tested here. Faults 3, 4 and 5 are faults of a screen and need a browser:
+they are in test_screen_gate.py.
 
 The Node.js test project needs its dependencies once. If they are missing the first test run installs them
 with `npm ci` in scripts/tests/fixtures/node-app (the lockfile is committed).
@@ -145,18 +145,6 @@ class PlantedFaults(GateCase):
         self.assertIn("src/index.ts:3:7", answer["reason"])
         self.assertIn("TS2322", answer["reason"])
 
-    @unittest.skip("fault 3, a panel 600px wider than a phone: needs check_ui.mjs (Phase 2, on the gate-app fixture)")
-    def test_03_wide_panel_blocks_naming_element_and_width(self):
-        pass
-
-    @unittest.skip("fault 4, a button at 2:1 contrast: needs check_ui.mjs (Phase 2, on the gate-app fixture)")
-    def test_04_low_contrast_blocks_naming_button_and_ratio(self):
-        pass
-
-    @unittest.skip("fault 5, two solid accent buttons: needs check_ui.mjs (Phase 2, on the gate-app fixture)")
-    def test_05_two_accent_buttons_warn_naming_both(self):
-        pass
-
     def test_06_record_saying_checks_passed_while_they_failed_blocks(self):
         project = self.project()
         self.plant_failing_test(project)
@@ -288,7 +276,7 @@ class MoreGateBehaviour(GateCase):
         _, answer, _ = self.hook(project, cwd=below)
         self.assertEqual(answer["decision"], "block")
 
-    def test_a_react_project_says_the_browser_checks_are_not_installed_yet(self):
+    def test_a_react_project_with_no_screen_yet_has_nothing_for_the_screen_checks(self):
         project = self.tmp / "react-app"
         (project / ".agent").mkdir(parents=True)
         (project / "package.json").write_text(json.dumps({"name": "x", "dependencies": {"next": "16.4.6", "react": "19.3.1"}}))
@@ -297,9 +285,16 @@ class MoreGateBehaviour(GateCase):
         code, answer, _ = self.hook(project)
         self.assertEqual(code, 0)
         self.assertNotIn("decision", answer)
-        self.assertIn("check_ui.mjs is not installed", answer["systemMessage"])
+        self.assertIn("check_ui.mjs is not beside the gate", answer["systemMessage"])
         stages = {s["name"]: s["status"] for s in self.result(project)["stages"]}
         self.assertEqual(stages, {"project": "pass", "ui": "unavailable", "copy": "unavailable"})
+        # as a skill ships it, the checks are beside it, and a project with no kit and no screen has nothing to fail
+        shipped = ROOT / "plugin" / "skills" / "ui-chimp" / "scripts" / "gate.mjs"
+        self.assertEqual(node(shipped, "arm", "--folder", project, "--new").returncode, 0)
+        code, answer, _ = self.hook(project)
+        self.assertIsNone(answer)
+        stages = {s["name"]: s["status"] for s in self.result(project)["stages"]}
+        self.assertEqual(stages, {"project": "pass", "ui": "pass", "copy": "pass"})
 
     def test_arm_copies_the_gate_beside_the_build_and_run_by_hand_blocks_nothing(self):
         project = self.project()

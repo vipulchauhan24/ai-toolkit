@@ -106,13 +106,23 @@ It sets up TypeScript, Tailwind CSS 4 and the App Router. Then:
     of the project, `components/app-frame.tsx` (outside `components/kit/`), that takes the screen's `title` and the `current`
     destination and wraps its children in `<div className="h-dvh"><AppShell ...>`. Every screen wraps itself in it: the
     shell's `title` is the screen's own name, so it cannot live in the layout.
-3.  **Build the empty frame first.** The shell, the page header (`PageHeader`: a noun, one line about today's data, the
-    screen's one primary action) and one `Container` for the canvas, with no blocks yet. Check it at 1440 and 390 before
-    adding anything:
+3.  **Build the empty frame first, and list the screen.** The shell, the page header (`PageHeader`: a noun, one line about
+    today's data, the screen's one primary action) and one `Container` for the canvas, with no blocks yet. Add the screen to
+    `.agent/screens.json`, which is how the check and the finish gate know what to look at:
+
+    ```json
+    { "screens": [ { "name": "<screen>", "route": "/<route>", "states": ["empty", "loading", "error", "filled"] } ] }
+    ```
+
+    Then build, and check it at 1440 and 390 before adding anything:
 
     ```bash
-    node <kit>/scripts/check_ui.mjs http://localhost:3000/<route> --widths 1440,390 --themes light
+    pnpm build                      # npm run build, for npm
+    node <kit>/scripts/check_ui.mjs --gate --project . --only <screen>
     ```
+
+    `--gate` starts the built app with the project's own `start` script, checks the screen in each listed state and stops
+    the app again. Start no server for it.
 
 4.  **Put the blocks in, on the sample data.** Lay them out with `Container`, `Stack`, `Cluster` and `Grid` only: these four
     set every width and every gap. Choose the number of columns from the number of items. Add each part you use with
@@ -144,19 +154,18 @@ It sets up TypeScript, Tailwind CSS 4 and the App Router. Then:
     *   `error`: inside the block that failed, one sentence and a Retry, in an element with `role="alert"`.
     *   `filled`: the product's real-looking data at its real size.
 
-6.  **Check on a production build**, in all four states, with the screenshots:
+6.  **Check the whole screen**, on a production build, at the five widths, with the screenshots:
 
     ```bash
-    pnpm build && pnpm start        # npm run build && npm start, for npm
-    node <kit>/scripts/check_ui.mjs http://localhost:3000/<route> --screen --states empty,loading,error,filled --shots .agent/shots/<screen> --project .
+    pnpm build                      # npm run build, for npm
+    node <kit>/scripts/check_ui.mjs --gate --project . --only <screen> --full --shots .agent/shots/<screen>
     ```
 
-    Run the server in the background, or in a second terminal; stop it when the check is done.
-
-    `--screen` adds the app checks, the hierarchy rules, the shared edges and the speed budget; `--project .` adds the kit,
-    token and raw-value checks. A development server cannot be used for the speed numbers: it sends far too much script.
+    Besides the checks of any page, it runs the app checks, the hierarchy rules, the shared edges, the speed budget, and the
+    kit, token and raw-value checks of the project. A development server cannot give the speed numbers: it sends far too much
+    script.
 7.  **Fix every FAIL.** Read every WARN against the screenshot: fix it, or say in the screen report why the screen is right.
-    For a closer look at the numbers: `node <kit>/scripts/measure.mjs http://localhost:3000/<route> --width 1440`.
+    For a closer look at the numbers, start the app and run `node <kit>/scripts/measure.mjs http://localhost:3000/<route> --width 1440`; stop the app after.
 8.  **Read the screenshots against `<kit>/critique.md`**: the first screen, the phone, dark, and each state. Answer every
     question in the screen report. This reading guides the fixes and never counts as passing.
 9.  **Go round again, three rounds at most.** A fault left after three rounds is written in the report as open.

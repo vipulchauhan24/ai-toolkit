@@ -1,0 +1,14 @@
+/*
+  The 4px scale. Every padding and gap in the kit is a multiple of 4px. Tailwind's spacing utilities (p-4, gap-3)
+  are this scale: p-4 is 16px. Use the density tokens (density.css) for the gaps that change with density.
+
+  Widths that mean something get a name, and are used only through the Container part: form (624px, a single
+  column of fields), reading (864px, a settings or detail view), page (1208px, a data page). Gives max-w-form,
+  max-w-reading and max-w-page.
+*/
+@theme static {
+  --spacing: 0.25rem;
+  --container-form: 39rem;
+  --container-reading: 54rem;
+  --container-page: 75.5rem;
+}
