@@ -42,7 +42,7 @@ export function Segmented({ options, value, defaultValue, onValueChange, label, 
           value={o.value}
           disabled={o.disabled}
           className={cx(
-            "flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-chip px-3 text-body font-medium text-text-muted transition-[background-color,color] duration-(--motion-duration-color) ease-hover hover:text-text data-[pressed]:bg-surface data-[pressed]:text-text data-[pressed]:shadow-raised data-[disabled]:cursor-not-allowed data-[disabled]:text-text-faint pointer-coarse:min-h-11 tablet:flex-none",
+            "flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-chip px-3 text-body font-medium text-text-muted transition-[background-color,color] duration-(--motion-duration-color) ease-hover hover:text-text data-[pressed]:bg-surface data-[pressed]:text-text data-[pressed]:shadow-raised data-[disabled]:cursor-not-allowed data-[disabled]:text-text-faint pointer-coarse:min-h-11 pointer-coarse:min-w-11 tablet:flex-none",
             size === "sm" ? "h-(--control-h-sm)" : "h-(--control-h-md)",
             ring,
           )}

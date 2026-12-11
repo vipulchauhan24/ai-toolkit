@@ -196,6 +196,7 @@ tried. Do not work around the check.
 | [references/app-copy-rules.md](references/app-copy-rules.md) | Writing or fixing a string |
 | [references/recipes/](references/recipes/) | One recipe before using that part |
 | [scripts/add.mjs](scripts/add.mjs) | Putting kit parts into the project |
+| [scripts/icons.mjs](scripts/icons.mjs) | A screen shows a real app mark or file-type icon (IntegrationRow, TreeView): `fetch <id> --out public/icons` |
 | [scripts/check_ui.mjs](scripts/check_ui.mjs) | Step 4 (with `scripts/measure.mjs` and `scripts/lib/`) |
 | [scripts/measure.mjs](scripts/measure.mjs) | The numbers behind a warning |
 | [scripts/copy_lint.py](scripts/copy_lint.py) | Checking the copy files by hand |

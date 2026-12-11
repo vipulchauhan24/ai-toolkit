@@ -93,6 +93,9 @@ class Planted(CheckUi):
     def test_text_cut_short_by_its_own_ellipsis_does_not_collide_with_what_follows(self):
         self.assertEqual(self.faults("truncated", "collide"), [], "the clipped part of a truncated name is not drawn")
 
+    def test_a_sentence_of_spans_that_wraps_does_not_collide_with_itself(self):
+        self.assertEqual(self.faults("wrapped", "collide", widths="390"), [], "each line of a wrapped span is its own box")
+
     def test_an_inset_ring_is_measured_on_the_control_it_is_drawn_over(self):
         found = self.faults("inset-ring", "focus-contrast", widths="1440")
         self.assertEqual(len(found), 1, found)

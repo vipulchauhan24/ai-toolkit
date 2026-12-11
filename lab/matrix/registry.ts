@@ -62,6 +62,15 @@ import DescriptionListMatrix from "./description-list.matrix";
 import StatCardMatrix from "./stat-card.matrix";
 import FiguresGridMatrix from "./figures-grid.matrix";
 import UsageMeterMatrix from "./usage-meter.matrix";
+import ActivityFeedMatrix from "./activity-feed.matrix";
+import TreeViewMatrix from "./tree-view.matrix";
+import CodeBlockMatrix from "./code-block.matrix";
+import DiffViewMatrix from "./diff-view.matrix";
+import LogViewerMatrix from "./log-viewer.matrix";
+import MembersListMatrix from "./members-list.matrix";
+import IntegrationRowMatrix from "./integration-row.matrix";
+import PlanCardMatrix from "./plan-card.matrix";
+import StepsMatrix from "./steps.matrix";
 
 /** Every matrix page of the lab: the route name, its title and the group of the kit it belongs to. */
 export type MatrixEntry = {
@@ -136,4 +145,13 @@ export const matrices: Record<string, MatrixEntry> = {
   "stat-card": { title: "Stat card", group: "data", component: StatCardMatrix },
   "figures-grid": { title: "Figures grid", group: "data", component: FiguresGridMatrix },
   "usage-meter": { title: "Usage meter", group: "data", component: UsageMeterMatrix },
+  "activity-feed": { title: "Activity feed", group: "data", component: ActivityFeedMatrix },
+  "tree-view": { title: "Tree view", group: "data", component: TreeViewMatrix },
+  "code-block": { title: "Code block", group: "data", component: CodeBlockMatrix },
+  "diff-view": { title: "Diff view", group: "data", component: DiffViewMatrix },
+  "log-viewer": { title: "Log viewer", group: "data", component: LogViewerMatrix },
+  "members-list": { title: "Members list", group: "data", component: MembersListMatrix },
+  "integration-row": { title: "Integration row", group: "data", component: IntegrationRowMatrix },
+  "plan-card": { title: "Plan card", group: "data", component: PlanCardMatrix },
+  steps: { title: "Timeline and steps", group: "data", component: StepsMatrix },
 };

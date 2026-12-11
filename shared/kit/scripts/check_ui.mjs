@@ -236,18 +236,21 @@ export function checkInPage(config) {
     const cs = getComputedStyle(el);
     if (!visible(el, cs) || srOnly(el) || stuck(el)) continue;
     range.selectNodeContents(n);
-    const r = range.getBoundingClientRect();
-    const v = visibleRect(el, r, true);
-    if (r.width > 1 && r.height > 1 && v && v.width > 1 && v.height > 1) texts.push({ el, n, r, v, cs });
+    // one box per line: a sentence that wraps is several boxes, and its outer box would cover its neighbours' text
+    const parts = [...range.getClientRects()].filter(r => r.width > 1 && r.height > 1).map(r => visibleRect(el, r, true)).filter(v => v && v.width > 1 && v.height > 1);
+    if (parts.length) texts.push({ el, n, parts, cs });
   }
   const hit = new Set();
   for (let i = 0; i < texts.length; i++) {
     for (let k = i + 1; k < texts.length; k++) {
       const a = texts[i], b = texts[k];
       if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      const w = Math.min(a.v.right, b.v.right) - Math.max(a.v.left, b.v.left);
-      const h = Math.min(a.v.bottom, b.v.bottom) - Math.max(a.v.top, b.v.top);
-      if (w > 3 && h > 3 && (w * h) / Math.min(a.v.width * a.v.height, b.v.width * b.v.height) > 0.3) {
+      const clash = a.parts.some(p => b.parts.some(q => {
+        const w = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+        const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
+        return w > 3 && h > 3 && (w * h) / Math.min(p.width * p.height, q.width * q.height) > 0.3;
+      }));
+      if (clash) {
         const key = `${describe(a.el)}|${describe(b.el)}`;
         if (!hit.has(key) && hit.size < 5) {
           hit.add(key);

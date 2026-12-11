@@ -57,6 +57,8 @@ SETS = {
         "kit/scripts/add.mjs": "scripts/add.mjs",
         "kit/scripts/lib/integrity.mjs": "scripts/lib/integrity.mjs",
         "kit/packages.json": "assets/kit/packages.json",
+        "kit/scripts/icons.mjs": "scripts/icons.mjs",
+        "kit/icons/index.json": "assets/kit/icons/index.json",
         "kit/components/": "assets/kit/components/",
         "kit/tokens/": "assets/kit/tokens/",
     },

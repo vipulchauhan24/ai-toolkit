@@ -61,6 +61,21 @@ above.
 | The accent colours of 15 palettes made for SaaS, developer-tool and finance products (the seeds of those palettes; the greys and every other colour are derived here) | `skills/taste-skill/library/palettes.json` | `tokens/palettes.json` |
 | The choice of 12 font families, from its list of pairings | `skills/taste-skill/library/type.json` | `tokens/type.json` |
 | The design of the finish gate: a marker for an armed build, a count of rounds, a Stop hook that never traps the agent, and a user override that records their words. Written fresh; no code is taken | `skills/taste-skill/scripts/gate.mjs` | `shared/gate/gate.mjs` |
+| The curated list of 458 app marks and 38 file types, with each mark's set, name and measured drawing box, and the way a mark is fetched, cropped and credited. Written fresh; the list is data | `skills/taste-skill/assets/icons/index.json`, `skills/taste-skill/scripts/icons.mjs` | `icons/index.json`, `scripts/icons.mjs` |
 
 The other 19 palettes are our own. Fonts are installed from Fontsource (MIT); each font keeps its own open licence,
 mostly the SIL Open Font License.
+
+## Icon sets fetched by `icons.mjs`
+
+`icons.mjs` downloads marks into a project; none is stored in the kit. Each fetch writes a `credits.json` beside the
+files it fetched.
+
+| Set | Source and version | Licence |
+| --- | ------------------ | ------- |
+| `logos` | SVG Logos by Gil Barbara, `github.com/gilbarbara/logos` at commit `d6960ed` | CC0-1.0 |
+| `si` | Simple Icons 16.30.0, `github.com/simple-icons/simple-icons` | CC0-1.0 |
+| `file` | VSCode Icons through `@iconify-json/vscode-icons` 1.2.30, `github.com/vscode-icons/vscode-icons` | MIT |
+
+The licences cover the drawings. Every brand mark remains the trademark of its owner: show one only to name a product
+the app really works with, never to suggest that its owner endorses the app.

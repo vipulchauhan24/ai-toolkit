@@ -105,6 +105,15 @@ implementation.
 | [Stat card](data/stat-card.md) | One figure with its change and window; as a tab that picks a chart |
 | [Figures grid](data/figures-grid.md) | One to six figures in one divided container |
 | [Usage meter](data/usage-meter.md) | How much of a plan's limit is used, near and at the limit |
+| [Activity feed](data/activity-feed.md) | Who did what to which object, grouped by day |
+| [Members list](data/members-list.md) | The people in a workspace and the invites out, with roles and actions |
+| [Integration row](data/integration-row.md) | A product this one connects to: its real mark, state and one action |
+| [Plan card](data/plan-card.md) | One plan on a billing screen: price, features, current or recommended |
+| [Timeline and steps](data/steps.md) | Progress through a flow: a checklist, a run, the steps of a create flow |
+| [Tree view](data/tree-view.md) | Files and folders, opened and chosen by keyboard |
+| [Code block](data/code-block.md) | Code a person reads or copies, highlighted, with line numbers |
+| [Diff view](data/diff-view.md) | What changed between two versions of a text, line by line |
+| [Log viewer](data/log-viewer.md) | Output that arrives line by line, filtered by level, following the end |
 
 ## Charts
 
