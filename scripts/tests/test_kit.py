@@ -393,6 +393,30 @@ class Charts(unittest.TestCase):
         self.assertIn("h-(--chart-h)", frame)
 
 
+class Drawings(unittest.TestCase):
+    """The 12 drawings for empty states take the dealt colours, so they follow every palette and dark mode."""
+
+    text = (KIT / "components" / "lib" / "drawings.tsx").read_text(encoding="utf-8")
+
+    def test_there_are_twelve_and_each_is_drawn(self):
+        import re
+        names = re.search(r"DRAWINGS = \[([^\]]+)\]", self.text).group(1)
+        listed = re.findall(r'"([a-z]+)"', names)
+        self.assertEqual(len(listed), 12)
+        for name in listed:
+            self.assertRegex(self.text, rf"\n  {name}: \(", f"{name} has no drawing")
+
+    def test_colours_are_roles_only(self):
+        import re
+        colours = set(re.findall(r'(?:fill|stroke)=\{?"?([^"}\s]+)', self.text)) - {"none"}
+        self.assertEqual(colours, {"ink", "soft", "accent"}, "every colour comes from a role variable")
+        for role in ("--color-text-faint", "--color-accent-soft", "--color-accent"):
+            self.assertIn(role, self.text)
+
+    def test_drawings_are_hidden_from_screen_readers(self):
+        self.assertIn('aria-hidden="true"', self.text)
+
+
 class Guides(unittest.TestCase):
     """steps.md and critique.md are followed by an agent. A step that names a script, a flag, a file or a part that does not
     exist sends it nowhere, so each name is checked."""

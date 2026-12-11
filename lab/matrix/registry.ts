@@ -71,6 +71,12 @@ import MembersListMatrix from "./members-list.matrix";
 import IntegrationRowMatrix from "./integration-row.matrix";
 import PlanCardMatrix from "./plan-card.matrix";
 import StepsMatrix from "./steps.matrix";
+import EmptyStateMatrix from "./empty-state.matrix";
+import NoticeStripMatrix from "./notice-strip.matrix";
+import InlineAlertMatrix from "./inline-alert.matrix";
+import BannerMatrix from "./banner.matrix";
+import ErrorPageMatrix from "./error-page.matrix";
+import UnsavedChangesGuardMatrix from "./unsaved-changes-guard.matrix";
 
 /** Every matrix page of the lab: the route name, its title and the group of the kit it belongs to. */
 export type MatrixEntry = {
@@ -154,4 +160,10 @@ export const matrices: Record<string, MatrixEntry> = {
   "integration-row": { title: "Integration row", group: "data", component: IntegrationRowMatrix },
   "plan-card": { title: "Plan card", group: "data", component: PlanCardMatrix },
   steps: { title: "Timeline and steps", group: "data", component: StepsMatrix },
+  "empty-state": { title: "Empty state and drawings", group: "feedback", component: EmptyStateMatrix },
+  "notice-strip": { title: "Notice strip", group: "feedback", component: NoticeStripMatrix },
+  "inline-alert": { title: "Inline alert", group: "feedback", component: InlineAlertMatrix },
+  banner: { title: "Blocking banner", group: "feedback", component: BannerMatrix },
+  "error-page": { title: "Error page", group: "feedback", component: ErrorPageMatrix },
+  "unsaved-changes-guard": { title: "Unsaved changes guard", group: "feedback", component: UnsavedChangesGuardMatrix, open: ["dialog"] },
 };
