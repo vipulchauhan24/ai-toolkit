@@ -176,9 +176,10 @@ export function checkInPage(config) {
 
   // the part of a box that its clipping ancestors (a scroll region, overflow hidden) leave in view, or null when none is:
   // what is scrolled or cut out of view is not on the screen, so it cannot overlap or run into anything
-  const visibleRect = (el, r) => {
+  // `own` also clips by the element itself: a text node is cut by its own parent when that parent truncates it
+  const visibleRect = (el, r, own = false) => {
     let { left, right, top, bottom } = r;
-    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+    for (let p = own ? el : el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
       const cs = getComputedStyle(p);
       if (/(auto|scroll|hidden|clip)/.test(cs.overflowX + cs.overflowY)) {
         const c = p.getBoundingClientRect();
@@ -236,7 +237,7 @@ export function checkInPage(config) {
     if (!visible(el, cs) || srOnly(el) || stuck(el)) continue;
     range.selectNodeContents(n);
     const r = range.getBoundingClientRect();
-    const v = visibleRect(el, r);
+    const v = visibleRect(el, r, true);
     if (r.width > 1 && r.height > 1 && v && v.width > 1 && v.height > 1) texts.push({ el, n, r, v, cs });
   }
   const hit = new Set();
@@ -389,7 +390,7 @@ export function focusInPage() {
   }
   const snap = () => chain.map(n => {
     const cs = getComputedStyle(n);
-    return { outlined: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && rgba(cs.outlineColor).a > 0.05, outlineColor: cs.outlineColor, outlineWidth: cs.outlineWidth, shadow: cs.boxShadow };
+    return { outlined: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0 && rgba(cs.outlineColor).a > 0.05, outlineColor: cs.outlineColor, outlineWidth: cs.outlineWidth, inset: parseFloat(cs.outlineOffset) < 0, shadow: cs.boxShadow };
   });
   const after = snap();
   el.blur();
@@ -399,7 +400,7 @@ export function focusInPage() {
   chain.forEach((node, i) => {
     if (ring) return;
     const a = after[i], b = before[i];
-    if (a.outlined && (!b.outlined || a.outlineColor !== b.outlineColor || a.outlineWidth !== b.outlineWidth)) ring = { kind: 'outline', colour: a.outlineColor, node };
+    if (a.outlined && (!b.outlined || a.outlineColor !== b.outlineColor || a.outlineWidth !== b.outlineWidth)) ring = { kind: 'outline', colour: a.outlineColor, node, inset: a.inset };
     else if (a.shadow !== b.shadow && a.shadow !== 'none' && /\d/.test(a.shadow)) ring = { kind: 'shadow', colour: (a.shadow.match(/rgba?\([^)]+\)|color\([^)]+\)|oklab\([^)]+\)|oklch\([^)]+\)/) || [])[0], node };
   });
   let r = el.getBoundingClientRect();
@@ -439,7 +440,7 @@ export function focusInPage() {
     column: cr ? { left: cr.left + scrollX, right: cr.right + scrollX } : null,
     visible: r.width > 0 && r.height > 0,
     inPopup: !!el.closest('[role="listbox"], [role="menu"], [role="dialog"], [role="alertdialog"], [role="tooltip"]'),
-    ring: ring ? { kind: ring.kind, colour: ring.colour, contrast: ring.colour ? ratio({ ...rgba(ring.colour), a: 1 }, ground(ring.node.parentElement || ring.node)) : null } : null,
+    ring: ring ? { kind: ring.kind, colour: ring.colour, contrast: ring.colour ? ratio({ ...rgba(ring.colour), a: 1 }, ground(ring.inset ? ring.node : ring.node.parentElement || ring.node)) : null } : null,
   };
 }
 

@@ -314,6 +314,14 @@ class Components(unittest.TestCase):
                 for part in exported:
                     self.assertIn(f'data-kit="{part}"', text, f"{part} marks its root so the checks can name it")
 
+    def test_components_use_the_kits_breakpoints_not_tailwinds(self):
+        import re
+        # breakpoints.css replaces sm, md, lg and xl with tablet, desktop and wide: a default name does nothing
+        for path in sorted((KIT / "components").rglob("*.tsx")) + sorted((ROOT / "lab" / "matrix").glob("*.tsx")):
+            text = path.read_text(encoding="utf-8")
+            found = re.findall(r"\b(?:max-)?(?:sm|md|lg|xl|2xl):[a-z(\[-]", text)
+            self.assertEqual(found, [], f"{path.relative_to(ROOT)} uses a breakpoint the kit removed: use tablet:, desktop: or wide:")
+
     def test_a_class_name_may_add_layout_only_and_says_so(self):
         for group, name in components():
             text = (KIT / "components" / group / f"{name}.tsx").read_text(encoding="utf-8")

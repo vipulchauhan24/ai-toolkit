@@ -94,6 +94,18 @@ implementation.
 | [Filter bar and saved views](structure/filter-bar.md) | What a list is narrowed by: views, search, filter chips |
 | [Bulk action bar](structure/bulk-action-bar.md) | What can be done to the selected rows |
 
+
+## Data display
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Data table](data/data-table.md) | A full list of records: sort, choose columns, select for bulk actions, page |
+| [List rows](data/list-rows.md) | A short list of objects on an overview or in a panel, capped with "View all" |
+| [Description list](data/description-list.md) | The facts of one object, as rows or a grid, with copyable IDs |
+| [Stat card](data/stat-card.md) | One figure with its change and window; as a tab that picks a chart |
+| [Figures grid](data/figures-grid.md) | One to six figures in one divided container |
+| [Usage meter](data/usage-meter.md) | How much of a plan's limit is used, near and at the limit |
+
 ## Charts
 
 Every chart draws in the `Chart` frame (`components/charts/Chart.tsx`): ECharts loaded after the page, drawn in SVG

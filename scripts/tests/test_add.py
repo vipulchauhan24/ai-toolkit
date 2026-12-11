@@ -164,6 +164,14 @@ class Copy(Case):
             self.assertEqual(files.get(f"components/kit/{rel}"), "new", rel)
         self.assertIn("echarts@6.1.0", result["install"])
 
+    def test_a_table_arrives_with_the_parts_it_draws_with_and_tanstack_table(self):
+        code, result = self.run_add("DataTable", "--no-tokens")
+        self.assertEqual(code, 0)
+        files = self.statuses(result)
+        for rel in ("data/DataTable.tsx", "basic/Menu.tsx", "basic/Skeleton.tsx", "structure/BulkActionBar.tsx"):
+            self.assertEqual(files.get(f"components/kit/{rel}"), "new", rel)
+        self.assertIn("@tanstack/react-table@9.3.1", result["install"])
+
     def test_the_packages_to_install_come_with_the_versions_the_kit_was_written_for(self):
         _, result = self.run_add("Button")
         self.assertEqual(result["install"], "npm install @base-ui/react@1.9.0")

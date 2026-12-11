@@ -8,7 +8,7 @@ export default function LineChartMatrix() {
   return (
     <>
       <Section title="One series" note="A 2px straight line, no markers, 3 to 5 solid gridlines, the zero line as the one heavier line. Tab to a chart and use the arrow keys to read each point.">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-2">
           <Case label="default, accent">
             <LineChart label="Invoices paid per day, last 30 days" points={paidPerDay} name="Paid" unit="invoices" />
           </Case>
@@ -24,7 +24,7 @@ export default function LineChartMatrix() {
         </div>
       </Section>
       <Section title="Annotated" note="The event that explains a spike gets a 1px marker and a label; a target is a 1px dashed line; a forecast is dashed after today with its end labelled.">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-2">
           <Case label="event and target">
             <LineChart
               label="Invoices paid per day, with the bulk import and the daily target"
@@ -41,7 +41,7 @@ export default function LineChartMatrix() {
         </div>
       </Section>
       <Section title="Honest histories" note="A gap for missing days, a flat zero line with one sentence, a short history drawn small. Loading keeps the frame's height.">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-2">
           <Case label="gaps">
             <LineChart label="Invoices paid per day, three days missing" points={withGaps} name="Paid" unit="invoices" />
           </Case>

@@ -8,7 +8,7 @@ export default function DonutChartMatrix() {
   return (
     <>
       <Section title="Ring" note="Three to five parts of one whole: a thin ring with 2px seams, the total in the centre, a small table beside it. Never labelled on the slices.">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-2">
           <Case label="four parts">
             <DonutChart label="Payments by method, this month" parts={methods} format={money} total={{ value: "€103k", label: "Collected" }} />
           </Case>

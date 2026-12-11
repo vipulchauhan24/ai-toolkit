@@ -1,7 +1,9 @@
 // The Lucide icons the kit uses, in one place. A component imports its icons from here, so the set stays small and
 // every icon is drawn the same way: outline, 16px, a 1.5px stroke.
 export {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   Bell,
   Bold,
@@ -11,6 +13,7 @@ export {
   ChevronLeft,
   ChevronRight,
   ChevronsUpDown,
+  Columns3,
   CircleCheck,
   CircleX,
   Copy,

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inset ring</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #767676; padding: 1px; }
+  button { min-height: 64px; border: 0; background: #ffffff; color: #1a1a1a; font: inherit; }
+  button:focus-visible { outline: 2px solid #1d4ed8; }
+  .inset:focus-visible { outline-offset: -2px; }
+  .outside:focus-visible { outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Figures</h1>
+<div class="grid"><button type="button" class="inset">Revenue</button><button type="button" class="outside">Overdue</button></div>
+</main>
+</body>
+</html>

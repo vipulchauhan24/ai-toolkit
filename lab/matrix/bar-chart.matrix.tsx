@@ -8,7 +8,7 @@ export default function BarChartMatrix() {
   return (
     <>
       <Section title="Columns" note="How much per period: square columns from zero, a missing bar for an empty week. One hue, or the current period in the accent and the rest grey.">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-2">
           <Case label="one series">
             <BarChart label="Invoices sent per week" categories={weeks} series={[{ name: "Sent", values: sentPerWeek }]} unit="invoices" />
           </Case>
@@ -24,7 +24,7 @@ export default function BarChartMatrix() {
         </div>
       </Section>
       <Section title="Ranking" note="Who ranks: horizontal bars, longest first, the names at the left. The height grows by row.">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 desktop:grid-cols-2">
           <Case label="horizontal">
             <BarChart label="Revenue by customer, this quarter" categories={topCustomers} series={[{ name: "Revenue", values: topRevenue }]} format={money} formatAxis={moneyShort} horizontal />
           </Case>

@@ -56,6 +56,12 @@ import LineChartMatrix from "./line-chart.matrix";
 import BarChartMatrix from "./bar-chart.matrix";
 import DonutChartMatrix from "./donut-chart.matrix";
 import SparklineMatrix from "./sparkline.matrix";
+import DataTableMatrix from "./data-table.matrix";
+import ListRowsMatrix from "./list-rows.matrix";
+import DescriptionListMatrix from "./description-list.matrix";
+import StatCardMatrix from "./stat-card.matrix";
+import FiguresGridMatrix from "./figures-grid.matrix";
+import UsageMeterMatrix from "./usage-meter.matrix";
 
 /** Every matrix page of the lab: the route name, its title and the group of the kit it belongs to. */
 export type MatrixEntry = {
@@ -124,4 +130,10 @@ export const matrices: Record<string, MatrixEntry> = {
   "bar-chart": { title: "Bar and stacked bar chart", group: "charts", component: BarChartMatrix },
   "donut-chart": { title: "Donut chart", group: "charts", component: DonutChartMatrix },
   sparkline: { title: "Sparkline", group: "charts", component: SparklineMatrix },
+  "data-table": { title: "Data table", group: "data", component: DataTableMatrix },
+  "list-rows": { title: "List rows", group: "data", component: ListRowsMatrix },
+  "description-list": { title: "Description list", group: "data", component: DescriptionListMatrix },
+  "stat-card": { title: "Stat card", group: "data", component: StatCardMatrix },
+  "figures-grid": { title: "Figures grid", group: "data", component: FiguresGridMatrix },
+  "usage-meter": { title: "Usage meter", group: "data", component: UsageMeterMatrix },
 };

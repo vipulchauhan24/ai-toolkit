@@ -90,6 +90,14 @@ class Planted(CheckUi):
         self.assertIn("Cancel", fault["what"])
         self.assertGreaterEqual(len(self.faults("overlap", "collide")), 1)
 
+    def test_text_cut_short_by_its_own_ellipsis_does_not_collide_with_what_follows(self):
+        self.assertEqual(self.faults("truncated", "collide"), [], "the clipped part of a truncated name is not drawn")
+
+    def test_an_inset_ring_is_measured_on_the_control_it_is_drawn_over(self):
+        found = self.faults("inset-ring", "focus-contrast", widths="1440")
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("Overdue", found[0]["where"], "the ring outside the control is drawn over the grey gap")
+
     def test_a_page_with_no_main_no_h1_and_no_lang_says_so(self):
         whats = " | ".join(f["what"] for f in self.faults("no-landmarks", "landmarks"))
         for needle in ("no <main>", "no <h1>", "no lang"):
