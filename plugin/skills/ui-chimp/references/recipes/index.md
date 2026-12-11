@@ -93,3 +93,16 @@ implementation.
 | [Command palette](structure/command-palette.md) | Search and actions in one window, keyboard first |
 | [Filter bar and saved views](structure/filter-bar.md) | What a list is narrowed by: views, search, filter chips |
 | [Bulk action bar](structure/bulk-action-bar.md) | What can be done to the selected rows |
+
+## Charts
+
+Every chart draws in the `Chart` frame (`components/charts/Chart.tsx`): ECharts loaded after the page, drawn in SVG
+with the dealt tokens, redrawn on a theme change, read by keyboard point by point. Use `Chart` directly only for a
+chart type the kit does not have, building its option from `echarts-theme.ts`.
+
+| Component | Use it for |
+| --------- | ---------- |
+| [Line and area chart](charts/line-chart.md) | A value moving over time: one line, with an earlier period, events, a target or a forecast |
+| [Bar and stacked bar chart](charts/bar-chart.md) | How much per period, who ranks, or what a total is made of |
+| [Donut chart](charts/donut-chart.md) | The share of three to five parts of one whole, with a table beside it |
+| [Sparkline](charts/sparkline.md) | The shape of a trend beside one figure |

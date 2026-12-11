@@ -72,7 +72,9 @@ function resolvePart(parts, query) {
 function importsOf(file) {
   const text = stripComments(fs.readFileSync(file, 'utf8'));
   const specs = [...text.matchAll(/(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\sfrom\s*)?["']([^"']+)["']/g)].map(m => m[1]);
-  return specs;
+  // a module loaded later, such as the chart frame's import("./echarts-setup"), comes along too
+  const later = [...text.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)].map(m => m[1]);
+  return [...specs, ...later];
 }
 
 const packageOf = spec => (spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]);

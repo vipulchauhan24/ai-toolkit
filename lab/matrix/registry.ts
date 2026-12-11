@@ -52,6 +52,10 @@ import TextAreaMatrix from "./text-area.matrix";
 import TextInputMatrix from "./text-input.matrix";
 import TextLinkMatrix from "./text-link.matrix";
 import ThemeSwitchMatrix from "./theme-switch.matrix";
+import LineChartMatrix from "./line-chart.matrix";
+import BarChartMatrix from "./bar-chart.matrix";
+import DonutChartMatrix from "./donut-chart.matrix";
+import SparklineMatrix from "./sparkline.matrix";
 
 /** Every matrix page of the lab: the route name, its title and the group of the kit it belongs to. */
 export type MatrixEntry = {
@@ -116,4 +120,8 @@ export const matrices: Record<string, MatrixEntry> = {
   "filter-bar": { title: "Filter bar and saved views", group: "structure", component: FilterBarMatrix },
   "bulk-action-bar": { title: "Bulk action bar", group: "structure", component: BulkActionBarMatrix },
   layout: { title: "Layout primitives", group: "structure", component: LayoutMatrix },
+  "line-chart": { title: "Line and area chart", group: "charts", component: LineChartMatrix },
+  "bar-chart": { title: "Bar and stacked bar chart", group: "charts", component: BarChartMatrix },
+  "donut-chart": { title: "Donut chart", group: "charts", component: DonutChartMatrix },
+  sparkline: { title: "Sparkline", group: "charts", component: SparklineMatrix },
 };

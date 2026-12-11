@@ -149,10 +149,20 @@ class Copy(Case):
         self.assertGreater(len(copied), len(every))
         for file in copied:
             text = re.sub(r"/\*.*?\*/|//[^\n]*", "", file.read_text(), flags=re.S)
-            for spec in re.findall(r"""(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\sfrom\s*)?["'](\.[^"']*)["']""", text):
+            specs = re.findall(r"""(?:import|export)\s+(?:type\s+)?(?:[^'"]*?\sfrom\s*)?["'](\.[^"']*)["']""", text)
+            specs += re.findall(r"""\bimport\(\s*["'](\.[^"']*)["']\s*\)""", text)
+            for spec in specs:
                 base = (file.parent / spec).resolve()
                 found = any(Path(str(base) + ext).is_file() for ext in ("", ".ts", ".tsx")) or (base / "index.ts").is_file()
                 self.assertTrue(found, f"{file.relative_to(self.project)} imports {spec}")
+
+    def test_a_chart_arrives_with_its_frame_its_theme_and_the_echarts_setup_it_loads_later(self):
+        code, result = self.run_add("LineChart", "--no-tokens")
+        self.assertEqual(code, 0)
+        files = self.statuses(result)
+        for rel in ("charts/LineChart.tsx", "charts/Chart.tsx", "charts/echarts-theme.ts", "charts/echarts-setup.ts", "lib/styles.ts"):
+            self.assertEqual(files.get(f"components/kit/{rel}"), "new", rel)
+        self.assertIn("echarts@6.1.0", result["install"])
 
     def test_the_packages_to_install_come_with_the_versions_the_kit_was_written_for(self):
         _, result = self.run_add("Button")

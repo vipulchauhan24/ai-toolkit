@@ -251,7 +251,10 @@ def kebab(name):
     return re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower()
 
 
-COMPONENT_GROUPS = ("foundations", "basic", "structure", "data", "feedback")
+COMPONENT_GROUPS = ("foundations", "basic", "structure", "data", "charts", "feedback")
+
+# Component files that other components draw in, with no recipe or matrix page of their own (structure map).
+HELPERS = {("charts", "Chart")}
 
 
 def components():
@@ -259,7 +262,8 @@ def components():
     found = []
     for group in COMPONENT_GROUPS:
         for path in sorted((KIT / "components" / group).glob("*.tsx")):
-            found.append((group, path.stem))
+            if (group, path.stem) not in HELPERS:
+                found.append((group, path.stem))
     return found
 
 
@@ -315,6 +319,70 @@ class Components(unittest.TestCase):
             text = (KIT / "components" / group / f"{name}.tsx").read_text(encoding="utf-8")
             if "className?: string" in text:
                 self.assertRegex(text, r"[Ll]ayout only", f"{name}: say what className may hold")
+
+
+class Charts(unittest.TestCase):
+    """The chart rules of app-rules.md section 5 are the charts' defaults, so a screen gets them without asking."""
+
+    CHARTS = KIT / "components" / "charts"
+
+    def read(self, name):
+        return (self.CHARTS / name).read_text(encoding="utf-8")
+
+    def test_echarts_is_loaded_after_the_page_with_only_the_parts_the_kit_draws_in_svg(self):
+        setup = self.read("echarts-setup.ts")
+        self.assertIn("SVGRenderer", setup)
+        self.assertNotIn("CanvasRenderer", setup, "the screen check reads chart marks from SVG")
+        self.assertNotRegex(setup, r'from "echarts"', "import from echarts/core, never the whole library")
+        frame = self.read("Chart.tsx")
+        self.assertIn('import("./echarts-setup")', frame, "loaded after the page, in its own chunk")
+        self.assertIn('renderer: "svg"', frame)
+        for name in ("LineChart.tsx", "BarChart.tsx", "DonutChart.tsx", "Sparkline.tsx"):
+            self.assertNotRegex(self.read(name), r'from "echarts', f"{name} draws through Chart, not ECharts")
+
+    def test_every_colour_and_size_comes_from_the_tokens(self):
+        theme = self.read("echarts-theme.ts")
+        for role in ("chart-1", "chart-muted", "grid", "text-muted", "surface", "border"):
+            self.assertIn(role, theme)
+        self.assertIn("--text-meta", theme)
+        self.assertIn('attributeFilter: ["data-theme"', self.read("Chart.tsx"), "redrawn when the theme changes")
+
+    def test_a_line_is_straight_2px_with_no_markers_and_no_legend_for_one_series(self):
+        line = self.read("LineChart.tsx")
+        self.assertIn("smooth: false", line)
+        self.assertIn("showSymbol: false", line)
+        self.assertIn("line(2, false, colour)", line)
+        self.assertIn("legend(t, Boolean(compare))", line)
+        self.assertIn("fill = false", line, "no fill on most time charts")
+        self.assertIn("opacity: 0.14", line)
+
+    def test_axes_have_few_solid_gridlines_flat_labels_and_no_y_line(self):
+        theme = self.read("echarts-theme.ts")
+        self.assertIn("splitNumber: 4", theme)
+        self.assertIn("rotate: 0", theme)
+        self.assertRegex(theme, r"type: \"value\"[\s\S]*?axisLine: \{ show: false \}")
+        self.assertIn('type: "solid"', theme)
+        self.assertIn("confine: true", theme, "a tooltip never leaves the chart, so a phone never scrolls sideways")
+
+    def test_bars_are_square_from_zero_and_a_stack_has_at_most_five_parts(self):
+        bar = self.read("BarChart.tsx")
+        self.assertNotIn("borderRadius", bar)
+        self.assertIn("series.slice(0, 5)", bar)
+        self.assertIn("valueAxis(t, formatAxis, true", bar, "bars start at zero")
+
+    def test_a_ring_is_thin_unlabelled_and_has_a_table_beside_it(self):
+        donut = self.read("DonutChart.tsx")
+        self.assertIn('radius: ["90%", "100%"]', donut)
+        self.assertIn("label: { show: false }", donut)
+        self.assertIn("<table", donut)
+        self.assertIn("parts.length <= 5", donut)
+
+    def test_a_chart_can_be_read_by_keyboard_and_keeps_its_height_while_loading(self):
+        frame = self.read("Chart.tsx")
+        for key in ("ArrowRight", "ArrowLeft", "Home", "End", "Escape"):
+            self.assertIn(key, frame)
+        self.assertIn('aria-live="polite"', frame)
+        self.assertIn("h-(--chart-h)", frame)
 
 
 class Guides(unittest.TestCase):
