@@ -230,7 +230,8 @@ export function measureInPage() {
     const bordered = bw >= 0.5 && cs.borderTopStyle !== 'none' && bc.a > 0.05;
     const sh = cs.boxShadow !== 'none' ? cs.boxShadow : '';
     if (!filled && !bordered && !sh) continue;
-    if (!(el.innerText || '').trim()) continue;
+    // a card that holds only skeletons is content on its way, so it counts as a card
+    if (!(el.innerText || '').trim() && !el.querySelector('[data-kit="Skeleton"], [aria-busy="true"]')) continue;
     panels.push({ el, w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top + SY), left: Math.round(r.left), bottom: Math.round(r.bottom + SY), right: Math.round(r.right) });
     const rad = Math.round(parseFloat(cs.borderTopLeftRadius) || 0);
     radii.set(rad, (radii.get(rad) || 0) + 1);
@@ -374,9 +375,12 @@ export function measureInPage() {
     }
     const ys = spans.filter(([a, b]) => b > inTop - 2 && a < inBottom + 2).sort((a, b) => a[0] - b[0]);
     if (!ys.length) continue;
+    // a total or an action pinned to the foot of a stretched card (marked data-foot) is the one band the rules allow
+    const foot = p.el.querySelector('[data-foot]');
+    const fr = foot ? foot.getBoundingClientRect() : null;
     let end = ys[0][1], gap = 0, at = null;
     for (const [a, b] of ys.slice(1)) {
-      const g = a - end;
+      const g = fr && a >= fr.top - 1 && a <= fr.bottom + 1 ? 0 : a - end;
       const section = ys.some(([t, , heading]) => heading && Math.abs(t - a) < 6);
       if (g > (section ? 64 : 40) && g > gap) {
         gap = g;

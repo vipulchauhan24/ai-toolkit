@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading card</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  main { padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; }
+  h1 { margin: 0; font-size: 24px; line-height: 32px; }
+  .card { display: flex; flex-direction: column; gap: 16px; border: 1px solid #e5e5e5; border-radius: 8px; background: #ffffff; padding: 16px; }
+  .bar { display: block; height: 16px; width: 40%; border-radius: 4px; background: #e6e8eb; }
+</style>
+</head>
+<body>
+<main>
+<h1>Notifications</h1>
+<section class="card" aria-label="Notifications" aria-busy="true">
+  <span class="bar" data-kit="Skeleton" aria-hidden="true"></span><span class="bar" data-kit="Skeleton" aria-hidden="true"></span>
+  <span class="bar" data-kit="Skeleton" aria-hidden="true"></span><span class="bar" data-kit="Skeleton" aria-hidden="true"></span>
+</section>
+</main>
+</body>
+</html>

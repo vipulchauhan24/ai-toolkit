@@ -160,3 +160,9 @@ copies one into `components/screens/` as the project's own code.
 | [Settings: Integrations](templates/settings-integrations.md) | Connected products and the ones that can be |
 | [Settings: Notifications](templates/settings-notifications.md) | Which events reach the person, by channel |
 | [Settings: Danger zone](templates/settings-danger-zone.md) | Export, transfer ownership, delete |
+| [Sign in, sign up, reset, two-step code](templates/auth.md) | Getting a person into the product, outside the shell |
+| [Onboarding checklist](templates/onboarding.md) | The setup steps, true progress, the one thing to do next |
+| [Create flow](templates/create-flow.md) | Making one thing in a few steps, with what is being made beside the form |
+| [Search results](templates/search.md) | Matches across kinds, counted and marked |
+| [Notifications](templates/notifications.md) | The inbox of what a person should know or act on |
+| [First run](templates/first-run.md) | The home screen before there is any data |

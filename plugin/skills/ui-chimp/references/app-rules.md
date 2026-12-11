@@ -116,7 +116,7 @@ Feeds: Layout, PageHeader, SectionHeader, Tabs, Segmented, FilterBar recipes.
     count from the item count and let a lone card span.
 *   **Cards in one row share a bottom edge** (house; marked down every time). Balance by content (the same number of
     rows, blocks of similar height). A stacked column beside a tall card counts as one block. Only an action or a
-    total may be pinned to a stretched card's foot; a legend stays under its chart. A filtered block shrinks to
+    total may be pinned to a stretched card's foot (mark it `data-foot`: the screen check then allows the band above it); a legend stays under its chart. A filtered block shrinks to
     its rows or keeps a fixed number with one sentence in the empty ones.
 *   **Narrow blocks do not span the canvas**: a table of five columns or fewer, or a list of six rows or fewer, runs
     to about 760px at 1440 and pairs with the next block.

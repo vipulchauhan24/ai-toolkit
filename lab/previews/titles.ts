@@ -11,4 +11,13 @@ export const titles: Record<string, string> = {
   "settings-integrations": "Integration settings",
   "settings-notifications": "Notification settings",
   "settings-danger-zone": "Danger zone",
+  "auth-sign-in": "Sign in",
+  "auth-sign-up": "Sign up",
+  "auth-reset-password": "Reset password",
+  "auth-two-step-code": "Two-step code",
+  "onboarding": "Onboarding checklist",
+  "create-flow": "Create flow",
+  "search": "Search results",
+  "notifications": "Notifications",
+  "first-run": "First run",
 };

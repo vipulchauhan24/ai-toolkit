@@ -422,32 +422,39 @@ FRAMES = {"settings": "SettingsLayout"}
 
 
 def templates():
-    """Every template folder: its name and its main component."""
+    """Every template folder: its name and its screens. A folder may hold several screens (auth: sign in, sign up and
+    more) and a *Layout.tsx frame they share."""
     root = KIT / "templates"
     found = []
     for folder in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in FRAMES):
-        mains = sorted(folder.glob("*.tsx"))
-        found.append((folder.name, mains[0].stem if mains else None))
+        screens = [p.stem for p in sorted(folder.glob("*.tsx")) if not p.stem.endswith("Layout")]
+        found.append((folder.name, screens))
     return found
 
 
 class Templates(unittest.TestCase):
-    """A template folder holds the template, contract.ts and sample.ts, has a recipe and a lab preview, takes its words
-    in a copy object and its data in a state, and gives a sample for each of the four states."""
+    """A template folder holds its screens (and any frame they share), contract.ts and sample.ts, has a recipe and a lab
+    preview per screen, takes its words in a copy object and its data in a state, and gives a sample for each of the
+    four states."""
 
-    def test_every_folder_has_its_three_files_a_recipe_and_a_preview(self):
+    def test_every_folder_has_its_files_a_recipe_and_a_preview(self):
         found = templates()
         self.assertGreaterEqual(len(found), 4)
         titles = (ROOT / "lab" / "previews" / "titles.ts").read_text(encoding="utf-8")
         index = (KIT / "recipes" / "index.md").read_text(encoding="utf-8")
-        for name, main in found:
+        for name, screens in found:
             with self.subTest(template=name):
                 folder = KIT / "templates" / name
-                self.assertIsNotNone(main, "no template component")
-                self.assertEqual(sorted(p.name for p in folder.iterdir()), sorted([f"{main}.tsx", "contract.ts", "sample.ts"]))
+                self.assertTrue(screens, "no screen")
+                files = {p.name for p in folder.iterdir()}
+                self.assertTrue({"contract.ts", "sample.ts"} <= files)
+                self.assertEqual({f for f in files if f not in ("contract.ts", "sample.ts")}, {f"{s}.tsx" for s in screens} | {f for f in files if f.endswith("Layout.tsx")})
                 self.assertTrue((KIT / "recipes" / "templates" / f"{name}.md").is_file())
                 self.assertIn(f"templates/{name}.md", index)
-                self.assertIn(f'"{name}"', titles, "the lab shows it, so check-kit checks it")
+                shown = f'"{name}"' in titles if len(screens) == 1 else all(f'"{name}-' in titles for _ in screens)
+                self.assertTrue(shown, "the lab shows each screen, so check-kit checks it")
+                if len(screens) > 1:
+                    self.assertGreaterEqual(titles.count(f'"{name}-'), len(screens), "one preview per screen")
 
     def test_a_frame_folder_holds_only_its_frame_and_has_a_recipe(self):
         for name, main in FRAMES.items():
@@ -459,28 +466,30 @@ class Templates(unittest.TestCase):
 
     def test_words_and_data_are_apart_and_every_state_has_a_sample(self):
         import re
-        for name, main in templates():
+        for name, screens in templates():
             with self.subTest(template=name):
                 folder = KIT / "templates" / name
                 contract = (folder / "contract.ts").read_text(encoding="utf-8")
                 sample = (folder / "sample.ts").read_text(encoding="utf-8")
-                component = (folder / f"{main}.tsx").read_text(encoding="utf-8")
                 self.assertRegex(contract, r"export type \w+Copy = ", "the screen's words, shown at once")
                 self.assertRegex(contract, r"export type \w+State = ScreenState<", "the data, or why there is none")
                 self.assertRegex(sample, r"export const \w+Copy: \w+Copy = ")
                 self.assertRegex(sample, r"export const \w+Samples: Samples<")
+                self.assertGreaterEqual(len(re.findall(r"\n  (?:filled|empty|loading|error): \{\s*status: ", sample)), 4, "a sample for each state")
                 for state in ("filled", "empty", "loading", "error"):
                     self.assertRegex(sample, rf"\n  {state}: \{{\s*status: ", f"no {state} sample")
                 self.assertNotRegex(sample, r"\bformat\s*:|\bon[A-Z]\w*\s*:", "no function inside the data: a server page hands it to the template")
-                self.assertIn("copy:", component)
-                self.assertIn('live title={state.message}', component.replace("\n", " "), "the error is announced")
+                for screen in screens:
+                    component = (folder / f"{screen}.tsx").read_text(encoding="utf-8")
+                    self.assertIn("copy:", component, screen)
+                    self.assertIn("live title={state.message}", component.replace("\n", " "), f"{screen}: the error is announced")
 
     def test_templates_use_only_kit_parts_and_no_raw_values(self):
         import json
         import re
         import shutil
         import subprocess
-        for name, main in templates():
+        for name, _ in templates():
             for path in (KIT / "templates" / name).glob("*.ts*"):
                 for spec in re.findall(r"""from\s+["']([^"']+)["']""", path.read_text(encoding="utf-8")):
                     frames = tuple(f"../{f}/" for f in FRAMES)

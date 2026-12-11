@@ -108,6 +108,14 @@ class Planted(CheckUi):
         found = [f for f in self.found("label-column", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "edges"]
         self.assertEqual(found, [], "a settings row starts at its label")
 
+    def test_a_total_pinned_to_a_stretched_cards_foot_is_not_a_void(self):
+        found = [f for f in self.found("pinned-foot", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "panel-void"]
+        self.assertEqual(found, [], "the band above a data-foot total is allowed")
+
+    def test_a_card_of_skeletons_counts_as_a_card_that_uses_the_canvas(self):
+        found = [f for f in self.found("loading-card", "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == "unused-canvas"]
+        self.assertEqual(found, [], "a loading card runs to the right edge")
+
     def test_an_inset_ring_is_measured_on_the_control_it_is_drawn_over(self):
         found = self.faults("inset-ring", "focus-contrast", widths="1440")
         self.assertEqual(len(found), 1, found)

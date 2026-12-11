@@ -77,8 +77,10 @@ export function listTemplates(kit) {
     .map(name => {
       const dir = path.join(root, name);
       const files = fs.readdirSync(dir).filter(f => /\.tsx?$/.test(f)).sort().map(f => path.join(dir, f));
-      const main = files.find(f => f.endsWith('.tsx'));
-      return { group: 'templates', name, also: main ? [path.basename(main, '.tsx')] : [], file: dir, files, template: true };
+      // its screens: every component but a frame they share (*Layout.tsx)
+      const screens = files.filter(f => f.endsWith('.tsx') && !f.endsWith('Layout.tsx')).map(f => path.basename(f, '.tsx'));
+      // a screen named like its folder (FirstRun in first-run) is found by the folder's name already
+      return { group: 'templates', name, also: screens.filter(n => squash(n) !== squash(name)), screens, file: dir, files, template: true };
     });
 }
 
@@ -331,7 +333,7 @@ function main() {
     if (install) console.log(`install: ${install}`);
     if (unknown.length) console.log(`also needs: ${unknown.join(', ')} (the kit has no version for it)`);
     if (results.some(r => r.status === 'kept')) console.log('kept: a template file the project already has stays as it is (--force puts the kit\'s back).');
-    for (const t of templates) console.log(`next: render <${t.also[0]} copy={...} state={...} /> in the AppShell's canvas; start from ${posix(path.relative(project, typeof flags.to === 'string' ? path.resolve(project, flags.to) : path.join(project, SCREENS_DIR, t.name)))}/sample.ts and replace its words and data with the product's own`);
+    for (const t of templates) console.log(`next: render ${t.screens.map(n => `<${n} copy={...} state={...} />`).join(', ')} (the auth screens stand alone; the rest go in the AppShell's canvas); start from ${posix(path.relative(project, typeof flags.to === 'string' ? path.resolve(project, flags.to) : path.join(project, SCREENS_DIR, t.name)))}/sample.ts and replace its words and data with the product's own`);
     if (firstTokens) console.log(`next: in the stylesheet that imports tailwindcss, import ${STYLES_DIR}/index.css and then ${STYLES_DIR}/tokens.css (node deal.mjs --pick writes that one)`);
   }
   return refused ? 1 : 0;

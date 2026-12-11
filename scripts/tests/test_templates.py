@@ -22,27 +22,50 @@ SKILL = ROOT / "plugin" / "skills" / "ui-chimp"
 KIT_APP = Path(__file__).resolve().parent / "fixtures" / "kit-app"
 PACKAGES = ROOT / "lab" / "node_modules"
 
-# name, route, the template's component, its copy and samples, and the props a screen passes besides
+# route, the template's folder, its component, its copy and samples, the props a screen passes besides, and whether it
+# sits in the AppShell (the auth screens are whole pages of their own)
 PRIMARY = ' primary={<Button variant="primary">New invoice</Button>}'
+AREAS = " areas={AREAS}"
 TEMPLATES = [
-    ("overview-dashboard", "OverviewDashboard", "overviewCopy", "overviewSamples", PRIMARY),
-    ("list-table", "ListTable", "listCopy", "listSamples", PRIMARY),
-    ("record-detail", "RecordDetail", "recordCopy", "recordSamples", PRIMARY),
-    ("editor-workspace", "EditorWorkspace", "editorCopy", "editorSamples", ""),
-    ("settings-general", "SettingsGeneral", "generalCopy", "generalSamples", " areas={AREAS}"),
-    ("settings-members", "SettingsMembers", "membersCopy", "membersSamples", " areas={AREAS}"),
-    ("settings-billing", "SettingsBilling", "billingCopy", "billingSamples", " areas={AREAS}"),
-    ("settings-api-keys", "SettingsApiKeys", "apiKeysCopy", "apiKeysSamples", " areas={AREAS}"),
-    ("settings-integrations", "SettingsIntegrations", "integrationsCopy", "integrationsSamples", " areas={AREAS}"),
-    ("settings-notifications", "SettingsNotifications", "notificationsCopy", "notificationsSamples", " areas={AREAS}"),
-    ("settings-danger-zone", "SettingsDangerZone", "dangerCopy", "dangerSamples", " areas={AREAS}"),
+    ("overview-dashboard", "overview-dashboard", "OverviewDashboard", "overviewCopy", "overviewSamples", PRIMARY, True),
+    ("list-table", "list-table", "ListTable", "listCopy", "listSamples", PRIMARY, True),
+    ("record-detail", "record-detail", "RecordDetail", "recordCopy", "recordSamples", PRIMARY, True),
+    ("editor-workspace", "editor-workspace", "EditorWorkspace", "editorCopy", "editorSamples", "", True),
+    ("settings-general", "settings-general", "SettingsGeneral", "generalCopy", "generalSamples", AREAS, True),
+    ("settings-members", "settings-members", "SettingsMembers", "membersCopy", "membersSamples", AREAS, True),
+    ("settings-billing", "settings-billing", "SettingsBilling", "billingCopy", "billingSamples", AREAS, True),
+    ("settings-api-keys", "settings-api-keys", "SettingsApiKeys", "apiKeysCopy", "apiKeysSamples", AREAS, True),
+    ("settings-integrations", "settings-integrations", "SettingsIntegrations", "integrationsCopy", "integrationsSamples", AREAS, True),
+    ("settings-notifications", "settings-notifications", "SettingsNotifications", "notificationsCopy", "notificationsSamples", AREAS, True),
+    ("settings-danger-zone", "settings-danger-zone", "SettingsDangerZone", "dangerCopy", "dangerSamples", AREAS, True),
+    ("sign-in", "auth", "SignIn", "signInCopy", "signInSamples", "", False),
+    ("sign-up", "auth", "SignUp", "signUpCopy", "signUpSamples", "", False),
+    ("reset-password", "auth", "ResetPassword", "resetCopy", "resetSamples", "", False),
+    ("two-step-code", "auth", "TwoStepCode", "twoStepCopy", "twoStepSamples", "", False),
+    ("onboarding", "onboarding", "Onboarding", "onboardingCopy", "onboardingSamples", "", True),
+    ("create-flow", "create-flow", "CreateFlow", "createCopy", "createSamples", "", True),
+    ("search", "search", "SearchResults", "searchCopy", "searchSamples", "", True),
+    ("notifications", "notifications", "Notifications", "inboxCopy", "inboxSamples", "", True),
+    ("first-run", "first-run", "FirstRun", "firstRunCopy", "firstRunSamples", "", True),
 ]
+
+STANDALONE = """import {{ {component} }} from "../../components/screens/{folder}/{component}";
+import {{ {copy}, {samples} }} from "../../components/screens/{folder}/sample";
+
+type Props = {{ searchParams: Promise<{{ state?: string }}> }};
+
+export default async function Page({{ searchParams }}: Props) {{
+  const asked = (await searchParams).state;
+  const state = asked === "empty" || asked === "loading" || asked === "error" ? {samples}[asked] : {samples}.filled;
+  return <{component} copy={{{copy}}} state={{state}} />;
+}}
+"""
 
 PAGE = """import {{ Button }} from "../../components/kit/basic/Button";
 import {{ AppShell }} from "../../components/kit/structure/AppShell";
 import {{ Sidebar }} from "../../components/kit/structure/Sidebar";
-import {{ {component} }} from "../../components/screens/{name}/{component}";
-import {{ {copy}, {samples} }} from "../../components/screens/{name}/sample";
+import {{ {component} }} from "../../components/screens/{folder}/{component}";
+import {{ {copy}, {samples} }} from "../../components/screens/{folder}/sample";
 
 type Props = {{ searchParams: Promise<{{ state?: string }}> }};
 
@@ -87,7 +110,8 @@ class Templates(unittest.TestCase):
         (app / "node_modules").symlink_to(PACKAGES, target_is_directory=True)
         (app / ".agent").mkdir()
         names = [t[0] for t in TEMPLATES]
-        cls.added = run("node", SKILL / "scripts" / "add.mjs", *names, "Button", "AppShell", "Sidebar", "ThemeSwitch", "--project", app, "--json")
+        folders = list(dict.fromkeys(t[1] for t in TEMPLATES))
+        cls.added = run("node", SKILL / "scripts" / "add.mjs", *folders, "Button", "AppShell", "Sidebar", "ThemeSwitch", "--project", app, "--json")
         assert cls.added.returncode == 0, cls.added.stdout + cls.added.stderr
         history = Path(tmp.name) / "history.json"
         for command in (
@@ -96,10 +120,10 @@ class Templates(unittest.TestCase):
         ):
             done = run(*command)
             assert done.returncode == 0, done.stdout + done.stderr
-        for name, component, copy, samples, extra in TEMPLATES:
+        for name, folder, component, copy, samples, extra, shell in TEMPLATES:
             page = app / "app" / name / "page.tsx"
             page.parent.mkdir(parents=True)
-            page.write_text(PAGE.format(name=name, component=component, copy=copy, samples=samples, extra=extra))
+            page.write_text((PAGE if shell else STANDALONE).format(name=name, folder=folder, component=component, copy=copy, samples=samples, extra=extra))
         screens = [{"name": name, "route": f"/{name}", "states": ["filled", "empty", "loading", "error"]} for name in names]
         (app / ".agent" / "screens.json").write_text(json.dumps({"screens": screens}))
         cls.built = run("npm", "run", "build", cwd=app)
@@ -110,8 +134,8 @@ class Templates(unittest.TestCase):
     def test_one_command_adds_every_template_with_its_parts(self):
         result = json.loads(self.added.stdout)
         own = [f["path"] for f in result["files"] if f.get("own")]
-        for name, component, *_ in TEMPLATES:
-            self.assertIn(f"components/screens/{name}/{component}.tsx", own)
+        for _, folder, component, *_ in TEMPLATES:
+            self.assertIn(f"components/screens/{folder}/{component}.tsx", own)
         self.assertIn("components/screens/screen-state.ts", own)
         self.assertIn("@tanstack/react-table", result["install"])
 

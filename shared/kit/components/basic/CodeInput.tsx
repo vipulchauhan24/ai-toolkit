@@ -30,7 +30,7 @@ export type CodeInputProps = {
 };
 
 /** A one-time code in separate slots: typing moves on, backspace goes back, pasting fills them all. */
-export function CodeInput({ label, length = 6, value, defaultValue, onValueChange, onComplete, type = "numeric", description, error, name, disabled, className }: CodeInputProps) {
+export function CodeInput({ label, length = 6, value, defaultValue, onValueChange, onComplete, type = "numeric", description, error, name, disabled, autoFocus, className }: CodeInputProps) {
   return (
     <Field.Root data-kit="CodeInput" invalid={Boolean(error)} disabled={disabled} className={cx("flex min-w-0 flex-col gap-2", className)}>
       <Field.Label className={fieldLabel}>{label}</Field.Label>
@@ -38,6 +38,7 @@ export function CodeInput({ label, length = 6, value, defaultValue, onValueChang
         {Array.from({ length }, (_, index) => (
           <OTPField.Input
             key={index}
+            autoFocus={autoFocus && index === 0}
             // the first slot takes its name from the label above; the others say which character they are
             aria-label={index === 0 ? undefined : `${label}, character ${index + 1} of ${length}`}
             aria-invalid={error ? true : undefined}
