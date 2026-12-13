@@ -22,7 +22,7 @@ and what happened to it.
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs record-detail --project .
+node <kit>/scripts/add.mjs record-detail --to components/screens/<screen> --project .
 ```
 
 Then render `<RecordDetail copy={...} state={...} primary={...} secondary={...} more={[...]} hrefFor={(item) => ...} />`.

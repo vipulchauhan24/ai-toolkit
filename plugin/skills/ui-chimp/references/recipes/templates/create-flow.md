@@ -16,7 +16,7 @@ The title with "Save draft"; the steps across the top; one step's form at two th
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs create-flow --project .
+node <kit>/scripts/add.mjs create-flow --to components/screens/<screen> --project .
 ```
 
 ## States

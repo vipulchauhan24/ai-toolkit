@@ -37,9 +37,9 @@ MAP = """# Notes - Screen map
 
 ## Screens
 
-| Screen | Route | One question | Kind | Shell | States | Cases |
-| ------ | ----- | ------------ | ---- | ----- | ------ | ----- |
-| notes | / | What have I written? | list | app | empty, loading, error, filled | - |
+| Screen | Route | One question | Kind | Template | Shell | States | Cases |
+| ------ | ----- | ------------ | ---- | -------- | ----- | ------ | ----- |
+| notes | / | What have I written? | list | list-table | app | empty, loading, error, filled | - |
 
 ## Left out
 
@@ -249,6 +249,40 @@ class CheckScreenMap(unittest.TestCase):
                 proc = self.check(MAP.replace(old, new))
                 self.assertEqual(proc.returncode, 1, proc.stdout)
                 self.assertIn(message, proc.stdout)
+
+    def test_a_template_is_one_of_the_kit_s_and_fits_the_shell(self):
+        for old, new, message in [
+            ("| list-table |", "| table |", "template 'table' is not one of"),
+            ("| list-table |", "| settings |", "template 'settings' is not one of"),
+            ("| list-table |", "| sign-in |", "the sign-in template has shell none"),
+            ("| list-table | app |", "| list-table | none |", "the list-table template has shell app"),
+        ]:
+            with self.subTest(new=new):
+                proc = self.check(MAP.replace(old, new))
+                self.assertEqual(proc.returncode, 1, proc.stdout)
+                self.assertIn(message, proc.stdout)
+        for new in ("| - | app |", "| sign-in | none |"):
+            with self.subTest(new=new):
+                proc = self.check(MAP.replace("| list-table | app |", new))
+                self.assertEqual(proc.returncode, 0, proc.stdout)
+
+    def test_a_map_without_the_template_column_passes_with_a_warning(self):
+        old = MAP.replace(" Template |", "").replace(" -------- |", "").replace(" list-table |", "")
+        proc = self.check(old)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertEqual(proc.stdout.count("no Template column"), 1, proc.stdout)
+
+    def test_the_templates_are_the_kit_s(self):
+        source = CHECK.read_text()
+        listed = lambda name: re.findall(r'"([a-z0-9-]+)"', re.search("^" + name + r" = \((.*?)\)", source, re.S | re.M).group(1))
+        kit = ROOT / "shared" / "kit" / "templates"
+        folders = {d.name for d in kit.iterdir() if (d / "contract.ts").is_file()} - {"auth"}
+        screens = {re.sub(r"(?<!^)(?=[A-Z])", "-", f.stem).lower() for f in (kit / "auth").glob("*.tsx") if not f.stem.endswith("Layout")}
+        self.assertEqual(set(listed("AUTH_TEMPLATES")), screens)
+        names = set(listed("TEMPLATES")) | screens
+        self.assertEqual(names, folders | screens)
+        table = (CHECK.parents[1] / "references" / "screen-templates.md").read_text()
+        self.assertEqual(set(re.findall(r"^\| `([a-z0-9-]+)` \|", table, re.M)), names)
 
     def test_a_screen_of_the_spec_is_mapped_or_left_out_with_a_reason(self):
         spec = SPEC + "| Sign in | Can I get in? |\n"

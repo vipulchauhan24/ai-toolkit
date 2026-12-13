@@ -16,7 +16,7 @@ The title and how many results for what; the search; the kinds with their counts
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs search --project .
+node <kit>/scripts/add.mjs search --to components/screens/<screen> --project .
 ```
 
 ## States

@@ -18,7 +18,7 @@ Three sections (Workspace, Profile, Preferences), each a panel of fields with a 
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-general --project .
+node <kit>/scripts/add.mjs settings-general --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsGeneral copy={...} state={...} areas={...} />`.

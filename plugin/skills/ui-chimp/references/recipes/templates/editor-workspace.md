@@ -22,7 +22,7 @@ On a phone one pane shows at a time (`active`).
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs editor-workspace --project .
+node <kit>/scripts/add.mjs editor-workspace --to components/screens/<screen> --project .
 ```
 
 Then render `<EditorWorkspace copy={...} state={...} onOpen={(id) => ...} onSave={(doc) => ...} onCreate={...} />`

@@ -463,6 +463,38 @@ class Steps(Case):
         self.assertIn('@import "../styles/kit/index.css";\n    @import "../styles/kit/tokens.css";', steps)
 
 
+class Changed(Case):
+    """A screen started from a template lives in components/screens/<screen>/: the gate rechecks it alone when only it changes."""
+
+    def test_a_template_screen_s_folder_is_its_own_and_a_shared_frame_is_not(self):
+        library = (KIT / "scripts" / "lib" / "changed.mjs").as_uri()
+        screens = [{"name": name, "route": f"/{name}", "states": ["filled"]} for name in ("invoices", "settings")]
+        program = (f"import {{ fingerprints }} from {json.dumps(library)};"
+                   f"console.log(JSON.stringify(fingerprints(process.argv[1], {json.dumps(screens)})))")
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            files = ["components/screens/invoices/ListTable.tsx", "components/screens/settings/SettingsGeneral.tsx",
+                     "components/screens/settings/SettingsLayout.tsx"]
+            for name in files:
+                (project / name).parent.mkdir(parents=True, exist_ok=True)
+                (project / name).write_text("one")
+
+            def prints():
+                done = node("--input-type=module", "-e", program, project)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                return json.loads(done.stdout)
+
+            def rechecked(name):
+                before = prints()
+                (project / name).write_text((project / name).read_text() + " more")
+                after = prints()
+                return {screen for screen in after if after[screen] != before[screen]}
+
+            self.assertEqual(rechecked(files[0]), {"invoices"})
+            self.assertEqual(rechecked(files[1]), {"settings"})
+            self.assertEqual(rechecked(files[2]), {"invoices", "settings"})
+
+
 class Scanner(Case):
     def test_the_raw_value_scan_of_a_folder_lists_what_it_finds(self):
         folder = Path(self._tmp.name) / "scan"

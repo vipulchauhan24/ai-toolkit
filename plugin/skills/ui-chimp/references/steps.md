@@ -10,10 +10,11 @@ they are: a kit file is never edited in a project (section 5 says what to do whe
 ## 1. What you need before the first screen
 
 *   **The screen's entry** from the screen map (`.agent/screen-map.md`): its name, its one question, the kind of product, its shell and pattern,
-    and its states. If the one question is not written down, stop and write it.
+    its template (`-` when it has none) and its states. If the one question is not written down, stop and write it.
 *   **The data contract and sample data**: `lib/contracts/<screen>.ts` holds the types; `lib/contracts/<screen>.sample.ts`
     holds the data for the four states, `empty`, `loading`, `error` and `filled`. The data is real-looking, in order, and
-    closes: totals are computed from the rows, never typed.
+    closes: totals are computed from the rows, never typed. A screen with a template takes its types from the template
+    (section 3, "Start from a template").
 *   **The copy**: the product's terms and each screen's strings. Labels and messages come from there, not from the code.
 *   **A dealt look**: `styles/kit/tokens.css` exists, written by `node <kit>/scripts/deal.mjs --pick <n>`. With no look,
     deal one first: `node <kit>/scripts/deal.mjs --kind <kind> --brief "<one line>" --screens <screens>`. The deal prints
@@ -98,6 +99,49 @@ It sets up TypeScript, Tailwind CSS 4 and the App Router. Then:
 
 ## 3. Build one screen
 
+### Start from a template when one fits
+
+A template is a whole screen, in its four states, that becomes the project's own code. Use the one the screen's map entry
+names. With no map, use one only when the "When to use it" of its recipe describes this screen (`<kit>/recipes/index.md`,
+"Screen templates"). Otherwise build from parts and skip to the numbered steps.
+
+1.  **Add it into the screen's own folder.** It brings the kit parts it uses, `components/screens/screen-state.ts` and,
+    for a settings template, the frame the settings screens share (`components/screens/settings/`):
+
+    ```bash
+    node <kit>/scripts/add.mjs <template> --to components/screens/<screen> --project .
+    ```
+
+    The four templates `sign-in`, `sign-up`, `reset-password` and `two-step-code` share one folder and one frame. Add
+    them once, without `--to`: `node <kit>/scripts/add.mjs sign-in --project .` puts all four in
+    `components/screens/auth/`.
+2.  **Move the data types to the project's contract.** The folder's `contract.ts` holds the type of the screen's words
+    (`...Copy`) and the types of its data. The data types belong in `lib/contracts/<screen>.ts`. When that file is
+    already written, it wins: delete the data types from the folder's `contract.ts`. When it is not, move them there.
+    Either way, re-export them, so that the template's imports still work (import them too if the words' type uses one):
+
+    ```ts
+    export type { ListData, ListRecord, ListState } from "../../../lib/contracts/invoices";
+    ```
+
+    The `auth/` folder serves four screens. Delete the ones the product does not have, with their types, words and
+    samples. Each screen left has its own contract; a type that two of them use (`Provider`) is written in one contract and
+    imported by the other, and the folder's `contract.ts` re-exports it once.
+
+3.  **Replace the sample.** The data of the four states belongs in `lib/contracts/<screen>.sample.ts`, as `sample`. The
+    folder's `sample.ts` keeps only the words, each replaced by the copy file's. Delete the template's sample data: none
+    of its names, figures or dates may reach the product.
+4.  **Adapt the screen.** The folder is the project's to edit: follow the contract's field names, remove a block the
+    screen does not need, and add what its one question needs from kit parts. The rules of section 4 hold, and
+    `components/kit/` stays untouched.
+
+Then work through the numbered steps with these differences: read the template's recipe in step 1; step 4 is done
+already; the page of step 5 gives the template its words and its state, such as
+`<ListTable copy={listCopy} state={sample[state]} />`, with `sample.loading` in the fallback. The sign-in screens stand
+alone, outside the frame of step 2.
+
+### The steps
+
 1.  **Read what the screen needs, and no more.** `<kit>/app-rules.md`, sections 1 to 3 (data, the shell, the canvas and the
     title), and the recipe of every component you will use: `<kit>/recipes/index.md` says which recipe is which. A recipe
     holds the variants, the numbers and the states; the component file is its implementation.
@@ -126,7 +170,8 @@ It sets up TypeScript, Tailwind CSS 4 and the App Router. Then:
 
 4.  **Put the blocks in, on the sample data.** Lay them out with `Container`, `Stack`, `Cluster` and `Grid` only: these four
     set every width and every gap. Choose the number of columns from the number of items. Add each part you use with
-    `add.mjs` first.
+    `add.mjs` first. A screen that shows a real product's mark or a file-type icon (`IntegrationRow`, `TreeView`)
+    fetches it with `node <kit>/scripts/icons.mjs fetch <id> --out public/icons`; `icons.mjs find <name>` gives the id.
 5.  **Draw all four states.** The screen reads `?state=` and draws that state from the sample data. This is how every state
     is shot and checked, and how the person looks at each one.
 

@@ -18,7 +18,7 @@ The title row with "Invite members" (a dialog with addresses and a role). Seats 
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-members --project .
+node <kit>/scripts/add.mjs settings-members --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsMembers copy={...} state={...} areas={...} />`.

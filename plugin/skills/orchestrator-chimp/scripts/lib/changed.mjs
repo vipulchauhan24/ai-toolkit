@@ -3,8 +3,9 @@
 //
 // A screen depends on every file of the project except those that plainly belong to another listed screen: the folder of that
 // screen's route (app/<route>/, pages/<route>), its data contract (lib/contracts/<screen>.*), its own components
-// (components/<screen>/) and its copy (.agent/copy/<screen>.md). So a change to a shared part, a style, the logic or a package
-// checks every screen again. When in doubt a screen is checked.
+// (components/<screen>/, or components/screens/<screen>/ for one started from a template, less a *Layout.tsx frame that others
+// share) and its copy (.agent/copy/<screen>.md). So a change to a shared part, a style, the logic or a package checks every
+// screen again. When in doubt a screen is checked.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +29,7 @@ function walk(dir, base = dir, out = []) {
 function owns(screen, file) {
   if (file === `.agent/copy/${screen.name}.md`) return true;
   if (new RegExp(`(^|/)(lib/contracts/${screen.name}\\.|components/${screen.name}/)`).test(file)) return true;
+  if (new RegExp(`(^|/)components/screens/${screen.name}/(?![^/]*Layout\\.tsx$)`).test(file)) return true;
   const m = /^(?:src\/)?(app|pages)\/(.*)$/.exec(file);
   if (!m) return false;
   const route = screen.route.split(/[?#]/)[0].split('/').filter(Boolean);

@@ -18,7 +18,7 @@ One section per channel, one Switch per event with its description. Each switch 
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-notifications --project .
+node <kit>/scripts/add.mjs settings-notifications --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsNotifications copy={...} state={...} areas={...} />`.

@@ -18,7 +18,7 @@ The title row with "Create key": a dialog asks for a name, then shows the secret
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-api-keys --project .
+node <kit>/scripts/add.mjs settings-api-keys --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsApiKeys copy={...} state={...} areas={...} />`.

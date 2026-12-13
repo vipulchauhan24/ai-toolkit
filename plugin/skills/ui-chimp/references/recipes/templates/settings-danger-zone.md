@@ -18,7 +18,7 @@ Export (a secondary button and the last export date); transfer ownership (choose
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-danger-zone --project .
+node <kit>/scripts/add.mjs settings-danger-zone --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsDangerZone copy={...} state={...} areas={...} />`.

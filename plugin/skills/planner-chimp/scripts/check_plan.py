@@ -44,6 +44,12 @@ PRODUCT_KINDS = ("finance", "wallet", "commerce", "analytics", "devtools", "buil
 SCREEN_KINDS = ("overview", "analytics", "list", "detail", "settings", "wallet", "builder", "inbox", "home", "report",
                 "auth", "onboarding", "search")
 STATES = ("empty", "loading", "error", "filled")
+# the kit's screen templates, by the name its copier takes; the sign-in ones are whole pages outside the app shell
+AUTH_TEMPLATES = ("sign-in", "sign-up", "reset-password", "two-step-code")
+TEMPLATES = ("overview-dashboard", "list-table", "record-detail", "editor-workspace", "settings-general",
+             "settings-members", "settings-billing", "settings-api-keys", "settings-integrations",
+             "settings-notifications", "settings-danger-zone", "onboarding", "create-flow", "search", "notifications",
+             "first-run") + AUTH_TEMPLATES
 HUMAN_TYPES = ("deploy", "cloud")
 OWNERS = ("agent", "human")
 
@@ -242,6 +248,14 @@ def check_map(path, spec_path=None):
             err(no, f"{name}: kind {row['kind']!r} is not one of {', '.join(SCREEN_KINDS)}")
         if row["shell"] not in ("app", "none"):
             err(no, f"{name}: shell is app or none")
+        template = row.get("template", "-").strip("`")
+        if template != "-":
+            if template not in TEMPLATES:
+                err(no, f"{name}: template {template!r} is not one of {', '.join(TEMPLATES)}, or -")
+            elif row["shell"] != ("none" if template in AUTH_TEMPLATES else "app"):
+                err(no, f"{name}: the {template} template has shell {'none' if template in AUTH_TEMPLATES else 'app'}")
+        if "template" not in row["_header"] and not any("Template column" in w for w in warnings):
+            warn(no, "the screen table has no Template column: add it, with - for a screen built from parts")
         states = split_list(row["states"])
         if "filled" not in states or any(x not in STATES for x in states):
             err(no, f"{name}: states are from {', '.join(STATES)}, and always include filled")

@@ -16,7 +16,7 @@ The title and one line on how long it takes; a quiet notice offering help; one c
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs onboarding --project .
+node <kit>/scripts/add.mjs onboarding --to components/screens/<screen> --project .
 ```
 
 ## States

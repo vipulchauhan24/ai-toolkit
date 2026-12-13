@@ -41,6 +41,19 @@
       "enforced": true,
       "after": "P2-M2"
     }
+,
+    {
+      "pattern": "\\| Kind \\| Shell \\|",
+      "why": "the screen map names each screen's template, between Kind and Shell",
+      "enforced": true,
+      "after": "P3-M8"
+    },
+    {
+      "pattern": "Nothing copies them yet",
+      "why": "sync_shared.py copies the kit into the skills",
+      "enforced": true,
+      "after": "P3-M8"
+    }
   ],
   "owners": [
     {

@@ -23,7 +23,7 @@ the lead figure.
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs overview-dashboard --project .
+node <kit>/scripts/add.mjs overview-dashboard --to components/screens/<screen> --project .
 ```
 
 Then render `<OverviewDashboard copy={...} state={...} primary={...} />` in the AppShell's canvas. Start the copy

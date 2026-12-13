@@ -16,7 +16,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer; screen checks in React and Next.js projects also need Playwright with a Chromium. Without a needed tool the skill stops and asks the user to set it up. Downloading assets needs curl, unzip and network access.
 metadata:
   author: vipulchauhan24
-  version: "1.0.0"
+  version: "1.0.1"
   category: building
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:
@@ -85,7 +85,7 @@ In branch mode arm it with `--folder <worktree>`, run it with the same flag, and
 ### Step 2: Read
 
 The task row, its requirements in the spec, the plan's decisions, `CLAUDE.md` and `ARCHITECTURE.md` if present, the manifest, and
-the code around each Touches path.
+the code around each Touches path. For a contract, also the screen's row of `.agent/screen-map.md`.
 
 ### Step 3: Load the React rules
 
@@ -100,9 +100,24 @@ ask.
 | Type | What to do |
 |---|---|
 | `setup` | Only what later tasks need. A UI project with no app yet: follow the framework's own generator in a temporary folder and copy it in, then replace its starter page and styles with empty ones (their raw colours and sizes fail the screen check) |
-| `contract` | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`, shaped like [assets/contract-template.ts](assets/contract-template.ts). Every figure and state the screen map and the copy name has a place |
+| `contract` | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`, shaped like [assets/contract-template.ts](assets/contract-template.ts), or from the screen's template when its map row names one (below). Every figure and state the screen map and the copy name has a place |
 | `logic` | Data store, state and APIs that return the contract's types, with a test for each rule and each failure. Migrations are written, never run |
 | `wire-up` | The screen reads real data behind the same types. Keep `?state=` drawing the sample states. Change no layout or styling: a screen that needs it goes back to ui-chimp, in Notes |
+
+**A contract for a screen with a template.** The screen will be built on the template, so its data takes the template's shape.
+Read `contract.ts` and `sample.ts` in `assets/kit/templates/<template>/` (`sign-in`, `sign-up`, `reset-password` and
+`two-step-code` are all in `auth/`).
+
+- `lib/contracts/<screen>.ts` gets the data types only: the `...Data` type, the types it is made of, and `...State`. Leave out
+  the `...Copy` type, which holds words and stays with the screen. Keep the template's type and field names where they fit;
+  rename, add or remove a field only where the product's data differs. A type that two screens use, such as `Provider` of the
+  sign-in templates, is written in one contract and imported by the other.
+- `...State` uses `ScreenState`. If `components/screens/screen-state.ts` is missing, copy
+  `assets/kit/templates/screen-state.ts` there unchanged, name it in the record, and import
+  `../../components/screens/screen-state`.
+- `<screen>.sample.ts` exports `sample`, typed `Samples<...Data>`, with the four states. Use the product's own names and figures,
+  totals computed from the rows, and none of the template's sample data.
+- Copy no `.tsx` file from the template: the screen is ui-chimp's.
 
 Write the test that proves the Done when, in the project's own style.
 
@@ -175,7 +190,8 @@ not this task's: record Status `failed`, and say ui-chimp should fix the screen.
 |---|---|
 | [references/auto-mode.md](references/auto-mode.md) | Step 1, in auto mode |
 | [references/record-template.md](references/record-template.md) | Steps 1 and 6 |
-| [assets/contract-template.ts](assets/contract-template.ts) | A contract task |
+| [assets/contract-template.ts](assets/contract-template.ts) | A contract task for a screen without a template |
+| [assets/kit/templates/](assets/kit/templates/) | A contract task for a screen with a template: read its `contract.ts` and `sample.ts` |
 | [assets/checks-template.sh](assets/checks-template.sh) | Step 5, when there is no check script |
 | [references/NOTICE.md](references/NOTICE.md) | Where the React rules come from |
 | [references/react/](references/react/) | Step 3 |

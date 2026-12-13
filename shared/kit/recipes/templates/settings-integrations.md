@@ -18,7 +18,7 @@ Connected first (with any that need attention), then Available, each an Integrat
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-integrations --project .
+node <kit>/scripts/add.mjs settings-integrations --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsIntegrations copy={...} state={...} areas={...} />`.

@@ -2,8 +2,8 @@
 name: planner-chimp
 description: >-
   Turns a SaaS web application's spec into a screen map and a build plan. The
-  screen map names every screen, the one question it answers, its kind, shell and
-  states. The plan has phases that each end in something that runs, and tasks of
+  screen map names every screen, the one question it answers, its kind, template,
+  shell and states. The plan has phases that each end in something that runs, and tasks of
   four kinds (data contract, screen, logic, wire-up) with dependencies, files and
   a done check; deployment and cloud work is always a human's. A check script
   proves every screen and requirement is covered. Use when the user says "map the
@@ -15,7 +15,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. Looking up package versions needs npm (or the project's package tool) and network access.
 metadata:
   author: vipulchauhan24
-  version: "1.0.0"
+  version: "1.0.1"
   category: planning
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git rev-parse:*) Bash(git symbolic-ref:*) Bash(git branch:*) Read Write Edit Glob Grep Skill
 ---
@@ -65,6 +65,8 @@ it instead.
 - **Screen**: a short kebab-case name, the spec's own. It names the copy file, the data contract, the report and the task.
 - **Kind**: `overview`, `analytics`, `list`, `detail`, `settings`, `wallet`, `builder`, `inbox`, `home`, `report`, or `auth`,
   `onboarding`, `search`.
+- **Template**: the whole screen of the kit to start from, or `-`. Read
+  [references/screen-templates.md](references/screen-templates.md) and name one only when it fits.
 - **Shell**: `app` for screens inside the product's frame, `none` for sign-in and the like.
 - **States**: the ones the screen can be in, from `empty`, `loading`, `error`, `filled`. A screen that loads data has all four.
   **Cases** names the particular situations from the spec (a wrong password, an overdue invoice).
@@ -188,5 +190,6 @@ Use "Not deployment work" only for application code that merely mentions such a 
 | File | Load when |
 |---|---|
 | [references/screen-map-template.md](references/screen-map-template.md) | Step 1 |
+| [references/screen-templates.md](references/screen-templates.md) | Step 1, for the Template column |
 | [references/plan-template.md](references/plan-template.md) | Step 3 |
 | [scripts/check_plan.py](scripts/check_plan.py) | Steps 1 and 4 |

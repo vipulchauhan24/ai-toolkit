@@ -13,7 +13,7 @@ license: MIT
 compatibility: Needs Node.js 22 or newer, Python 3.8 or newer, bash, and Playwright with a Chromium for the browser checks; without one of them the skill stops and asks the user to set it up. Works in React and Next.js projects, or an empty folder it creates one in.
 metadata:
   author: vipulchauhan24
-  version: "1.0.0"
+  version: "1.0.1"
   category: development
 allowed-tools: Bash(node:*) Bash(python3:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep
 hooks:
@@ -45,9 +45,9 @@ browser before calling it done.
 
 | Input | Required | Notes |
 |---|---|---|
-| The screen | Yes | Its name, route, one question, kind, shell and states: its row of `.agent/screen-map.md`, when there is one |
+| The screen | Yes | Its name, route, one question, kind, template, shell and states: its row of `.agent/screen-map.md`, when there is one |
 | A dealt look | Yes | `styles/kit/tokens.css` and `.agent/DESIGN.md`. Without them, stop and ask for designer-chimp |
-| Data contract and sample data | No | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`. Without them, write them from the request |
+| Data contract and sample data | No | `lib/contracts/<screen>.ts` and `<screen>.sample.ts`. Without them, write them from the request, starting from the template's types when the screen has a template |
 | Copy | No | `.agent/copy/`. Without it, write the strings in the same table shape, so the copy check reads them |
 | Project folder | Yes | It may hold only a brief; the steps say how to create the project |
 | Run mode | No | `auto` (default) or `manual`. Set by the user or an orchestrator |
@@ -85,10 +85,13 @@ names a path with `<kit>`, use this table:
 | `<kit>/scripts/<script>` | `scripts/<script>` |
 | `<kit>/recipes/...`, `recipes/...` | `references/recipes/...` |
 | `<kit>/app-rules.md`, `<kit>/critique.md` | `references/app-rules.md`, `references/critique.md` |
-| the kit's components | `assets/kit/components/` (copy them with `scripts/add.mjs`, never by hand) |
+| the kit's components and templates | `assets/kit/components/` and `assets/kit/templates/` (copy them with `scripts/add.mjs`, never by hand) |
 | `deal.mjs` | not in this skill: a missing look is designer-chimp's job |
 
-Read the recipe of each part before you use it, and only those. Install the typefaces that `.agent/DESIGN.md` lists under
+When the screen's row names a template, start from it, as "Start from a template" in the steps says. Only when the template
+cannot answer the screen's one question, build from parts instead and say why in the report.
+
+Read the recipe of each part and template before you use it, and only those. Install the typefaces that `.agent/DESIGN.md` lists under
 "Fonts to install".
 
 ### Step 3: List the screen
@@ -133,6 +136,7 @@ later screens, go on.
 - Never edit a file in `components/kit/`. A need the kit does not cover is written in the report, and built outside that folder.
 - No raw colour, size, radius, shadow or font in a screen. The check fails it.
 - Every screen draws all four states from `?state=`.
+- No sample word, name or figure of a template reaches the product.
 - Do not weaken, skip or hide a check to get a pass. After three rounds the gate lets you finish and lists what is open: put that
   list in the report as it is.
 - If the user says to ship it as it is, record their words: `node scripts/gate.mjs close --words "<what they said>"`.
@@ -203,5 +207,5 @@ tried. Do not work around the check.
 | [scripts/gate.mjs](scripts/gate.mjs) | Steps 1 and 5 (with `scripts/stacks.mjs`) |
 | [scripts/stacks.mjs](scripts/stacks.mjs) | Never by hand: the gate reads the stack with it |
 | [scripts/lib/](scripts/lib/) | Never by hand: the parts of the checks |
-| [assets/kit/](assets/kit/) | Never by hand: `add.mjs` copies from it |
+| [assets/kit/](assets/kit/) | Never by hand: `add.mjs` copies parts and templates from it |
 | [assets/quality-bar.json](assets/quality-bar.json) | Never by hand: `measure.mjs` reads it |

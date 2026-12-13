@@ -5,6 +5,7 @@
 | Status | <done, or open> |
 | Route | <route> |
 | One question | <what the screen answers, one line> |
+| Template | <the template the screen started from, or "none"> |
 | States | <the states built> |
 
 ## Result

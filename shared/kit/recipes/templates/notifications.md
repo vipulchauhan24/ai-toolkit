@@ -16,7 +16,7 @@ The title with "Mark all as read" while anything is unread; filters (All, Unread
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs notifications --project .
+node <kit>/scripts/add.mjs notifications --to components/screens/<screen> --project .
 ```
 
 ## States

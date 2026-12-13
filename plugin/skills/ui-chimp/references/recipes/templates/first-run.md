@@ -16,7 +16,7 @@ The title stays a noun ("Overview"), never a greeting; at two thirds, an illustr
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs first-run --project .
+node <kit>/scripts/add.mjs first-run --to components/screens/<screen> --project .
 ```
 
 ## States

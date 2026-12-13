@@ -18,7 +18,7 @@ Usage first, as UsageMeters in a FiguresGrid. The plans as PlanCards, the curren
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs settings-billing --project .
+node <kit>/scripts/add.mjs settings-billing --to components/screens/<screen> --project .
 ```
 
 It brings the settings frame to `components/screens/settings/`. Render `<SettingsBilling copy={...} state={...} areas={...} />`.

@@ -166,8 +166,10 @@ triggers at the right time. Test both by hand.
 ## The UI kit and the finish gate
 
 The UI kit plan is in `.agent/ui-kit-plan.md` and its file map in
-`.agent/ui-kit-structure.md` (both ignored by git). Phase 0 of the plan is
-built; its report is `.agent/phase-0-report.md`.
+`.agent/ui-kit-structure.md` (both ignored by git). Phases 0 to 3 of the plan
+are built; each of phases 1 to 3 has its own plan in `.agent/`, with notes per
+milestone. The benchmark runs and ratings that the plan asks for go in
+`gallery/`.
 
 | Part | Where | What it does |
 |---|---|---|
@@ -179,13 +181,14 @@ built; its report is `.agent/phase-0-report.md`.
 | The rules | `shared/kit/app-rules.md`, `quality-bar.md` | The app chapter's rules in our own words |
 | The tokens | `shared/kit/tokens/` | Colour roles, type scale, density, radius, elevation, layers, breakpoints and motion as Tailwind v4 theme files. `roles.css` is generated: run `node shared/kit/scripts/deal.mjs --write-default-tokens` after a change to `palettes.json` or the colour maths |
 | The palettes | `shared/kit/tokens/palettes.json`, `scripts/lib/palette.mjs` | 34 seeds (a grey and an accent each). The roles for both themes are derived in OKLCH and nudged to the contrast the kit promises; `test_kit.py` checks all 136 derivations |
-| The components | `shared/kit/components/` | React components on Base UI and Tailwind v4, using only the kit's roles: `foundations/` (the theme switch), `basic/` (36: actions, fields, overlays, navigation, display) and `structure/` (16: the layout primitives, the app shell, sidebar, top bar, headers, panes, inspector, command palette, filter bar and bulk action bar). Each has a recipe in `recipes/<group>/<kebab-name>.md` and a matrix page in `lab/matrix/<kebab-name>.matrix.tsx`; `test_kit.py` fails when one is missing, and when a component holds a raw colour, size, radius or shadow |
+| The components | `shared/kit/components/` | React components on Base UI and Tailwind v4, using only the kit's roles: `foundations/` (the theme switch), `basic/` (36: actions, fields, overlays, navigation, display) and `structure/` (16: the layout primitives, the app shell, sidebar, top bar, headers, panes, inspector, command palette, filter bar and bulk action bar), `data/` (15: tables, figures, activity and developer views), `charts/` (line, bar, donut and sparkline on Apache ECharts) and `feedback/` (6: empty, notice, error and guard). Each has a recipe in `recipes/<group>/<kebab-name>.md` and a matrix page in `lab/matrix/<kebab-name>.matrix.tsx`; `test_kit.py` fails when one is missing, and when a component holds a raw colour, size, radius or shadow |
 | The browser check | `shared/kit/scripts/check_ui.mjs` | Checks a page at 1440, 1024, 768, 390 and 320 in light and dark: overflow, overlap, contrast, tap size, the focus ring, names, landmarks, tiny text, console errors, tab order. A box that a scroll area crops is judged by the part that shows, and moving on to the next column is not a jump back up the page. `--screen` is for a whole app screen: it adds the 23 app checks, the hierarchy rules, the shared edges and the speed budget (run it on a production build); `--states empty,loading,error,filled` opens the screen once per state; `--shots <dir>` saves a screenshot of every run; `--project <dir>` checks a project's own files with no browser: a kit file edited, the dealt tokens, raw values in the screens; `--gate --project <dir>` is what the finish gate runs: those, then every screen listed in `.agent/screens.json` on the built app, which it starts and stops (`lib/screens.mjs`). `--changed`, which the gate passes, leaves out a screen that passed and that no file since could have changed (`lib/changed.mjs`) |
 | The kit check | `lab/scripts/check-kit.mjs` | Starts the built lab, runs `check_ui.mjs` on every matrix page in every look (compact, three radius sets, four palettes), including each `?open=<case>` page of a popup, a menu, a dialog or a sheet, and stops the server. `pnpm check` in `lab/` builds and runs it, then runs it again with `--dev`: a pass over a `next dev` server (in its own folder, so `pnpm dev` can stay open) that sees the warnings React and Base UI print only in development, which a production build strips. `--url http://localhost:3000` checks a server that is already running |
 | The copy sets | `scripts/sync_shared.py` | One table says which shared files each skill gets: the gate, the copy lint, the browser checks, the kit parts, the dealer, the specimen, the guides. `--check` fails on a copy that differs, is missing, or a file that is neither a copy nor the skill's own. A skill is synced only once it is listed in `ACTIVE`, which each rewrite adds it to. `test_sync_shared.py` runs every copied script from inside a skill |
 | The copy lint | `shared/copy/copy_lint.py`, `app-copy-rules.md` | Checks a screen's copy file (a table of every string in every state) and the product's terms against 35 rules (two compare it with the screen map): buttons a verb and an object, errors that say what happened and what to do, one term for one thing, no placeholder text, no model phrases. `test_copy_lint.py` plants a string for each rule |
 | The consistency check | `scripts/check_consistency.py`, `scripts/consistency.json` | Retired terms found nowhere in the plugin and its docs, and one owner per job. Each row names the milestone after which it is enforced; `--all` enforces them all, as the release does |
 | The look demo | `shared/kit/scripts/look-demo.mjs` | Shows the looks that `deal.mjs` dealt: writes a small page (a tab per look, light and dark, three widths, the specimen screen in each look) to a temporary folder, serves it on a free port of this machine and prints the address. `stop` deletes the folder and ends the server; it also ends itself after two idle hours. It only ever deletes a folder it made. Typefaces load from a public font CDN, so nothing is installed to preview |
+| The screen templates | `shared/kit/templates/`, `recipes/templates/` | Whole screens, each with `contract.ts` and `sample.ts`. `add.mjs <template>` copies one into the project as its own code. The screen map names a screen's template, `coder-chimp` writes the data contract from it, and `ui-chimp` builds on it. `test_templates.py` builds every one in a fixture app and runs the gate |
 | The part copier | `shared/kit/scripts/add.mjs` | `node add.mjs Button AppShell --project <dir>` copies the parts and what they import, unchanged, into `components/kit/` and the token files into `styles/kit/`, and prints the one `npm install` to run. A file the project edited is refused unless `--force`. It never installs |
 | The steps and the critique | `shared/kit/steps.md`, `shared/kit/critique.md` | The order in which an agent builds a screen from the kit (set up the project, build, check the four states, read the shots), and the questions it answers while reading the screenshots. `test_kit.py` fails when a script, a flag, a file or a part that the steps name does not exist; `test_add.py` follows the setup as written |
 | The specimen | `shared/kit/specimen/`, `lab/app/specimen/page.tsx`, `shared/kit/scripts/specimen.mjs` | One screen of the key parts as a static page. `pnpm specimen` in `lab/` exports it; `node specimen.mjs --tokens <tokens.css> --out <folder>` puts a dealt look on it, to open or to shoot. `test_lab.py` fails when the committed files are older than the lab |
@@ -225,8 +228,8 @@ Run a measure by hand on a page or a file, in light or dark, at any width:
 node shared/kit/scripts/measure.mjs <url or file.html> --width 1440 --theme dark --text
 ```
 
-The kit's files are written here and copied into skills later, as the motion
-files are. Nothing copies them yet.
+The kit's files are written here and copied into the skills by
+`scripts/sync_shared.py`, as the motion files are: edit `shared/`, then run it.
 
 ## Try the plugin locally
 

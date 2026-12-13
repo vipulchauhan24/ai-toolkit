@@ -22,7 +22,7 @@ and filters they can be narrowed by.
 ## Setting it up
 
 ```bash
-node <kit>/scripts/add.mjs list-table --project .
+node <kit>/scripts/add.mjs list-table --to components/screens/<screen> --project .
 ```
 
 Then render `<ListTable copy={...} state={...} primary={...} bulkActions={(ids) => ...} hrefFor={(r) => ...} />`.

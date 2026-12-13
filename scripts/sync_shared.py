@@ -63,6 +63,10 @@ SETS = {
         "kit/templates/": "assets/kit/templates/",
         "kit/tokens/": "assets/kit/tokens/",
     },
+    # the screen templates alone, for the skill that writes a screen's data contract from one
+    "templates": {
+        "kit/templates/": "assets/kit/templates/",
+    },
     # dealing a look: the dealer and the data it deals from
     "deal": {
         "kit/scripts/deal.mjs": "scripts/deal.mjs",
@@ -100,7 +104,7 @@ SKILLS = {
         "assets/project-input-template.md", "references/branch-mode.md", "references/feedback-template.md", "references/stages.md",
         "references/state-template.md", "scripts/check_input.py", "scripts/git_state.py",
     )),
-    "coder-chimp": (("gate", "copylint", "checks"), (
+    "coder-chimp": (("gate", "copylint", "checks", "templates"), (
         "assets/checks-template.sh", "assets/contract-template.ts", "references/NOTICE.md", "references/auto-mode.md",
         "references/record-template.md", "scripts/check_react.py", "scripts/task_status.py",
         *(f"references/react/{name}.md" for name in ("advanced", "async", "bundle", "client", "js", "rendering", "rerender", "server")),

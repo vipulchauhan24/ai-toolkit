@@ -7,9 +7,9 @@
 
 ## Screens
 
-| Screen | Route | One question | Kind | Shell | States | Cases |
-| ------ | ----- | ------------ | ---- | ----- | ------ | ----- |
-| <kebab-name> | </route> | <the question a person brings to it?> | <screen kind> | <app / none> | <empty, loading, error, filled> | <particular situations to draw, or "-"> |
+| Screen | Route | One question | Kind | Template | Shell | States | Cases |
+| ------ | ----- | ------------ | ---- | -------- | ----- | ------ | ----- |
+| <kebab-name> | </route> | <the question a person brings to it?> | <screen kind> | <template name, or "-"> | <app / none> | <empty, loading, error, filled> | <particular situations to draw, or "-"> |
 
 ## Left out
 

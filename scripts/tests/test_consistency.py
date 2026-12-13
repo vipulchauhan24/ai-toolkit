@@ -99,7 +99,7 @@ class Owners(Tree):
 class Real(unittest.TestCase):
     def test_every_row_says_why_and_in_which_milestone_it_becomes_true(self):
         for row in DATA["retired"] + DATA["owners"]:
-            self.assertRegex(row["after"], r"^P2-M[1-7]$")
+            self.assertRegex(row["after"], r"^P[23]-M[1-8]$")
             self.assertTrue(row.get("why") or row.get("job"))
             self.assertIsInstance(row["enforced"], bool)
 
@@ -126,10 +126,10 @@ class Versions(unittest.TestCase):
         self.assertEqual(json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"][0]["version"], version)
         self.assertIn(f"Version: {version}", (ROOT / "README.md").read_text())
 
-    def test_the_rewritten_skills_are_at_1_0_0(self):
+    def test_the_rewritten_skills_are_at_1_0_something(self):
         for name in ("orchestrator", "spec", "planner", "copywriter", "designer", "ui", "coder"):
             with self.subTest(skill=name):
-                self.assertIn('version: "1.0.0"', (ROOT / "plugin" / "skills" / f"{name}-chimp" / "SKILL.md").read_text())
+                self.assertRegex((ROOT / "plugin" / "skills" / f"{name}-chimp" / "SKILL.md").read_text(), r'version: "1\.0\.\d+"')
 
 
 if __name__ == "__main__":
