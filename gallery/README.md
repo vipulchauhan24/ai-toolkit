@@ -10,7 +10,7 @@ builds, and your ratings. It lives in this repository, not in the plugin.
 | `briefs/sameness-*.md` | Three briefs in different fields for the sameness test | written (Phase 0) |
 | `runs/2026-12-02-baseline/` | The current plugin's output, before the kit | the editor screen of Skill Builder only |
 | `ratings.md` | Your 1 to 10 ratings, per run and screen | empty |
-| `index.html`, `scripts/gallery.py` | A page that shows the latest run beside the baseline | Phase 4 |
+| `index.html`, `scripts/gallery.py` | A page that shows the latest run beside the baseline, with your ratings. Write it again with `python3 scripts/gallery.py` | written |
 | `references/`, `blind/`, `experiments/` | The Phase 5 visit experiment | Phase 5; `references/` is ignored by git |
 
 ## The baseline
@@ -39,3 +39,21 @@ compare; they never build. Your ratings and your look at the three sameness shot
 For each screen, at 1440 and 390 in light and dark: shoot it, run
 `node shared/kit/scripts/measure.mjs <url> [--click "<selector>"] --width 1440 --theme light`, and put the files in
 `runs/<date>/<app>/<screen>/`. `check_ui.mjs` (Phase 1) does both. Then rate the screen in `ratings.md`.
+
+## The sameness test
+
+Deal the three `briefs/sameness-*.md` one after another, with history on, and build each overview screen. Put the three
+shots in `runs/<date>/sameness/<product>/`, then run both checks and write the page. Look at the three side by side
+there and say whether any two look like the same product.
+
+```bash
+python3 scripts/sameness.py deals <finance project> <devtool project> <clinic project>
+```
+
+```bash
+python3 scripts/sameness.py shots <finance light-1440.png> <devtool light-1440.png> <clinic light-1440.png>
+```
+
+```bash
+python3 scripts/gallery.py
+```

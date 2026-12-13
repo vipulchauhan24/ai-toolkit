@@ -110,6 +110,23 @@ class Dealing(DealCase):
         self.assertEqual(self.deal("--list", "colours").returncode, 2)
 
 
+class Frames(DealCase):
+    """Shell, density and radius together are what the sameness test compares, so history avoids the three at once."""
+
+    def test_products_in_a_row_do_not_get_the_same_frame(self):
+        for trial in range(25):
+            self.history.unlink(missing_ok=True)
+            frames = []
+            for i, kind in enumerate(("finance", "devtools", "smb-admin")):
+                project = self.tmp / f"{trial}-{kind}"
+                project.mkdir()
+                option = self.dealt("--kind", kind, "--seed", str(trial * 10 + i + 1), project=project)["options"][0]
+                self.pick(1, project=project)
+                frames.append((option["shell"], option["density"], option["radius"]))
+            with self.subTest(trial=trial):
+                self.assertEqual(len(set(frames)), 3, frames)
+
+
 class Picking(DealCase):
     def test_a_pick_writes_the_token_block_and_both_histories(self):
         deal = self.dealt("--kind", "devtools", "--brief", "Secret product name", "--seed", "21")

@@ -13,7 +13,8 @@
     node deal.mjs --write-default-tokens     kit maintenance: regenerates tokens/roles.css from the default palette
 
   The options differ in style where the kind has more than one, and always in palette and fonts. A part used in a
-  recent deal, in this project or in any project on this machine, is dealt last. The history across projects is
+  recent deal, in this project or in any project on this machine, is dealt last, and a shell, density and radius that
+  a recent deal had together are not dealt together again while the style offers another. The history across projects is
   one file (~/.ai-toolkit/deal-history.json, or --history) and holds only part ids, never a brief or a name.
 
   Exit 0 done, 2 bad arguments or no deal to pick from.
@@ -94,10 +95,13 @@ function recentParts(globalFile, project) {
   const p = readJson(projectHistoryFile(project), { deals: [] }).deals;
   const all = [...g, ...p];
   const pick = key => all.map(d => d[key]).filter(Boolean);
-  return { style: pick('style'), palette: pick('palette'), font: pick('font'), radius: pick('radius'), shell: pick('shell') };
+  // the frame is what a shell, a density and a corner radius make together: two products may not share one
+  const frame = all.filter(d => d.shell && d.density && d.radius).map(d => frameId(d.shell, d.density, d.radius));
+  return { style: pick('style'), palette: pick('palette'), font: pick('font'), radius: pick('radius'), shell: pick('shell'), frame };
 }
 
 // -------------------------------------------------------------------------------------------------- deal
+const frameId = (shell, density, radius) => `${shell}|${density}|${radius}`;
 const radiusPool = card => (card <= 8 ? ['sharp', 'soft'] : card <= 14 ? ['soft', 'round'] : ['round']);
 
 export function dealOptions({ data, kind, theme = 'either', screens = [], count = 3, random, used }) {
@@ -117,9 +121,13 @@ export function dealOptions({ data, kind, theme = 'either', screens = [], count 
     const style = styleById[styleOrder[i % styleOrder.length]];
     const palette = data.palettes.find(p => p.id === paletteOrder[i % paletteOrder.length]);
     const font = data.fonts.find(f => f.id === fontOrder[i % fontOrder.length]);
-    const radius = ranked(radiusPool(style.tokens.radius.card), used.radius, random)[0];
+    const radii = ranked(radiusPool(style.tokens.radius.card), used.radius, random);
     const shells = [style.shell, ...(style.shellAlternatives || [])];
-    const shell = random() < 0.25 && shells.length > 1 ? shells[1 + Math.floor(random() * (shells.length - 1))] : style.shell;
+    const drawn = random() < 0.25 && shells.length > 1 ? shells[1 + Math.floor(random() * (shells.length - 1))] : style.shell;
+    const density = style.tokens.density === 'dense' ? 'compact' : 'comfortable';
+    // the drawn shell with the best radius, unless a recent deal had that frame: then the next that none had
+    const frames = [drawn, ...shells.filter(s => s !== drawn)].flatMap(shell => radii.map(radius => ({ shell, radius })));
+    const { shell, radius } = frames.find(f => !(used.frame || []).includes(frameId(f.shell, density, f.radius))) || frames[0];
     const patterns = {};
     for (const screen of screens) {
       const fits = data.kinds.patterns.filter(p => p.screen === screen);
@@ -138,7 +146,7 @@ export function dealOptions({ data, kind, theme = 'either', screens = [], count 
       font: font.id,
       fonts: { sans: font.sans.family, mono: font.mono.family, packages: [font.sans.package, font.mono.package] },
       radius,
-      density: style.tokens.density === 'dense' ? 'compact' : 'comfortable',
+      density,
       primary: style.primary,
       colourBudget: style.colourBudget,
       signature: style.signature,
