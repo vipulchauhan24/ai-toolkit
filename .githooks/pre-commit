@@ -1,0 +1,11 @@
+#!/bin/sh
+# Blocks a commit whose skill copies do not match shared/. It checks what is staged, not the working tree, so a
+# copy that was synced but not staged is caught too. Turn it on once per clone: git config core.hooksPath .githooks
+staged=$(mktemp -d) || exit 1
+trap 'rm -rf "$staged"' EXIT
+git checkout-index --all --prefix="$staged/" || exit 1
+if ! python3 -B "$staged/scripts/sync_shared.py" --check; then
+    echo "pre-commit: skill copies do not match shared/." >&2
+    echo "Put the change in shared/, run python3 scripts/sync_shared.py, then stage shared/ and the copies." >&2
+    exit 1
+fi

@@ -16,7 +16,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only). Runs inside the ai-toolkit repository.
 metadata:
   author: vipulchauhan24
-  version: "0.0.2"
+  version: "0.0.3"
   category: maintenance
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep
 ---
@@ -58,8 +58,10 @@ commits.
 - **Stay in this repository.** Edit only files under `plugin/skills/`, `shared/`, `templates/`
   and the repository's tests folder. Never edit an installed copy of the plugin.
 - **Keep the house rules.** Follow `DEVELOP.md`: raise `metadata.version` of each changed
-  skill, edit `shared/motion/` instead of the copies in the motion skills, and keep every
-  skill self-contained.
+  skill, and keep every skill self-contained.
+- **Never edit a copy of a shared file.** `sync_shared.py`, in the repository's scripts
+  folder, lists the files each skill gets from `shared/`. For one of those, edit the
+  original in `shared/`, then run that script with `python3`.
 - **Never run the checks.** List the validator, tests and trial for the maintainer.
 - **Never commit or push.**
 
@@ -106,9 +108,11 @@ Show the maintainer the summary and the list of changes, and ask which to apply.
 
 1. Make each approved change with Edit, exactly as proposed. For a script change, add or
    update its test in the repository's tests folder.
-2. Raise `metadata.version` of each changed skill by one patch step.
-3. Set the proposal's Status to `applied`, and mark each change applied or declined.
-4. Append every feedback ID from the proposal, applied or not, to
+2. If a change is under `shared/`, run `sync_shared.py` to update the copies.
+3. Raise `metadata.version` of each changed skill, including each skill that got a new
+   copy, by one patch step.
+4. Set the proposal's Status to `applied`, and mark each change applied or declined.
+5. Append every feedback ID from the proposal, applied or not, to
    `.agent/improvements/handled.md` as a list of `` `id` `` items with the proposal date,
    so they are not proposed again.
 

@@ -12,6 +12,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `plugin/.claude-plugin/plugin.json` | Plugin manifest |
 | `plugin/skills/` | One folder per skill |
 | `plugin/agents/` | One file per agent |
+| `.githooks/pre-commit` | Blocks a commit whose skill copies do not match `shared/` |
 | `.claude/skills/improver-chimp/` | Maintainer skill that improves the skills from feedback. Not part of the plugin |
 | `shared/motion/` | Source of the files copied into each motion skill |
 | `shared/gate/` | The finish gate: `gate.mjs` answers a Stop hook, `stacks.mjs` reads `package.json`. In `ui-chimp`, `coder-chimp` and `orchestrator-chimp` |
@@ -131,6 +132,13 @@ python3 scripts/skill_validator.py --strict .claude/skills/improver-chimp
 ```
 
 ## Check your changes
+
+Turn on the pre-commit hook once per clone. It blocks a commit whose staged
+skill copies do not match `shared/`:
+
+```bash
+git config core.hooksPath .githooks
+```
 
 Validate all skills. Errors and warnings both fail with `--strict`:
 
