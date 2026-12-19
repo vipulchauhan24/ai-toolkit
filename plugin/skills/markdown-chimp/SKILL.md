@@ -1,21 +1,17 @@
 ---
 name: markdown-chimp
 description: >-
-  Formats, fixes and writes Markdown files to the Google Markdown style guide:
-  ATX headings, one H1, 80-column wrapping, consistent list indentation, fenced
-  code with a language, and no trailing whitespace. It edits files in place,
-  changes only formatting and never the wording, proves that with a script, and
-  lists anything that needs the author's decision. Use when the user says
-  "format this markdown", "fix the markdown style", "lint this md file", "clean
-  up this markdown", "make this README follow the style guide" or "write this as
-  a markdown doc", or when another skill needs a Markdown file written to the
-  guide. Not for tightening wording (use trimmer-chimp), reviewing content (use
-  reviewer-chimp), converting PDF or Word files, or MDX and other dialects.
+  Formats, fixes and writes Markdown to the Google Markdown style guide (ATX
+  headings, one H1, 80 columns, consistent lists), changing only formatting
+  and proving it with a script. Use when the user says "format this markdown",
+  "fix the markdown style" or "write this as a markdown doc". Not for
+  tightening wording (use trimmer-chimp), reviewing content (use
+  reviewer-chimp) or converting PDF or Word.
 license: MIT
 compatibility: Needs bash and Python 3.8 or newer (standard library only), on Linux, WSL, macOS, or Git Bash on Windows. If either is missing the skill stops and asks the user to set it up.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: editing
 allowed-tools: Bash(bash:*) Bash(python3:*) Bash(cp:*) Bash(git:*) Read Edit Write Glob Grep
 ---

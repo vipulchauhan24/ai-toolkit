@@ -1,22 +1,16 @@
 ---
 name: animate-chimp
 description: >-
-  Adds or fixes the motion of one element or one component in a React, Next.js
-  (App Router), Base UI and Tailwind CSS v4 project, and writes the code: button
-  press, links, focus, card hover, popovers, tooltips, menus, selects, dialogs,
-  accordions, tab indicators, toasts and label swaps. It installs the project's
-  motion tokens, decides whether the element should move at all, picks the
-  cheapest tool in the stack, and proves the result with a check script. Use
-  when the user says "animate this button", "add a hover effect", "make this
-  dropdown open smoothly", "make the modal animate", "add a transition to the
-  accordion", "install the motion tokens" or "this animation feels off". Not for
-  several elements moving together (use choreograph-chimp), not for reviewing
-  motion (use review-animations-chimp).
+  Adds or fixes the motion of one element or component in a React, Next.js,
+  Base UI and Tailwind CSS v4 project, with the motion tokens and a check
+  script. Use when the user says "animate this button", "add a hover effect"
+  or "this animation feels off". Not for several elements together (use
+  choreograph-chimp) or reviewing motion (use review-animations-chimp).
 license: MIT
 compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.6"
+  version: "0.0.7"
   category: motion
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep Skill
 ---

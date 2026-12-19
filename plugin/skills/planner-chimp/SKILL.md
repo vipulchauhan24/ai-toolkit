@@ -1,21 +1,18 @@
 ---
 name: planner-chimp
 description: >-
-  Turns a SaaS web application's spec into a screen map and a build plan. The
-  screen map names every screen, the one question it answers, its kind, template,
-  shell and states. The plan has phases that each end in something that runs, and tasks of
-  four kinds (data contract, screen, logic, wire-up) with dependencies, files and
-  a done check; deployment and cloud work is always a human's. A check script
-  proves every screen and requirement is covered. Use when the user says "map the
-  screens", "plan this project", "break this spec into phases", "split this into
-  tasks" or "what do we build first". Not for writing the spec (use spec-chimp),
-  not for finding gaps in a plan (use reviewer-chimp), not for estimates, and not
-  for building (use ui-chimp or coder-chimp) or deploying.
+  Turns a SaaS web application's spec into a screen map (each screen's one
+  question, kind and states) and a build plan of phases and tasks with
+  dependencies, proved by a check script. Use when the user says "map the
+  screens", "plan this project" or "break this spec into tasks". Not for
+  writing the spec (use spec-chimp), finding gaps in a plan (use
+  reviewer-chimp), estimates, building (use ui-chimp or coder-chimp) or
+  deploying.
 license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. Looking up package versions needs npm (or the project's package tool) and network access.
 metadata:
   author: vipulchauhan24
-  version: "1.0.1"
+  version: "1.0.2"
   category: planning
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(npm view:*) Bash(git rev-parse:*) Bash(git symbolic-ref:*) Bash(git branch:*) Read Write Edit Glob Grep Skill
 ---

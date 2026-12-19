@@ -243,8 +243,9 @@ class CoderSkill(unittest.TestCase):
 
     def test_the_skill_leaves_screens_to_ui_chimp_and_arms_the_gate(self):
         text = (self.SKILL / "SKILL.md").read_text(encoding="utf-8")
-        for part in ("Not for building a screen", "gate.mjs arm", "contract-template.ts", "assets/kit/templates/", 'version: "1.0.2"'):
+        for part in ("Not for building a screen", "gate.mjs arm", "contract-template.ts", "assets/kit/templates/"):
             self.assertIn(part, text)
+        self.assertRegex(text, r'version: "1\.0\.\d+"')
 
     def test_the_contract_template_has_data_for_the_four_states(self):
         text = (self.SKILL / "assets" / "contract-template.ts").read_text(encoding="utf-8")

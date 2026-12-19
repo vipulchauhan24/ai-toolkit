@@ -2,18 +2,16 @@
 name: resume-chimp
 description: >-
   Validates a resume or CV (.pdf, .docx, .md, .txt or pasted text) against 28
-  rules covering clarity and layout, achievements, skills, tailoring and ATS,
-  honesty and proofreading, and writes a report with a verdict per rule and
-  suggested fixes. Use when the user says "check my resume", "review my CV",
-  "is my resume ready to send", "will this pass ATS" or "tailor my resume to
-  this job description", or shares a resume and wants it assessed. Not for cover
-  letters or LinkedIn profiles, not for writing a resume from nothing, and not
-  for finding gaps in specs or articles (use reviewer-chimp).
+  rules (clarity, achievements, skills, tailoring, ATS, honesty) and writes a
+  report with a verdict per rule and fixes. Use when the user says "check my
+  resume", "review my CV" or "will this pass ATS". Not for cover letters,
+  LinkedIn profiles, writing a resume from nothing, or gaps in specs or
+  articles (use reviewer-chimp).
 license: MIT
 compatibility: PDF input needs a file reader that can render PDFs. DOCX input needs Python 3.8 or newer with the python-docx module. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.4"
+  version: "0.0.5"
   category: review
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep
 ---

@@ -1,20 +1,17 @@
 ---
 name: copywriter-chimp
 description: >-
-  Writes copy for the screens of a web application: the product's terms, titles,
-  buttons, labels, helper text, empty states, errors, confirmations, onboarding
-  and settings text, one file per screen covering every state, drafted only from
-  given facts and proved with a copy lint. Use when the user says "write the
-  copy for the app", "write the button text", "write the error messages", "write
-  the empty states", "fix the wording of this screen" or "name these things
-  consistently". Not for landing or marketing pages, emails, ads or store
-  listings, not for tightening a document (use trimmer-chimp), and not for laying
-  out or building a screen (use ui-chimp).
+  Writes copy for a web application's screens (terms, titles, buttons, errors,
+  empty states), one file per screen and state, from given facts and proved
+  with a copy lint. Use when the user says "write the copy for the app",
+  "write the error messages" or "name these things consistently".
+  Not for landing or marketing pages or emails, tightening a document (use
+  trimmer-chimp) or building a screen (use ui-chimp).
 license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the copy lint; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "1.0.0"
+  version: "1.0.1"
   category: writing
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep
 ---

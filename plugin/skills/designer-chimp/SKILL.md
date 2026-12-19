@@ -1,20 +1,18 @@
 ---
 name: designer-chimp
 description: >-
-  Deals the look of an application (colours in light and dark, a pair of typefaces,
-  corner shape, density and layout frame) from the product's kind and brief, shows
-  the person 1 to 4 options on a sample screen in their own browser when they want to
-  see options, applies the chosen look to the project's tokens and records the deal
-  in DESIGN.md. Use when the user says "choose a look for my app", "pick colours and
-  fonts", "show me some design options", "what should this product look like" or
-  "write the DESIGN.md", or when the orchestrator reaches its Look stage. Not for
-  building screens (use ui-chimp), not for writing copy (use copywriter-chimp), not for
-  motion (use animate-chimp), and not for a marketing site or a full design system.
+  Deals the look of an app (colours in light and dark, typefaces, corner
+  shape, density, layout frame) from its kind and brief, shows 1 to 4 options
+  in the user's browser, applies the pick to the project's tokens and records
+  it in DESIGN.md. Use when the user says "choose a look for my app" or "write
+  the DESIGN.md", or when the orchestrator reaches its Look stage. Not for
+  screens (use ui-chimp), copy (use copywriter-chimp) or motion (use
+  animate-chimp).
 license: MIT
 compatibility: Needs Node.js 22 or newer (standard library only) to deal and show the looks, and Python 3.8 or newer for the record check; without them the skill stops and asks the user to set them up. The person looking at the options needs a browser and internet access, to load the typefaces.
 metadata:
   author: vipulchauhan24
-  version: "1.0.0"
+  version: "1.0.1"
   category: design
 allowed-tools: Bash(node:*) Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep
 ---

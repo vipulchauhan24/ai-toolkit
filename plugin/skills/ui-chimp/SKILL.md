@@ -1,19 +1,18 @@
 ---
 name: ui-chimp
 description: >-
-  Builds application screens from the kit (React, Next.js, Tailwind CSS and Base UI)
-  on sample data, in the empty, loading, error and filled states, checks each in a
-  real browser until it passes, reads the screenshots against a critique, and writes
-  a screen report. Use when the user says "build the screens", "build the dashboard
-  screen", "make this screen from the kit", "check this screen again with real data",
-  or when the orchestrator reaches its screen tasks. Not for choosing colours or fonts
-  (use designer-chimp), not for writing interface text (use copywriter-chimp), not for
-  data, logic or APIs (use coder-chimp), and not for motion (use animate-chimp).
+  Builds application screens from the kit (React, Next.js, Tailwind CSS and
+  Base UI) on sample data in the empty, loading, error and filled states,
+  checks each in a real browser and reads the screenshots against a critique.
+  Use when the user says "build the screens" or "make this screen from the
+  kit", or when the orchestrator reaches its screen tasks. Not for colours
+  (use designer-chimp), interface text (use copywriter-chimp), data or logic
+  (use coder-chimp) or motion (use animate-chimp).
 license: MIT
 compatibility: Needs Node.js 22 or newer, Python 3.8 or newer, bash, and Playwright with a Chromium for the browser checks; without one of them the skill stops and asks the user to set it up. Works in React and Next.js projects, or an empty folder it creates one in.
 metadata:
   author: vipulchauhan24
-  version: "1.0.2"
+  version: "1.0.3"
   category: development
 allowed-tools: Bash(node:*) Bash(python3:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep
 hooks:

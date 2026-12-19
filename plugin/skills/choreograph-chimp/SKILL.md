@@ -1,21 +1,17 @@
 ---
 name: choreograph-chimp
 description: >-
-  Plans and writes the motion for several elements that move on the same event
-  in a React, Next.js (App Router), Base UI and Tailwind CSS v4 project: a grid
-  or list stagger, list items added
-  and removed, a view swapping inside a container, and the steps of a flow. It
-  gives each element a role, chooses how each pair relates, writes a timeline
-  table and checks it against the motion level before any code, then implements
-  it in CSS and proves it with a check script. Use when the user says "stagger
-  these cards", "make the list animate when items are added", "choreograph the page load" or "make the
-  page load feel designed". Not for one element's own easing, duration or origin
-  (use animate-chimp), not for reviewing motion (use review-animations-chimp).
+  Plans and writes the motion of several elements that move on one event (a
+  stagger, list items added or removed, a view swap, a flow's steps) in a
+  React, Next.js, Base UI and Tailwind CSS v4 project, timeline table first.
+  Use when the user says "stagger these cards" or "choreograph the page load".
+  Not for one element (use animate-chimp) or reviewing motion (use
+  review-animations-chimp).
 license: MIT
 compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.6"
+  version: "0.0.7"
   category: motion
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Edit Glob Grep Skill
 ---

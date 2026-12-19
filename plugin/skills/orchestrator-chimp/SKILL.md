@@ -1,21 +1,17 @@
 ---
 name: orchestrator-chimp
 description: >-
-  Runs a whole project, a SaaS web application, through the ai-toolkit skills from
-  an input file the user fills in: spec, screen map, copy, look, plan, data
-  contracts, screens, logic, wire-up and motion, then review, verify and release
-  checklists. It stops for the input, approvals, the look pick, the first screen
-  and the user's own tasks, checks every finish with a gate, and remembers where
-  the project stands; with parallel branches on, tasks run in git worktrees and
-  the user merges. Use when the user says "run this project", "start the project
-  from this brief", "continue the project", "where is the project" or
-  "orchestrate the build". Not for one skill on its own (use that skill), and not
-  for deploying, cloud setup, pushing or merging.
+  Runs a whole project, a SaaS web application, through the ai-toolkit skills
+  from an input file the user fills in (spec, screens, copy, look, plan,
+  build, checklists), stopping for approvals and checking every finish with a
+  gate. Use when the user says "run this project", "continue the project" or
+  "where is the project". Not for one skill on its own (use that skill), or
+  for deploying, pushing or merging.
 license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer, git for parallel branches, and Playwright with a Chromium for the screens; without a needed tool it stops and asks the user to set it up. Works best with the ai-toolkit plugin installed, which provides the other skills and runner-chimp.
 metadata:
   author: vipulchauhan24
-  version: "1.0.1"
+  version: "1.0.2"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:

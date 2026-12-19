@@ -1,22 +1,17 @@
 ---
 name: reviewer-chimp
 description: >-
-  Finds loopholes in a document (.md, .txt, .pdf or .docx) and writes them to a
-  review file as a table of before text, after text and why the change. It checks
-  technical docs (specs, designs, PRDs, phase and sprint plans), skill and
-  instruction files (SKILL.md and similar), and articles (blogs, explainers,
-  writeups) for unstated assumptions, skipped steps, vague or contradictory
-  wording, unproven claims and missing failure handling. Use when the user says
-  "review this doc", "poke holes in this", "find the gaps", "what is missing from
-  this spec", "check this skill file" or "attack this plan", or shares a document
-  and wants its weaknesses found. Not for code or diffs (use code-review), not for
-  tightening or restyling prose (use trimmer-chimp), and not for web pages or
-  Google Docs (export them to one of the four formats first).
+  Finds loopholes in a document (.md, .txt, .pdf or .docx) and writes a review
+  file of before text, after text and why: unstated assumptions, skipped
+  steps, vague wording, unproven claims, missing failure handling. Use when
+  the user says "review this doc", "poke holes in this" or "find the gaps".
+  Not for code or diffs (use code-review), tightening prose (use
+  trimmer-chimp) or web pages and Google Docs.
 license: MIT
 compatibility: Requires Python 3.8 or newer. PDF input needs the pypdf module and DOCX input needs python-docx. If any are missing the skill stops, names them and asks the user to set them up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: review
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Read Write Glob Grep
 ---

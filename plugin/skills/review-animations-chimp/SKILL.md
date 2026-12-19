@@ -1,22 +1,17 @@
 ---
 name: review-animations-chimp
 description: >-
-  Reviews the motion in a React, Next.js (App Router), Base UI and Tailwind CSS
-  v4 project (files, a diff or a route), finds what breaks the motion rules, and
-  writes a ranked report, motion-review.md, with the file and line, why it
-  matters, the fix with its token, the skill that owns the fix, and a verdict of
-  Block or Approve. It runs a check script for the facts, then reads each fact in
-  context and checks the rules a script cannot: focus, keyboard paths, origin,
-  frequency fit and whether a sequence reads as a wave or a queue. It never edits
-  code. Use when the user says "review the animations", "audit the motion",
-  "check my transitions", "why does this animation feel off" or "is this motion
-  accessible". Not for writing or fixing motion (use animate-chimp or
-  choreograph-chimp), not for reviewing prose (use reviewer-chimp).
+  Reviews the motion in a React, Next.js, Base UI and Tailwind CSS v4 project
+  (files, a diff or a route) and writes motion-review.md: ranked findings with
+  file, line and fix, and a Block or Approve verdict. Never edits code. Use
+  when the user says "review the animations", "audit the motion" or "check my
+  transitions". Not for writing motion (use animate-chimp or
+  choreograph-chimp) or reviewing prose (use reviewer-chimp).
 license: MIT
 compatibility: Targets Next.js 16.4, React 19.3, Tailwind CSS 4.3 and @base-ui/react 1.9 (pinned 2026-11-24). Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.5"
+  version: "0.0.6"
   category: motion
 allowed-tools: Bash(python3:*) Bash(py:*) Bash(date:*) Bash(git diff --name-only:*) Bash(git status:*) Read Write Edit Glob Grep
 ---

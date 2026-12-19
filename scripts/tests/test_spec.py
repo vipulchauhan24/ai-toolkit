@@ -85,7 +85,7 @@ class Spec(unittest.TestCase):
         self.assertIn("SaaS web application", text)
         self.assertIn("SaaS web applications only", text)
         self.assertNotIn("type-guide", text)
-        self.assertIn('version: "1.0.0"', text)
+        self.assertRegex(text, r'version: "1\.0\.\d+"')
 
 
 if __name__ == "__main__":

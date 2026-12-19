@@ -2,18 +2,16 @@
 name: setup-chimp
 description: >-
   Checks which tools the other ai-toolkit skills need (Python, python-docx,
-  pypdf, bash, git, poppler, Node.js, npm, Playwright and Chromium) and gives install commands for the
-  user's operating system, without installing anything itself. Use when a skill
-  stops because a tool or module is missing, or the user says "python3 not
-  found", "No module named docx", "how do I install python-docx", "set up the
-  tools for these skills" or "what do I need to install". Not for installing
-  software on the user's behalf, and not for adding a project's own npm or pip
-  dependencies.
+  pypdf, bash, git, poppler, Node.js, npm, Playwright, Chromium) and gives
+  install commands for the user's system without installing anything. Use when
+  a skill stops for a missing tool, or the user says "python3 not found" or
+  "No module named docx". Not for installing software for the user or a
+  project's own dependencies.
 license: MIT
 compatibility: Linux, WSL, macOS or Windows. Runs read-only checks and needs none of the tools it checks for. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "0.0.7"
+  version: "0.0.8"
   category: setup
 allowed-tools: Read
 ---

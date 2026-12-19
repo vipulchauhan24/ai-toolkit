@@ -86,7 +86,7 @@ class TheSkill(unittest.TestCase):
     def test_it_passes_the_validator_in_strict_mode_at_version_1(self):
         done = run("python3", ROOT / "scripts" / "skill_validator.py", "--strict", SKILL)
         self.assertEqual(done.returncode, 0, done.stdout)
-        self.assertIn('version: "1.0.0"', (SKILL / "SKILL.md").read_text())
+        self.assertRegex((SKILL / "SKILL.md").read_text(), r'version: "1\.0\.\d+"')
 
     def test_nothing_of_the_old_skill_is_left(self):
         for old in ("assets/presets", "scripts/design_tokens.py", "references/design-md-spec.md", "references/flavor-guide.md", "references/section-guide.md"):

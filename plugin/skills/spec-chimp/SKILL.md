@@ -1,22 +1,18 @@
 ---
 name: spec-chimp
 description: >-
-  Writes a complete specification file for a SaaS web application from a brief,
-  notes, a ticket or a repository: goals, users and permissions, requirements
-  with acceptance criteria, every screen and the one question it answers, the
-  data and realistic values, and the technical choices. It asks every open
-  question in one batch, never guesses (unknowns become numbered open
-  questions), and proves with a check script that nothing is left unfilled. Use
-  when the user says "write a spec", "spec this out", "turn this brief into a
-  spec", "write a PRD", "write the requirements for this app" or "fill the gaps
-  in this spec". Not for reviewing a spec (use reviewer-chimp), not for the
-  screen map or the plan (use planner-chimp), and not for static sites, landing
-  pages, mobile apps, command-line tools, libraries or data pipelines.
+  Writes a complete specification for a SaaS web application from a brief,
+  notes, ticket or repository: goals, users, requirements with acceptance
+  criteria, screens and data. Asks every open question in one batch and proves
+  with a check script that nothing is left unfilled. Use when the user says
+  "write a spec", "write a PRD" or "fill the gaps in this spec". Not for
+  reviewing a spec (use reviewer-chimp), the screen map or plan (use
+  planner-chimp), or static sites, mobile apps and libraries.
 license: MIT
 compatibility: Needs Python 3.8 or newer (standard library only) to run the check script; without it the skill stops and asks the user to set it up. No network needed.
 metadata:
   author: vipulchauhan24
-  version: "1.0.0"
+  version: "1.0.1"
   category: writing
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep Skill
 ---

@@ -87,7 +87,7 @@ class Copy(unittest.TestCase):
     def test_the_skill_writes_application_copy_only(self):
         text = (SKILL / "SKILL.md").read_text()
         self.assertIn("Not for landing or marketing pages", text)
-        self.assertIn('version: "1.0.0"', text)
+        self.assertRegex(text, r'version: "1\.0\.\d+"')
         self.assertEqual(sorted(p.name for p in (SKILL / "references").iterdir()), ["app-copy-rules.md", "screen-copy-template.md", "terms-template.md"])
         self.assertEqual([p.name for p in (SKILL / "scripts").glob("*.py")], ["copy_lint.py"])
 

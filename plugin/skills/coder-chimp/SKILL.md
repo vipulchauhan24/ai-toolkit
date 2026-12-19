@@ -1,22 +1,17 @@
 ---
 name: coder-chimp
 description: >-
-  Builds one task of a plan, or one small change described in words, that is not
-  a screen: project setup, a screen's data contract with sample data for every
-  state, logic with its tests, or wiring a screen to real data. It builds one
-  task per run, stays inside the files the task names, keeps one check script,
-  follows 70 React and Next.js rules from Vercel, and is checked at
-  every finish by a gate that runs the project's checks and the screen and copy checks. Use when the
-  user says "build T-003", "build the next task", "write the data contract",
-  "add the API for this" or "wire this screen up". Not for building a screen
-  (use ui-chimp), not for planning (use planner-chimp), not for motion (use
-  animate-chimp or choreograph-chimp), not for review (use code-review), and not
-  for deploying or cloud setup.
+  Builds one task of a plan, or one small change, that is not a screen: setup,
+  a data contract with sample data, logic with tests, or wiring a screen to
+  real data. A gate checks every finish. Use when the user says "build T-003",
+  "build the next task" or "write the data contract".
+  Not for building a screen (use ui-chimp), planning (use planner-chimp),
+  motion (use animate-chimp), review (use code-review) or deploying.
 license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer; screen checks in React and Next.js projects also need Playwright with a Chromium. Without a needed tool the skill stops and asks the user to set it up. Downloading assets needs curl, unzip and network access.
 metadata:
   author: vipulchauhan24
-  version: "1.0.2"
+  version: "1.0.3"
   category: building
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:

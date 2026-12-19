@@ -1,22 +1,17 @@
 ---
 name: trimmer-chimp
 description: >-
-  Cuts filler and noise from a markdown or text file without changing its meaning:
-  hedge habits, throat-clearing intros, filler words, padded phrases, restatement
-  and ceremonial closers. Writes a trimmed copy plus a changes table; the original
-  is never touched. It has its own rules for three kinds of document: articles
-  (blogs, reports, essays), technical docs (specs, designs, PRDs, phase plans), and
-  skill or instruction files (SKILL.md and similar). Use when the user says "trim
-  this", "cut the noise", "tighten this", "remove filler", "make this crisp" or
-  "edit this down" and shares a .md or .txt file. Not for finding gaps (use
-  reviewer-chimp), not for summarising, rewriting or translating, not for code,
-  legal text or fiction, and not for PDF or Word files (convert them to .md or
-  .txt first).
+  Cuts filler from a markdown or text file without changing its meaning
+  (hedges, throat-clearing intros, padded phrases, restatement, ceremonial
+  closers). Writes a trimmed copy and a changes table and never touches the
+  original. Use when the user says "trim this", "cut the noise" or "tighten
+  this". Not for finding gaps (use reviewer-chimp), summarising, rewriting,
+  translating, code, legal text, fiction or PDF and Word files.
 license: MIT
 compatibility: Works on .md and .txt files. Requires Python 3.8 or newer (standard library only; no pip packages). Without it the skill stops and asks the user to set it up.
 metadata:
   author: vipulchauhan24
-  version: "0.0.3"
+  version: "0.0.4"
   category: editing
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(cp:*) Bash(mkdir:*) Read Edit Write Glob Grep
 ---
