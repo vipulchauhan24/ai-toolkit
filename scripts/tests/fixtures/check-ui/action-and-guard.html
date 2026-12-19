@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Row level</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  button { font: inherit; color: #1a1a1a; min-height: 34px; padding: 0 12px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  button:focus-visible, span:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  /* a toast: the text with its action in the middle of the row, and a close button at the top of the row */
+  .toast { display: flex; align-items: flex-start; gap: 12px; width: 384px; padding: 12px; background: #ffffff; border: 1px solid #d0d5dd; }
+  .toast .body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .toast .body button { align-self: flex-start; margin-top: 4px; }
+  /* a box that clips, with the 1px focus guard that a popup library puts in the corner of its portal */
+  .portal { position: relative; width: 200px; height: 80px; margin-top: 24px; overflow: hidden; background: #ffffff; }
+  .guard { position: absolute; top: 0; left: 0; width: 1px; height: 1px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Notices</h1>
+<div class="toast"><span aria-hidden="true">!</span><div class="body"><strong>Could not save</strong><span>Check your connection and try again.</span><button type="button">Retry</button></div><button type="button">Dismiss</button></div>
+<div class="portal"><span class="guard" tabindex="0" data-base-ui-focus-guard></span><p style="margin:12px">A box that clips.</p></div>
+</main>
+</body>
+</html>

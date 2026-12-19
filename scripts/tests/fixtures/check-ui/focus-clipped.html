@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus clipped</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  button, input { font: inherit; color: #1a1a1a; }
+  button { min-height: 34px; padding: 0 12px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  input { height: 34px; width: 100%; padding: 0 10px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .box { width: 320px; margin-bottom: 24px; overflow-y: auto; background: #ffffff; }
+  .room { padding: 4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Invite</h1>
+<div class="box"><input aria-label="Flush field" placeholder="Email addresses"></div>
+<div class="box room"><input aria-label="Padded field" placeholder="Email addresses"></div>
+</main>
+</body>
+</html>
