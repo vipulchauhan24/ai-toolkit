@@ -33,6 +33,10 @@
     landmarks     no main, more than one main, no h1, no lang on <html>
     tiny-text     text under 11px (FAIL from three blocks)
     console       an error in the console or an uncaught error while the page loaded
+    popup-covered an open menu or list with something else on top of it: the popup and what covers it
+    focus-clipped a focus ring cut off by a box that clips (overflow other than visible): the control, the sides and the box
+    row-alignment WARN: controls in one row whose middles differ by more than 2px, or a tick box, radio or switch more than 1px
+                  off the middle of the first line of its label
   In screen mode also (levels and thresholds are in quality-bar.md and lib/judge.mjs):
     the 23 app checks   sidebar-phone, heavy-shadow, glass, icon-chips, numeric-align, rainbow-chart, placeholder-data,
                         tiny-text, ragged-row, panel-void, app-title-size, kpi-size, size-count and the rest
@@ -79,6 +83,9 @@ const HOW = {
   landmarks: 'Wrap the page content in one <main>, give the page one <h1>, and set lang on <html>.',
   'tiny-text': 'Nothing under 11px: use text-micro (11px) or larger.',
   console: 'Fix the error shown; a hydration error means the server and the browser drew different markup.',
+  'popup-covered': 'A menu or a list must be on a layer above whatever opened it, a dialog included: use the kit part, and keep the layers of tokens/layers.css in order (popover over dialog and sheet, under the toast).',
+  'focus-clipped': 'Give the ring room: a box that scrolls or clips (overflow other than visible) cuts off a ring drawn outside a control that touches its edge. Pad the box by the ring (4px) and pull it back with the same negative margin.',
+  'row-alignment': 'Align the boxes, not the labels: put the controls of a row on one line (items-end when a field has a label above it) and start a tick box, radio or switch level with the first line of its label.',
 };
 
 Object.assign(HOW, HOW_APP, HOW_KIT, HOW_SCREENS);
@@ -354,6 +361,75 @@ export function checkInPage(config) {
   if (tiny.length >= 3) add('FAIL', 'tiny-text', describe(tiny[0].el), `${tiny.length} text blocks are under 11px (${tiny.slice(0, 3).map(t => `"${clean(t.n.nodeValue).slice(0, 16)}" ${Math.round(parseFloat(t.cs.fontSize))}px`).join(', ')})`);
   else for (const t of tiny) add('WARN', 'tiny-text', describe(t.el), `text is ${Math.round(parseFloat(t.cs.fontSize))}px, nothing goes under 11px`);
 
+  // 8. a menu or a list that is open with something else on top of it. A dialog is not asked: a menu or list may sit over it.
+  const transient = '[role="listbox"], [role="menu"], [role="tooltip"]';
+  for (const popup of document.querySelectorAll('[role="listbox"], [role="menu"]')) {
+    if (!visible(popup) || popup.closest('[aria-hidden="true"]')) continue;
+    const r = popup.getBoundingClientRect();
+    const x0 = Math.max(r.left, 0), x1 = Math.min(r.right, innerWidth), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, innerHeight);
+    if (x1 - x0 < 24 || y1 - y0 < 24) continue;
+    for (const [a, b] of [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) {
+      const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * b;
+      const top = document.elementFromPoint(x, y);
+      // under another menu, list or tooltip is how a submenu or a tip is drawn
+      if (!top || popup.contains(top) || top.contains(popup) || top.closest(transient)) continue;
+      add('FAIL', 'popup-covered', describe(popup), `is under ${describe(top)} at ${Math.round(x)},${Math.round(y)}`);
+      break;
+    }
+  }
+
+  // 9. controls that share a row, and a tick box, radio or switch beside its label
+  const FIELD = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea, [role="combobox"]';
+  const CONTROL = `button, ${FIELD}`;
+  // A control that is a child of the row is compared. So is the field inside a child that holds nothing else to press: a labelled
+  // field is a box with the label above the field. A button inside a block of text (the action of a toast) is placed on purpose.
+  const controlOf = child => {
+    if (child.matches(CONTROL)) return child;
+    const inside = [...child.querySelectorAll(CONTROL)].filter(c => visible(c) && !srOnly(c));
+    return inside.length === 1 && inside[0].matches(FIELD) ? inside[0] : null;
+  };
+  for (const row of document.body.querySelectorAll('*')) {
+    const rcs = getComputedStyle(row);
+    if (!rcs.display.includes('flex') || !rcs.flexDirection.startsWith('row') || !visible(row, rcs)) continue;
+    const kids = [...row.children].filter(c => visible(c) && getComputedStyle(c).position !== 'absolute' && getComputedStyle(c).position !== 'fixed');
+    if (kids.length < 2) continue;
+    const lines = [];
+    for (const kid of kids) {
+      const kr = kid.getBoundingClientRect();
+      const line = lines.find(l => Math.min(l.bottom, kr.bottom) - Math.max(l.top, kr.top) >= 0.5 * Math.min(l.bottom - l.top, kr.height));
+      if (line) line.kids.push(kid);
+      else lines.push({ top: kr.top, bottom: kr.bottom, kids: [kid] });
+    }
+    for (const line of lines) {
+      const found = line.kids.map(controlOf).filter(Boolean).map(c => ({ el: c, r: c.getBoundingClientRect() }));
+      if (found.length < 2) continue;
+      const heights = found.map(f => f.r.height);
+      if (Math.max(...heights) - Math.min(...heights) > 8) continue; // a tall text area beside a button is not meant to be level
+      const mids = found.map(f => f.r.top + f.r.height / 2);
+      const spread = Math.max(...mids) - Math.min(...mids);
+      if (spread > 2) {
+        const low = found[mids.indexOf(Math.max(...mids))], high = found[mids.indexOf(Math.min(...mids))];
+        add('WARN', 'row-alignment', describe(high.el), `sits ${Math.round(spread)}px above the middle of ${describe(low.el)} in the same row`);
+      }
+    }
+  }
+  for (const box of document.body.querySelectorAll('input[type="checkbox"], input[type="radio"], [role="checkbox"], [role="radio"], [role="switch"]')) {
+    if (!visible(box) || srOnly(box)) continue;
+    const label = box.closest('label') || (box.id ? document.querySelector(`label[for="${CSS.escape(box.id)}"]`) : null);
+    if (!label) continue;
+    const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    let text = walker.nextNode();
+    while (text && (!text.nodeValue.trim() || box.contains(text))) text = walker.nextNode();
+    if (!text) continue;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const line = range.getClientRects()[0];
+    if (!line) continue;
+    const b = box.getBoundingClientRect();
+    const diff = b.top + b.height / 2 - (line.top + line.height / 2);
+    if (Math.abs(diff) > 1) add('WARN', 'row-alignment', describe(box), `sits ${Math.round(Math.abs(diff) * 10) / 10}px ${diff > 0 ? 'below' : 'above'} the middle of the first line of its label`);
+  }
+
   return faults;
 }
 
@@ -409,6 +485,43 @@ export function focusInPage() {
     if (a.outlined && (!b.outlined || a.outlineColor !== b.outlineColor || a.outlineWidth !== b.outlineWidth)) ring = { kind: 'outline', colour: a.outlineColor, node, inset: a.inset };
     else if (a.shadow !== b.shadow && a.shadow !== 'none' && /\d/.test(a.shadow)) ring = { kind: 'shadow', colour: (a.shadow.match(/rgba?\([^)]+\)|color\([^)]+\)|oklab\([^)]+\)|oklch\([^)]+\)/) || [])[0], node };
   });
+  // the ring is drawn outside the control, so a box around it that clips (overflow other than visible) can cut it off when the
+  // control touches that box's edge. The page and the body are not asked: a control at the window's edge is the page's own margin.
+  let cut = null;
+  if (ring && ring.kind === 'outline' && !ring.inset) {
+    const rcs = getComputedStyle(ring.node);
+    const reach = Math.max(0, (parseFloat(rcs.outlineOffset) || 0) + (parseFloat(rcs.outlineWidth) || 0));
+    const nb = ring.node.getBoundingClientRect();
+    // a focus guard (a 1px span that a popup library puts at the ends of its portal) is not drawn
+    if (reach > 0 && nb.width >= 4 && nb.height >= 4 && !ring.node.hasAttribute('data-base-ui-focus-guard')) {
+      for (let p = ring.node.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const pcs = getComputedStyle(p);
+        const clipX = pcs.overflowX !== 'visible';
+        const clipY = pcs.overflowY !== 'visible';
+        if (!clipX && !clipY) continue;
+        const pb = p.getBoundingClientRect();
+        const left = pb.left + (parseFloat(pcs.borderLeftWidth) || 0);
+        const right = pb.right - (parseFloat(pcs.borderRightWidth) || 0);
+        const top = pb.top + (parseFloat(pcs.borderTopWidth) || 0);
+        const bottom = pb.bottom - (parseFloat(pcs.borderBottomWidth) || 0);
+        // judged where the control sits in the box's own content, not where a scroll has put it: a control scrolled to the edge of the
+        // box shows a cut ring for a moment, a control with no room for its ring in the content never shows it whole
+        if (nb.right < left || nb.left > right || nb.bottom < top || nb.top > bottom) continue; // not in view
+        const x = nb.left - left + p.scrollLeft;
+        const y = nb.top - top + p.scrollTop;
+        const sides = [];
+        if (clipX && x - reach < -0.5) sides.push('left');
+        if (clipX && x + nb.width + reach > p.scrollWidth + 0.5) sides.push('right');
+        if (clipY && y - reach < -0.5) sides.push('top');
+        if (clipY && y + nb.height + reach > p.scrollHeight + 0.5) sides.push('bottom');
+        if (sides.length) {
+          const cls = typeof p.className === 'string' ? p.className.split(/\s+/).filter(c => c && !/[:\[\]()\/]/.test(c)).slice(0, 2).join('.') : '';
+          cut = { sides, by: p.getAttribute('data-kit') || p.tagName.toLowerCase() + (cls ? `.${cls}` : '') };
+          break;
+        }
+      }
+    }
+  }
   let r = el.getBoundingClientRect();
   // a sticky ancestor that is stuck pins its content away from where the page lays it out: order it by the laid-out place
   for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
@@ -449,6 +562,7 @@ export function focusInPage() {
     inPopup: !!el.closest('[role="listbox"], [role="menu"], [role="dialog"], [role="alertdialog"], [role="tooltip"]'),
     // a canvas, a map or a board: the stops inside it have no top-to-bottom order, and it says so with data-tab-order="free"
     free: !!el.closest('[data-tab-order="free"]'),
+    cut,
     ring: ring ? { kind: ring.kind, colour: ring.colour, contrast: ring.colour ? ratio({ ...rgba(ring.colour), a: 1 }, ground(ring.inset ? ring.node : ring.node.parentElement || ring.node)) : null } : null,
   };
 }
@@ -486,6 +600,7 @@ async function keyboardPass(page, add) {
     if (!stop.visible) continue;
     if (!stop.ring) add('FAIL', 'focus-ring', stop.where, 'shows nothing when it takes the keyboard focus');
     else if (stop.ring.contrast !== null && stop.ring.contrast < 3) add('WARN', 'focus-contrast', stop.where, `has a focus ring at ${stop.ring.contrast}:1, needs 3:1`);
+    if (stop.cut) add('FAIL', 'focus-clipped', stop.where, `has its focus ring cut off (${stop.cut.sides.join(', ')}) by ${stop.cut.by}`);
     // a popup is drawn at the end of the page but opens beside its trigger, so the order into it is not the page's order
     const sideBySide = previous && previous.column && stop.column && (stop.column.left >= previous.column.right - 1 || stop.column.right <= previous.column.left + 1);
     if (previous && !sideBySide && !stop.inPopup && !previous.inPopup && !stop.free && !previous.free && stop.top < previous.top - 24) jumps.push([stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`]);

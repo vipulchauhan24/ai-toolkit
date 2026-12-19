@@ -169,6 +169,41 @@ class Planted(CheckUi):
         self.assertEqual(len(found), 3, "two column changes and one jump inside the canvas")
         self.assertTrue(all(f["level"] == "WARN" for f in found))
 
+    def test_a_list_that_is_open_under_a_dialog_is_covered(self):
+        code, _ = self.found("popup-covered", widths="1440")
+        (fault,) = self.faults("popup-covered", "popup-covered", widths="1440")
+        self.assertEqual(fault["level"], "FAIL")
+        self.assertIn("Role", fault["where"])
+        self.assertIn("Invite members", fault["what"], "it names what is on top")
+        self.assertEqual(code, 1)
+
+    def test_the_same_list_on_a_layer_above_the_dialog_is_not_covered(self):
+        self.assertEqual(self.faults("popup-on-top", "popup-covered", widths="1440"), [])
+
+    def test_a_ring_cut_off_by_a_box_that_clips_is_named_with_the_box_and_the_sides(self):
+        (fault,) = self.faults("focus-clipped", "focus-clipped", widths="1440")
+        self.assertEqual(fault["level"], "FAIL")
+        self.assertIn("Flush field", fault["where"], "the field with room for its ring is not named")
+        for side in ("left", "right", "top", "bottom"):
+            self.assertIn(side, fault["what"])
+        self.assertIn("div.box", fault["what"])
+
+    def test_a_row_centred_on_a_field_with_its_label_above_it_is_not_level(self):
+        (fault,) = self.faults("row-centred", "row-alignment", widths="1440")
+        self.assertEqual(fault["level"], "WARN")
+        self.assertIn("Search invoices", fault["what"] + fault["where"])
+        self.assertEqual(self.faults("row-level", "row-alignment", widths="1440"), [], "the same row on the foot of the boxes is level")
+
+    def test_a_tick_box_and_a_switch_below_the_first_line_of_their_label_are_named(self):
+        found = self.faults("tick-low", "row-alignment", widths="1440")
+        self.assertEqual(len(found), 2)
+        self.assertTrue(all("below the middle of the first line" in f["what"] for f in found))
+        self.assertEqual(self.faults("tick-level", "row-alignment", widths="1440"), [])
+
+    def test_an_action_inside_a_block_of_text_is_not_compared_with_a_close_button_and_a_focus_guard_is_not_clipped(self):
+        for check in ("row-alignment", "focus-clipped"):
+            self.assertEqual(self.faults("action-and-guard", check, widths="1440"), [], check)
+
     def test_a_stuck_sticky_bar_is_a_layer_over_the_rows_not_a_collision(self):
         code, result = self.found("sticky-bar", widths="1440,390", themes="light")
         self.assertEqual((code, result["faults"]), (0, []))

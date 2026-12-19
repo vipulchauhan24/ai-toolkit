@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tick level</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  button, input { font: inherit; color: #1a1a1a; }
+  button { min-height: 34px; padding: 0 12px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  input { height: 34px; width: 100%; padding: 0 10px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  label { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; line-height: 20px; }
+  .box { flex: none; width: 20px; height: 20px; min-height: 20px; margin-top: 0px; padding: 0; border-radius: 4px; }
+  .switch { flex: none; width: 36px; height: 20px; min-height: 20px; margin-top: 0px; padding: 0; border-radius: 10px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Verify</h1>
+<label><button type="button" role="checkbox" aria-checked="false" class="box"></button><span>Trust this browser for 30 days</span></label>
+<label><span>Email me about new sign-ins</span><button type="button" role="switch" aria-checked="false" class="switch"></button></label>
+</main>
+</body>
+</html>

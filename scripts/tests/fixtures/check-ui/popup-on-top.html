@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popup on top</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  button, input { font: inherit; color: #1a1a1a; }
+  button { min-height: 34px; padding: 0 12px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  input { height: 34px; width: 100%; padding: 0 10px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; }
+  button:focus-visible, input:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  .backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.5); }
+  .dialog { position: fixed; z-index: 50; top: 80px; left: 50%; width: 420px; height: 300px; margin-left: -210px; padding: 24px; background: #ffffff; border-radius: 12px; }
+  .list { position: fixed; z-index: 60; top: 300px; left: 50%; width: 400px; height: 120px; margin-left: -200px; padding: 4px; background: #ffffff; border: 1px solid #d0d5dd; border-radius: 8px; }
+  .list div { height: 32px; padding: 6px 8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Members</h1>
+<button type="button">Invite members</button>
+</main>
+<div class="backdrop"></div>
+<div class="dialog" role="dialog" aria-label="Invite members"><h2 style="margin:0 0 12px;font-size:16px">Invite members</h2><label for="r">Role</label><br><input id="r" value="Member"></div>
+<div class="list" role="listbox" aria-label="Role"><div role="option">Admin</div><div role="option" aria-selected="true">Member</div><div role="option">Viewer</div></div>
+</body>
+</html>

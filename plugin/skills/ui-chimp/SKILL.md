@@ -12,7 +12,7 @@ license: MIT
 compatibility: Needs Node.js 22 or newer, Python 3.8 or newer, bash, and Playwright with a Chromium for the browser checks; without one of them the skill stops and asks the user to set it up. Works in React and Next.js projects, or an empty folder it creates one in.
 metadata:
   author: vipulchauhan24
-  version: "1.0.5"
+  version: "1.0.6"
   category: development
 allowed-tools: Bash(node:*) Bash(python3:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep
 hooks:
