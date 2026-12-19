@@ -4,6 +4,7 @@
 # Stops at the first check that fails. Prints output only for that check.
 
 cd "${1:-.}" || exit 1
+TIER="${CHECKS_TIER:-full}"
 
 check() {
   local name="$1" output
@@ -18,6 +19,12 @@ check() {
 
 check "Type check" npm run --silent typecheck
 check "Unit tests" npm run --silent test
+
+if [ "$TIER" = "fast" ]; then
+  echo "Fast checks passed (the build was not run)."
+  exit 0
+fi
+
 check "Build"      npm run --silent build
 
 echo "All checks passed."

@@ -474,6 +474,29 @@ class WaiversInTheGate(CheckUi):
         self.assertEqual(out["waived"], [])
 
 
+class NoScreens(unittest.TestCase):
+    """--gate --no-screens (the gate's fast tier): the project's files and the screen list, and no screen in a browser."""
+
+    @classmethod
+    def setUpClass(cls):
+        if shutil.which("node") is None:
+            raise unittest.SkipTest("node is missing: set it up first (setup-chimp lists what the skills need)")
+
+    def test_no_screen_is_started_or_checked(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / ".agent").mkdir()
+            # a start script that would fail the run if anything started it
+            (project / "package.json").write_text(json.dumps({"name": "fake", "private": True, "scripts": {"start": "exit 1"}}))
+            (project / ".agent" / "screens.json").write_text(json.dumps({"screens": [{"name": "notes", "route": "/", "states": ["filled"]}]}))
+            (project / "components" / "kit").mkdir(parents=True)
+            done = subprocess.run(["node", str(CHECK), "--gate", "--no-screens", "--json", "--project", str(project)], capture_output=True, text=True, timeout=60)
+        out = json.loads(done.stdout)
+        self.assertIn("screens were not checked", out["checked"])
+        self.assertEqual([f for f in out["faults"] if f["check"] in ("app-start", "route")], [])
+
+
 class Usage(unittest.TestCase):
     def test_text_output_ends_with_a_summary_and_a_verdict(self):
         done = run("low-contrast", "--widths", "1440", "--themes", "light")

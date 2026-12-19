@@ -16,7 +16,7 @@ The check from the plan, word for word.
 
 Run in: the project folder, or the worktree in branch mode. "None" in auto mode when nothing is left for you.
 
-1. `bash .agent/checks.sh`: ends with "All checks passed."
+1. `bash .agent/checks.sh`: ends with "All checks passed." (`CHECKS_TIER=fast` ends with "Fast checks passed", which leaves out the build)
 
 ## Result
 

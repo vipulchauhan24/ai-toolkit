@@ -183,7 +183,7 @@ milestone. The benchmark runs and ratings that the plan asks for go in
 
 | Part | Where | What it does |
 |---|---|---|
-| The gate | `shared/gate/gate.mjs` | `arm` starts a build and copies the gate into the project's `.agent/gate/`; `stop` answers Claude Code's Stop hook; `run`, `reset`, `close`, `status` are for the person or the orchestrator |
+| The gate | `shared/gate/gate.mjs` | `arm` starts a build and copies the gate into the project's `.agent/gate/`; `stop` answers Claude Code's Stop hook; `run`, `reset`, `close`, `status` are for the person or the orchestrator. Two tiers: full (the default) runs every check; fast (`reset --tier fast`, or `run --fast`) leaves out the build, the end-to-end tests and the screens, for a task in the middle of a phase. `checks.sh` reads `CHECKS_TIER`; the tier is in `result.json` and a fast run is never quoted as a full one |
 | Stacks | `shared/gate/stacks.mjs` | Reads `package.json`: Next.js, React, Node.js, or not covered |
 | The measure | `shared/kit/scripts/measure.mjs` | Takes 45 measures from a screen in a real browser and sets them beside `quality-bar.json` |
 | The ranges | `shared/kit/quality-bar.json`, `quality-bar.md` | The JSON holds only the bands a script reads, each with a short source tag; the markdown holds the study's spread, the reasons and the app checks' thresholds |

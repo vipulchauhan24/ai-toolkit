@@ -11,7 +11,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer, git for parallel branches, and Playwright with a Chromium for the screens; without a needed tool it stops and asks the user to set it up. Works best with the ai-toolkit plugin installed, which provides the other skills and runner-chimp.
 metadata:
   author: vipulchauhan24
-  version: "1.0.2"
+  version: "1.0.3"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:
@@ -95,7 +95,10 @@ node scripts/gate.mjs arm
 ```
 
 It checks every finish: the project's checks, each screen that changed, and the copy. It blocks three times, then lists what is
-open. Start each task with a fresh budget: `node scripts/gate.mjs reset`.
+open. Start each task with a fresh budget and its tier. A contract or logic task that is not the last of its phase takes the
+fast tier, which leaves out the build, the end-to-end tests and the screens: `node scripts/gate.mjs reset --tier fast`. Every
+other task takes the full tier: setup, screen, wire-up and the last task of a phase, with `node scripts/gate.mjs reset`. A fast
+pass is never the pass of a phase.
 
 For each task in plan order, its Type names the skill:
 

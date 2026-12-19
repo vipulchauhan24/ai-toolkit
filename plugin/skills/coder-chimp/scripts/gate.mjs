@@ -9,10 +9,12 @@
         armed it only updates mode and rounds, unless --new.
     node gate.mjs stop
         the Stop hook: reads Claude Code's JSON message on stdin, answers on stdout (see "The hook").
-    node gate.mjs run   [--folder <dir>]
+    node gate.mjs run   [--fast | --full] [--folder <dir>]
         the same checks by hand: prints the faults, counts no round, blocks nothing. Last line is one of
-        GATE: PASS | FAIL <n> | OPEN <n> | NOT-COVERED | ERROR | OFF
-    node gate.mjs reset [--folder <dir>]    a fresh round budget; the orchestrator calls it at the start of a task
+        GATE: PASS | FAIL <n> | OPEN <n> | NOT-COVERED | ERROR | OFF   (a fast run says so after it)
+    node gate.mjs reset [--tier fast|full] [--folder <dir>]
+        a fresh round budget, and the tier the hook and a plain `run` use from now on: the orchestrator calls it at the start
+        of a task. Without --tier the tier is full.
     node gate.mjs close --words "<what the user said>" [--folder <dir>]
         only when the user says to ship the build as it is: closes it with their words; every later stop is
         allowed. Refuses an empty --words.
@@ -52,6 +54,13 @@
     copy      React and Next.js only: copy_lint.py on the files in .agent/copy/.
     records   task records in .agent/build/<plan>/T-nnn.md and screen reports in .agent/screens/ written since the last pass: one that says "checks passed"
               while this run failed, or quotes a gate run that does not say what it claims, is a fault.
+
+  Tiers: a full run is every check above. A fast run leaves out what takes minutes: in the project stage the build and the
+  end-to-end tests (checks.sh is run with CHECKS_TIER=fast; without checks.sh the `build` script is skipped), and in the ui
+  stage every screen in the browser (the project's files are still checked). It is for a task in the middle of a phase that is
+  no screen and no wire-up; the last task of a phase, a screen, a wire-up and the release use the full tier. The tier is in
+  result.json and in each entry of the history. A fast run is never quoted as a full one: a record that says "all checks
+  passed" and quotes a fast run is a fault. With no tier set, the hook runs the full tier.
 
   Rounds: each blocked stop is one round. After --rounds blocks (default 3) the next stop is allowed, the faults
   still open go in the message and in result.json, and the gate keeps allowing until a run passes or "reset".
@@ -146,10 +155,10 @@ async function readStdin(ms = 2000) {
 }
 
 // ------------------------------------------------------------------------------------------ run a command
-function run(command, args, { cwd, timeoutMs }) {
+function run(command, args, { cwd, timeoutMs, env: extra = {} }) {
   return new Promise(resolve => {
     const started = Date.now();
-    const env = { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0' };
+    const env = { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0', ...extra };
     let child;
     try {
       child = spawn(command, args, { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -250,7 +259,7 @@ function parseFaults(name, raw) {
 }
 
 // -------------------------------------------------------------------------------------------- the stages
-async function projectStage(dir, stack, deadline) {
+async function projectStage(dir, stack, deadline, tier = 'full') {
   const script = path.join(dir, '.agent', 'checks.sh');
   const stage = { name: 'project', status: 'pass', seconds: 0, command: null, exit: 0, faults: [] };
   const fail = (name, result) => {
@@ -260,8 +269,13 @@ async function projectStage(dir, stack, deadline) {
   };
   if (fs.existsSync(script)) {
     stage.command = 'bash .agent/checks.sh';
-    const r = await run('bash', [script], { cwd: dir, timeoutMs: deadline - Date.now() });
+    const r = await run('bash', [script], { cwd: dir, timeoutMs: deadline - Date.now(), env: { CHECKS_TIER: tier } });
     stage.seconds = r.seconds;
+    // a checks.sh from before the tiers ignores CHECKS_TIER and runs everything: say so, so the fast tier is not taken for faster
+    if (tier === 'fast' && !/CHECKS_TIER/.test(fs.readFileSync(script, 'utf8'))) {
+      stage.untiered = true;
+      stage.note = 'checks.sh does not read CHECKS_TIER, so the fast tier ran all of it; add the fast and full split of the coder-chimp template to save the time';
+    }
     if (r.error || r.timedOut) return { ...stage, status: 'error', exit: r.code, note: r.timedOut ? 'the check script ran out of time' : r.error };
     if (r.code !== 0) {
       const name = (stripAnsi(r.output).match(/^FAILED:\s*(.+)$/m) || [null, 'checks'])[1].trim();
@@ -271,12 +285,14 @@ async function projectStage(dir, stack, deadline) {
     }
     return stage;
   }
-  if (!stack.scripts.length) {
-    return { ...stage, status: 'unavailable', note: 'no .agent/checks.sh and no typecheck, lint, test or build script in package.json: nothing to run' };
+  // the fast tier leaves the build out
+  const scripts = tier === 'fast' ? stack.scripts.filter(s => s !== 'build') : stack.scripts;
+  if (!scripts.length) {
+    return { ...stage, status: 'unavailable', note: `no .agent/checks.sh and no typecheck, lint, test${tier === 'fast' ? '' : ' or build'} script in package.json: nothing to run` };
   }
   const pm = stack.packageManager || 'npm';
-  stage.command = stack.scripts.map(s => `${pm} run ${s}`).join(' && ');
-  for (const name of stack.scripts) {
+  stage.command = scripts.map(s => `${pm} run ${s}`).join(' && ');
+  for (const name of scripts) {
     const r = await run(pm, ['run', name], { cwd: dir, timeoutMs: deadline - Date.now() });
     stage.seconds += r.seconds;
     if (r.error || r.timedOut) return { ...stage, status: 'error', exit: r.code, note: r.timedOut ? `${name} ran out of time` : r.error };
@@ -365,6 +381,8 @@ function recordFaults(dir, build, current) {
       if (!known || known.status !== r.quote.status) {
         const said = known ? `that run's result was ${known.status}` : 'the gate has no such run';
         faults.push(makeFault('record', r.file, `Record ${r.id} quotes "Gate: ${r.quote.status.toUpperCase()} ${r.quote.runId}", but that does not match the gate's result: ${said}.`, HOW.record));
+      } else if (known.tier === 'fast' && /all checks passed/i.test(r.result)) {
+        faults.push(makeFault('record', r.file, `Record ${r.id} says all checks passed, but the run it quotes (${r.quote.runId}) was the fast tier: the build, the end-to-end tests and the screens were not checked.`, HOW.record));
       }
     }
   }
@@ -372,15 +390,15 @@ function recordFaults(dir, build, current) {
 }
 
 // -------------------------------------------------------------------------------------------- one run
-async function evaluate(dir, build, stack) {
+async function evaluate(dir, build, stack, tier = 'full') {
   const deadline = Date.now() + BUDGET_MS;
   const runId = newRunId();
-  const stages = [await projectStage(dir, stack, deadline)];
+  const stages = [await projectStage(dir, stack, deadline, tier)];
   if (stack.ui) {
     const projectFailed = stages[0].status === 'fail';
     stages.push(projectFailed
       ? { name: 'ui', status: 'skipped', seconds: 0, faults: [], note: 'skipped: the project checks failed' }
-      : await externalStage('ui', dir, 'check_ui.mjs', 'node', ['--gate', '--changed', '--json', '--project', dir], deadline));
+      : await externalStage('ui', dir, 'check_ui.mjs', 'node', tier === 'fast' ? ['--gate', '--no-screens', '--json', '--project', dir] : ['--gate', '--changed', '--json', '--project', dir], deadline));
     stages.push(await externalStage('copy', dir, 'copy_lint.py', 'python3', ['--json', '--project', dir], deadline));
   }
   const broke = stages.some(s => s.status === 'error');
@@ -394,6 +412,7 @@ async function evaluate(dir, build, stack) {
     at: iso(),
     head: gitHead(dir),
     mode: build.mode,
+    tier,
     stack: stack.stack,
     stages: stages.map(({ faults: _f, ...rest }) => rest),
     faults,
@@ -418,7 +437,7 @@ function describe(faults) {
 }
 
 function notes(result) {
-  return result.stages.filter(s => ['unavailable', 'error', 'skipped'].includes(s.status) && s.note).map(s => `Stage ${s.name}: ${s.note}.`);
+  return result.stages.filter(s => (['unavailable', 'error', 'skipped'].includes(s.status) || s.untiered) && s.note).map(s => `Stage ${s.name}: ${s.note}.`);
 }
 
 // ------------------------------------------------------------------------------------------ the answer
@@ -438,7 +457,8 @@ function settle(dir, build, result, { count }) {
     build.open = null;
     build.lastPassAt = result.at;
     const warns = result.faults.length;
-    message = [warns ? `Build gate: pass, with ${warns} warning${warns === 1 ? '' : 's'}.\n${describe(result.faults)}` : '', ...notes(result)].filter(Boolean).join('\n');
+    const fastNote = result.tier === 'fast' ? 'Build gate (fast tier): the build, the end-to-end tests and the screens were not checked; the full tier runs at the end of the phase.' : '';
+    message = [warns ? `Build gate: pass, with ${warns} warning${warns === 1 ? '' : 's'}.\n${describe(result.faults)}` : '', fastNote, ...notes(result)].filter(Boolean).join('\n');
   } else if (build.mode === 'manual') {
     result.status = 'fail';
     message = `Build gate (manual mode, nothing blocked): ${failCount} fault${failCount === 1 ? '' : 's'}.\n${describe(result.faults)}`;
@@ -455,7 +475,7 @@ function settle(dir, build, result, { count }) {
   result.roundsMax = build.roundsMax;
   result.decision = decision;
   result.reason = message;
-  build.history = [...(build.history || []), { runId: result.runId, at: result.at, status: result.status, decision }].slice(-KEEP_HISTORY);
+  build.history = [...(build.history || []), { runId: result.runId, at: result.at, status: result.status, decision, tier: result.tier }].slice(-KEEP_HISTORY);
   build.updatedAt = result.at;
   writeJson(files(dir).build, build);
   writeJson(files(dir).result, result);
@@ -501,7 +521,7 @@ async function stop() {
       recordNotCovered(dir, build, stack, text);
       return bail(text);
     }
-    const result = await evaluate(dir, build, stack);
+    const result = await evaluate(dir, build, stack, build.tier === 'fast' ? 'fast' : 'full');
     const { decision, message } = settle(dir, build, result, { count: true });
     if (decision === 'block') {
       allowed = true;
@@ -531,16 +551,22 @@ async function runByHand(flags) {
     console.log(`GATE: NOT-COVERED (${stack.reason})`);
     return 0;
   }
-  const result = await evaluate(dir, build, stack);
+  if (flags.fast && flags.full) {
+    console.error('gate: run takes --fast or --full, not both');
+    return 2;
+  }
+  const tier = flags.full ? 'full' : flags.fast ? 'fast' : build.tier === 'fast' ? 'fast' : 'full';
+  const result = await evaluate(dir, build, stack, tier);
   settle(dir, build, result, { count: false });
   const fails = result.faults.filter(f => f.level === 'FAIL');
+  const said = tier === 'fast' ? ' (fast tier: the build, the end-to-end tests and the screens were not checked)' : '';
   if (result.faults.length) console.log(describe(result.faults));
   notes(result).forEach(n => console.log(n));
-  console.log(`run ${result.runId}`);
+  console.log(`run ${result.runId}${tier === 'fast' ? ' (fast)' : ''}`);
   if (result.status === 'error') return (console.log('GATE: ERROR (a check could not run)'), 2);
-  if (result.status === 'open') return (console.log(`GATE: OPEN ${fails.length} (rounds used up)`), 1);
-  if (fails.length) return (console.log(`GATE: FAIL ${fails.length}`), 1);
-  console.log('GATE: PASS');
+  if (result.status === 'open') return (console.log(`GATE: OPEN ${fails.length} (rounds used up)${tier === 'fast' ? ', fast tier' : ''}`), 1);
+  if (fails.length) return (console.log(`GATE: FAIL ${fails.length}${tier === 'fast' ? ' (fast tier)' : ''}`), 1);
+  console.log(`GATE: PASS${said}`);
   return 0;
 }
 
@@ -591,11 +617,18 @@ function withBuild(flags, action) {
 }
 
 function reset(flags) {
+  const tier = flags.tier === undefined ? 'full' : flags.tier;
+  if (!['fast', 'full'].includes(tier)) {
+    console.error('gate: --tier is fast or full');
+    return 2;
+  }
   return withBuild(flags, (dir, build) => {
     build.roundsUsed = 0;
     build.open = null;
+    if (tier === 'fast') build.tier = 'fast';
+    else delete build.tier;
     writeJson(files(dir).build, build);
-    console.log(`GATE: RESET (${build.roundsMax} rounds)`);
+    console.log(`GATE: RESET (${build.roundsMax} rounds, ${tier} tier)`);
     return 0;
   });
 }
@@ -643,6 +676,6 @@ if (command === 'stop') {
 } else if (table[command]) {
   process.exit(await table[command](flags));
 } else {
-  console.error('usage: gate.mjs arm | stop | run | reset | close --words "<text>" | status   (see the header of this file)');
+  console.error('usage: gate.mjs arm | stop | run [--fast|--full] | reset [--tier fast|full] | close --words "<text>" | status   (see the header of this file)');
   process.exit(2);
 }

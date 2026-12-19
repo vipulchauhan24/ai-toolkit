@@ -21,6 +21,7 @@
   screen listed in .agent/screens.json, in its states, on the built app, which it starts with the project's own start script and
   stops again. Two widths in light and dark; --full takes five. --only <name> takes one screen; --shots saves its screenshots.
   --changed, which the finish gate passes, leaves out a screen that passed and that no file since could have changed.
+  --no-screens (the gate's fast tier) checks the project's files and the screen list only, and no screen in a browser.
 
   What it checks, and what each FAIL names:
     overflow      a block wider than the screen, or a page that scrolls sideways: the block and its width
@@ -666,6 +667,10 @@ async function gate(project, flags) {
   if (typeof flags.only === 'string') {
     wanted = wanted.filter(s => s.name === flags.only);
     if (!wanted.length) all.push({ level: 'FAIL', check: 'screens-file', where: '.agent/screens.json', what: `has no screen called "${flags.only}"` });
+  }
+  if (flags['no-screens']) {
+    wanted = [];
+    checked = 'the project\'s files (the screens were not checked)';
   }
   // --changed: leave out a screen that passed and that nothing since could have changed
   const prints = flags.changed && wanted.length ? fingerprints(project, screens) : null;

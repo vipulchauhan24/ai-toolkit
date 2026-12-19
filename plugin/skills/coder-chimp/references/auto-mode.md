@@ -22,6 +22,11 @@ stop as `blocked` and give the command. A denied call also means `blocked`.
 3. `node scripts/gate.mjs run`. The last line is `GATE: PASS`, `FAIL <n>`, `OPEN <n>`, `NOT-COVERED` or `ERROR`.
 4. On `FAIL`, fix the causes and run it again, at most twice. Still failing: Status `failed`, no commit, report the faults.
 
+The gate has two tiers. The orchestrator sets the fast tier for a task in the middle of a phase (it leaves out the build, the
+end-to-end tests and the screens), and then `gate.mjs run` is fast and its last line says so. With no tier set, it is full. Quote
+the line as printed. Run `node scripts/gate.mjs run --full` when the task is the last of its phase, or the plan asks for the
+build or the end-to-end tests.
+
 Never get a pass by skipping, deleting or loosening a test, rule, check line or Done when.
 
 ## Status and commit

@@ -125,6 +125,130 @@ class GateCase(unittest.TestCase):
     RECORD = "# T-001: Add the total\n\n| Field | Value |\n| ----- | ----- |\n| Status | done |\n\n## Result\n\n{result}\n"
 
 
+class Tiers(GateCase):
+    """The fast tier leaves out the build, the end-to-end tests and the screens. The full tier, which is the default, runs
+    everything. A fast run is never taken for a full one."""
+
+    def plant_build_only_fault(self, project):
+        """The build config finds no file to build: `tsc --noEmit` (the type check) is fine, `tsc -p tsconfig.build.json` fails."""
+        path = project / "tsconfig.build.json"
+        path.write_text(path.read_text().replace('"exclude"', '"include": ["nothing/**/*"],\n  "exclude"'))
+
+    def test_a_fault_only_the_build_sees_is_missed_by_a_fast_run_and_found_by_a_full_run(self):
+        project = self.project()
+        self.plant_build_only_fault(project)
+        fast = node(GATE, "run", "--fast", "--folder", project)
+        self.assertEqual(fast.returncode, 0, fast.stdout)
+        self.assertIn("GATE: PASS (fast tier", fast.stdout)
+        self.assertEqual(self.result(project)["tier"], "fast")
+        self.assertEqual(self.build(project)["history"][-1]["tier"], "fast")
+        full = node(GATE, "run", "--full", "--folder", project)
+        self.assertEqual(full.returncode, 1, full.stdout)
+        self.assertIn("GATE: FAIL", full.stdout)
+        self.assertNotIn("fast tier", full.stdout.splitlines()[-1])
+        self.assertEqual(self.result(project)["tier"], "full")
+
+    def test_a_plain_run_is_full_and_the_checks_script_is_told_the_tier(self):
+        project = self.project()
+        self.plant_build_only_fault(project)
+        done = node(GATE, "run", "--folder", project)
+        self.assertEqual(done.returncode, 1, "with no tier set the build is checked")
+        self.assertEqual(self.result(project)["tier"], "full")
+
+    def test_reset_with_a_tier_sets_what_the_hook_runs_and_a_plain_reset_is_full(self):
+        project = self.project()
+        self.plant_build_only_fault(project)
+        self.assertIn("fast tier", node(GATE, "reset", "--tier", "fast", "--folder", project).stdout)
+        self.assertEqual(self.build(project)["tier"], "fast")
+        code, answer, _ = self.hook(project)
+        self.assertEqual(code, 0)
+        self.assertNotIn("decision", answer, "the build is not checked in the fast tier")
+        self.assertIn("fast tier", answer["systemMessage"])
+        self.assertEqual(self.result(project)["tier"], "fast")
+        node(GATE, "reset", "--folder", project)
+        self.assertNotIn("tier", self.build(project))
+        _, answer, _ = self.hook(project)
+        self.assertEqual(answer["decision"], "block", "a reset without a tier is the full tier")
+        self.assertEqual(self.result(project)["tier"], "full")
+
+    def test_a_record_that_says_all_checks_passed_cannot_quote_a_fast_run(self):
+        project = self.project()
+        node(GATE, "run", "--fast", "--folder", project)
+        run_id = self.result(project)["runId"]
+        time.sleep(0.05)
+        self.write_record(project, self.RECORD.format(result=f"Gate: PASS {run_id}. All checks passed."))
+        _, answer, _ = self.hook(project)
+        self.assertEqual(answer["decision"], "block")
+        self.assertIn("fast tier", answer["reason"])
+        self.assertIn("T-001", answer["reason"])
+
+    def test_a_record_may_quote_a_fast_run_when_it_does_not_claim_more(self):
+        project = self.project()
+        node(GATE, "run", "--fast", "--folder", project)
+        run_id = self.result(project)["runId"]
+        time.sleep(0.05)
+        self.write_record(project, self.RECORD.format(result=f"Gate: PASS {run_id}"))
+        self.assertEqual(self.hook(project)[1], None)
+
+    def test_without_checks_sh_the_fast_tier_runs_the_package_scripts_but_the_build(self):
+        project = self.project(checks=False)
+        self.plant_build_only_fault(project)
+        fast = node(GATE, "run", "--fast", "--folder", project)
+        self.assertEqual(fast.returncode, 0, fast.stdout)
+        command = self.result(project)["stages"][0]["command"]
+        self.assertIn("typecheck", command)
+        self.assertNotIn("build", command)
+        self.assertEqual(node(GATE, "run", "--full", "--folder", project).returncode, 1)
+
+    def test_a_checks_script_from_before_the_tiers_is_named_in_a_fast_run(self):
+        project = self.project()
+        script = project / ".agent" / "checks.sh"
+        script.write_text(script.read_text().replace("CHECKS_TIER", "TIER_NOT_READ"))
+        done = node(GATE, "run", "--fast", "--folder", project)
+        self.assertIn("does not read CHECKS_TIER", done.stdout)
+        self.assertTrue(self.result(project)["stages"][0]["untiered"])
+
+    def test_a_bad_tier_is_a_usage_error(self):
+        project = self.project()
+        self.assertEqual(node(GATE, "run", "--fast", "--full", "--folder", project).returncode, 2)
+        self.assertEqual(node(GATE, "reset", "--tier", "sideways", "--folder", project).returncode, 2)
+
+
+class ChecksTemplate(unittest.TestCase):
+    """The checks script that coder-chimp keeps for a project, from its template: CHECKS_TIER picks what it runs."""
+
+    TEMPLATE = ROOT / "plugin" / "skills" / "coder-chimp" / "assets" / "checks-template.sh"
+
+    @classmethod
+    def setUpClass(cls):
+        for tool in ("node", "bash", "npm"):
+            if shutil.which(tool) is None:
+                raise unittest.SkipTest(f"{tool} is missing: set it up first (setup-chimp lists what the skills need)")
+
+    def run_template(self, **env):
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            nothing = 'node -e ""'
+            scripts = {"typecheck": nothing, "lint": nothing, "test": nothing, "build": "node -e \"require('fs').writeFileSync('built', '1')\""}
+            (project / "package.json").write_text(json.dumps({"name": "t", "private": True, "scripts": scripts}))
+            shutil.copy(self.TEMPLATE, project / "checks.sh")
+            done = subprocess.run(["bash", "checks.sh"], cwd=project, env={**os.environ, **env}, capture_output=True, text=True, timeout=120)
+            return done, (project / "built").exists()
+
+    def test_the_default_is_the_full_tier_and_builds(self):
+        done, built = self.run_template()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue(built)
+        self.assertTrue(done.stdout.strip().endswith("All checks passed."))
+
+    def test_the_fast_tier_does_not_build_and_never_says_all_checks_passed(self):
+        done, built = self.run_template(CHECKS_TIER="fast")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertFalse(built)
+        self.assertIn("Fast checks passed", done.stdout)
+        self.assertNotIn("All checks passed", done.stdout)
+
+
 class PlantedFaults(GateCase):
     def test_01_failing_test_blocks_naming_the_test(self):
         project = self.project()
