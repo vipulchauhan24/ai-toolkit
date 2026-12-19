@@ -5,7 +5,7 @@ import { Button } from "../basic/Button";
 import { Segmented } from "../basic/Segmented";
 import { cx } from "../lib/cx";
 import { ArrowDownToLine, iconProps } from "../lib/icons";
-import { ring } from "../lib/styles";
+import { ringInset } from "../lib/styles";
 
 // Written for @base-ui/react 1.9, React 19 and Tailwind CSS 4.3.
 
@@ -82,7 +82,7 @@ export function LogViewer({ label, lines, live = false, height = 320, className 
           tabIndex={0}
           onScroll={onScroll}
           style={{ "--log-h": `${height}px` } as CSSProperties}
-          className={cx("h-(--log-h) overflow-auto py-2 font-mono text-meta leading-5 [font-variant-ligatures:none]", ring, "focus-visible:-outline-offset-2")}
+          className={cx("h-(--log-h) overflow-auto py-2 font-mono text-meta leading-5 [font-variant-ligatures:none]", ringInset)}
         >
           {shown.length === 0 ? (
             <p className="m-0 px-3 font-sans text-body text-text-muted">{lines.length === 0 ? "No output yet." : "No lines at this level."}</p>

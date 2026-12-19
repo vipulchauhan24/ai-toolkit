@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { CopyButton } from "../basic/CopyButton";
 import { cx } from "../lib/cx";
 import { highlight, tokenClass, type Language } from "../lib/highlight";
-import { ring } from "../lib/styles";
+import { ringInset } from "../lib/styles";
 
 // Written for React 19 and Tailwind CSS 4.3. No client code of its own: the copy button is a client component.
 
@@ -35,7 +35,7 @@ export function CodeBlock({ code, language = "text", title, lineNumbers, copy = 
   return (
     <figure data-kit="CodeBlock" className={cx("m-0 flex min-w-0 flex-col overflow-hidden rounded-panel border border-border bg-surface-raised", className)}>
       {title || copy ? (
-        <figcaption className="flex min-h-(--control-h-md) items-center justify-between gap-3 border-b border-border px-3">
+        <figcaption className="flex min-h-(--control-h-md) items-center justify-between gap-3 border-b border-border px-3 py-1">
           <span className="truncate font-mono text-meta text-text-muted">{title ?? ""}</span>
           {copy ? <CopyButton value={text} label={`Copy ${title ?? "code"}`} /> : null}
         </figcaption>
@@ -44,7 +44,7 @@ export function CodeBlock({ code, language = "text", title, lineNumbers, copy = 
         tabIndex={0}
         aria-label={name}
         style={maxHeight ? ({ "--code-h": `${maxHeight}px` } as CSSProperties) : undefined}
-        className={cx("m-0 overflow-auto py-3 font-mono text-meta leading-5 [font-variant-ligatures:none]", maxHeight !== undefined && "max-h-(--code-h)", ring, "focus-visible:-outline-offset-2")}
+        className={cx("m-0 overflow-auto py-3 font-mono text-meta leading-5 [font-variant-ligatures:none]", maxHeight !== undefined && "max-h-(--code-h)", ringInset)}
       >
         <code className={cx("grid min-w-max", wrap && "min-w-0")}>
           {lines.map((tokens, i) => (

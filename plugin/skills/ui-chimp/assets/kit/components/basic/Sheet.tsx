@@ -55,7 +55,8 @@ export function Sheet({ trigger, title, description, children, footer, side = "a
                 <X {...iconProps} />
               </Drawer.Close>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+            {/* room for a focus ring at the edge of the body: 4px of padding, taken back by the margin */}
+            <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">{children}</div>
             {footer ? <div className="flex flex-wrap items-center justify-end gap-2">{footer}</div> : null}
           </Drawer.Popup>
         </Drawer.Viewport>
