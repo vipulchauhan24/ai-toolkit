@@ -77,7 +77,10 @@ class Planted(CheckUi):
         self.assertEqual(len(found), 2)
         for fault in found:
             self.assertEqual(fault["at"], ["390 light"], "44px is asked of touch screens, not of a desktop")
-        self.assertTrue(any("52x28" in f["what"] for f in found))
+        # the height is the fixture's (28px); the width is the font's, so it is not asserted
+        for name in ("Save", "Cancel"):
+            (fault,) = [f for f in found if name in f["where"]]
+            self.assertRegex(fault["what"], r"is \d+x28px on a touch screen, needs 44x44")
 
     def test_a_control_with_no_name_is_named(self):
         wheres = [f["where"] for f in self.faults("no-label", "label")]

@@ -75,6 +75,7 @@ async function main() {
     }
   };
   process.on('exit', stop);
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(130)); // a timeout of the test that runs this stops the server too
   if (!(await waitFor(`${base}/`))) {
     console.error(`export-specimen: the lab did not answer on ${base}`);
     return 2;

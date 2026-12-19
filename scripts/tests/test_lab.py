@@ -9,13 +9,36 @@ skipped with that reason: set them up first, nothing here installs them.
 
 Run: python3 -m unittest scripts/tests/test_lab.py -v
 """
+import os
 import shutil
+import signal
 import subprocess
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LAB = ROOT / "lab"
+
+
+def run_in_a_group(command, timeout):
+    """subprocess.run in the lab, but a timeout stops the server the script started. check-kit and export-specimen start a
+    server of their own (in a process group of its own) and stop it when they exit; a timeout that killed only the script left
+    that server on its port, and the next run checked an old build. So a timeout asks the script to stop with SIGTERM, which
+    makes it stop its server, and only if it does not, kills its group."""
+    if not hasattr(os, "killpg"):
+        return subprocess.run(command, cwd=LAB, capture_output=True, text=True, timeout=timeout)
+    process = subprocess.Popen(command, cwd=LAB, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.send_signal(signal.SIGTERM)
+        try:
+            process.communicate(timeout=20)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, out, err)
 
 
 class Lab(unittest.TestCase):
@@ -33,7 +56,8 @@ class Lab(unittest.TestCase):
     def test_the_lab_builds_and_every_matrix_page_passes_the_browser_check(self):
         self.assertEqual(self.built.returncode, 0, self.built.stdout[-2000:] + self.built.stderr[-2000:])
         self.assertTrue((LAB / ".next" / "BUILD_ID").exists())
-        done = subprocess.run(["node", "scripts/check-kit.mjs", "--quick"], cwd=LAB, capture_output=True, text=True, timeout=600)
+        # every matrix page at five widths in light and dark: about 12 minutes on a slow machine, so the limit is 25
+        done = run_in_a_group(["node", "scripts/check-kit.mjs", "--quick"], timeout=1500)
         if done.returncode == 3:
             raise unittest.SkipTest(done.stderr.strip())
         self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-1000:])
@@ -45,7 +69,7 @@ class Lab(unittest.TestCase):
         import tempfile
         self.assertEqual(self.built.returncode, 0, self.built.stdout[-2000:] + self.built.stderr[-2000:])
         with tempfile.TemporaryDirectory() as folder:
-            done = subprocess.run(["node", "scripts/export-specimen.mjs", "--out", folder], cwd=LAB, capture_output=True, text=True, timeout=300)
+            done = run_in_a_group(["node", "scripts/export-specimen.mjs", "--out", folder], timeout=300)
             if done.returncode == 3:
                 raise unittest.SkipTest(done.stderr.strip())
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
