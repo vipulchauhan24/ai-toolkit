@@ -57,6 +57,19 @@ export default function FilterBarMatrix() {
               search={<TextInput label="Search invoices" size="md" placeholder="Number or customer" prefix={<Search {...iconProps} />} />}
             />
           </Case>
+          <Case label="Views, search and Add filter, nothing applied (the row sits on the foot of the boxes)">
+            <FilterBar
+              fields={fields}
+              applied={[]}
+              onAdd={() => {}}
+              onRemove={() => {}}
+              onClear={() => {}}
+              views={views}
+              view="all"
+              onViewChange={() => {}}
+              search={<TextInput label="Search invoices" size="md" placeholder="Customer or invoice number" prefix={<Search {...iconProps} />} />}
+            />
+          </Case>
           <Case label="Nothing applied">
             <FilterBar fields={fields} applied={[]} onAdd={() => {}} onRemove={() => {}} onClear={() => {}} />
           </Case>

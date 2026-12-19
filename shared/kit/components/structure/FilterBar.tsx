@@ -54,7 +54,8 @@ export function FilterBar({ fields, applied, onAdd, onRemove, onClear, views, vi
   const current = views?.find((v) => v.id === view);
   return (
     <div data-kit="FilterBar" className={cx("flex min-w-0 flex-col gap-2", className)}>
-      <div className="flex flex-wrap items-center gap-2">
+      {/* on the foot of the row: the search field has its label above the box, so its middle is not the box's middle */}
+      <div className="flex flex-wrap items-end gap-2">
         {views?.length ? (
           <Menu
             align="start"

@@ -12,7 +12,7 @@ What a list or table is narrowed by: saved views, one search, filters you add an
 | Part | What it is |
 | ---- | ---------- |
 | Views | A button with the current view's name that opens a radio menu of saved views |
-| `search` | The one search of the screen: a TextInput. Its label stays visible |
+| `search` | The one search of the screen: a TextInput. Its label stays visible, above the box. The row lines up on the foot of the boxes, so the views button, the search box and Add filter share one baseline of box edges, whatever sits above them |
 | Add filter | A ghost button that opens a menu of fields; each field opens a submenu of values. A value already applied is disabled |
 | Chips | One Tag per applied filter, "Status: Overdue", each removable, and "Clear all" |
 
@@ -30,6 +30,7 @@ Every control is a button or a menu, in tab order: views, search, add filter, ea
 
 ## Rules
 
+*   Give the `search` field no `description` and no `error`. Text under its box would move the foot of the row, and the views button and Add filter would no longer sit level with the box.
 *   Filtering changes the list at once; there is no Apply button.
 *   State the result count above the list ("1-50 of 1,284"), not in the bar.
 *   A saved view is a named set of filters; changing a filter does not silently change the saved view.
