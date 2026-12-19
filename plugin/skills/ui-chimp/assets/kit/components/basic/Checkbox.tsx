@@ -26,7 +26,7 @@ export function Checkbox({ label, description, indeterminate, className, ...root
       <BaseCheckbox.Root
         indeterminate={indeterminate}
         className={cx(
-          "mt-0.5 flex size-5 flex-none cursor-pointer items-center justify-center rounded-chip border border-border-control bg-surface text-primary-text transition-colors duration-(--motion-duration-color) ease-hover data-[checked]:border-primary data-[checked]:bg-primary data-[indeterminate]:border-primary data-[indeterminate]:bg-primary data-[disabled]:cursor-not-allowed data-[disabled]:border-border data-[disabled]:bg-surface-raised data-[disabled]:data-[checked]:text-text-faint",
+          "flex size-5 flex-none cursor-pointer items-center justify-center rounded-chip border border-border-control bg-surface text-primary-text transition-colors duration-(--motion-duration-color) ease-hover data-[checked]:border-primary data-[checked]:bg-primary data-[indeterminate]:border-primary data-[indeterminate]:bg-primary data-[disabled]:cursor-not-allowed data-[disabled]:border-border data-[disabled]:bg-surface-raised data-[disabled]:data-[checked]:text-text-faint",
           ring,
         )}
         {...root}

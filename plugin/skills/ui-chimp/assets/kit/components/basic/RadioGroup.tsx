@@ -61,7 +61,7 @@ export function Radio({ value, label, description, disabled }: RadioProps) {
         value={value}
         disabled={disabled}
         className={cx(
-          "mt-0.5 flex size-5 flex-none cursor-pointer items-center justify-center rounded-full border border-border-control bg-surface transition-colors duration-(--motion-duration-color) ease-hover data-[checked]:border-primary data-[disabled]:cursor-not-allowed data-[disabled]:border-border data-[disabled]:bg-surface-raised",
+          "flex size-5 flex-none cursor-pointer items-center justify-center rounded-full border border-border-control bg-surface transition-colors duration-(--motion-duration-color) ease-hover data-[checked]:border-primary data-[disabled]:cursor-not-allowed data-[disabled]:border-border data-[disabled]:bg-surface-raised",
           ring,
         )}
       >

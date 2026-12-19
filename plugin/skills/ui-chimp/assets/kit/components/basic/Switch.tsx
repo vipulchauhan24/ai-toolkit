@@ -26,7 +26,7 @@ export function Switch({ label, description, className, ...root }: SwitchProps) 
       </span>
       <BaseSwitch.Root
         className={cx(
-          "mt-0.5 inline-flex h-5 w-9 flex-none cursor-pointer items-center rounded-full bg-text-faint transition-colors duration-(--motion-duration-color) ease-hover data-[checked]:bg-success data-[disabled]:cursor-not-allowed data-[disabled]:bg-border-control",
+          "inline-flex h-5 w-9 flex-none cursor-pointer items-center rounded-full bg-text-faint transition-colors duration-(--motion-duration-color) ease-hover data-[checked]:bg-success data-[disabled]:cursor-not-allowed data-[disabled]:bg-border-control",
           ring,
         )}
         {...root}
