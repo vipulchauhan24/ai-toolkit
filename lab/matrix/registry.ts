@@ -118,7 +118,7 @@ export const matrices: Record<string, MatrixEntry> = {
   menu: { title: "Menu", group: "basic", component: MenuMatrix, open: ["menu", "in-dialog", "in-sheet"] },
   popover: { title: "Popover", group: "basic", component: PopoverMatrix, open: ["panel", "in-dialog", "in-sheet"] },
   sheet: { title: "Side sheet", group: "basic", component: SheetMatrix, open: ["sheet"] },
-  toast: { title: "Toast", group: "basic", component: ToastMatrix, open: ["toasts"] },
+  toast: { title: "Toast", group: "basic", component: ToastMatrix, open: ["toasts", "working", "ready", "crowded"] },
   tooltip: { title: "Tooltip", group: "basic", component: TooltipMatrix, open: ["tip"] },
   accordion: { title: "Accordion", group: "basic", component: AccordionMatrix },
   collapsible: { title: "Collapsible", group: "basic", component: CollapsibleMatrix },

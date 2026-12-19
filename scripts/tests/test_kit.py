@@ -588,6 +588,18 @@ class Guides(unittest.TestCase):
         check = (ROOT / "shared" / "kit" / "scripts" / "check_ui.mjs").read_text(encoding="utf-8")
         self.assertIn("`${slug}-${state || 'screen'}-${theme}-${width}.png`", check, "the file name the guides give is the one the check writes")
 
+    def test_a_toast_can_be_updated_in_place_and_the_recipe_and_the_lab_say_how(self):
+        toast = (KIT / "components" / "basic" / "Toast.tsx").read_text(encoding="utf-8")
+        recipe = (KIT / "recipes" / "basic" / "toast.md").read_text(encoding="utf-8")
+        registry = (ROOT / "lab" / "matrix" / "registry.ts").read_text(encoding="utf-8")
+        self.assertIn("manager.update(id", toast, "useToast.update goes to the toast manager, so the toast changes in place")
+        self.assertIn("update,", toast, "update is among the methods useToast returns")
+        self.assertIn("timeout !== 0", toast, "a toast that does not time out is not hidden past the limit")
+        for word in ("toast.update(id", "timeout: 0", "kind", "`action: null`"):
+            self.assertIn(word, recipe)
+        for case in ("working", "ready", "crowded"):
+            self.assertIn(f'"{case}"', registry.split("toast:", 1)[1].split("\n", 1)[0], case)
+
     def test_the_critique_says_its_own_reading_never_counts_as_passing(self):
         self.assertIn("never counts as passing", self.critique)
 
