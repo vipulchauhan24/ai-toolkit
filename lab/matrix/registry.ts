@@ -152,7 +152,7 @@ export const matrices: Record<string, MatrixEntry> = {
   "figures-grid": { title: "Figures grid", group: "data", component: FiguresGridMatrix },
   "usage-meter": { title: "Usage meter", group: "data", component: UsageMeterMatrix },
   "activity-feed": { title: "Activity feed", group: "data", component: ActivityFeedMatrix },
-  "tree-view": { title: "Tree view", group: "data", component: TreeViewMatrix },
+  "tree-view": { title: "Tree view", group: "data", component: TreeViewMatrix, open: ["naming"] },
   "code-block": { title: "Code block", group: "data", component: CodeBlockMatrix },
   "diff-view": { title: "Diff view", group: "data", component: DiffViewMatrix },
   "log-viewer": { title: "Log viewer", group: "data", component: LogViewerMatrix },
