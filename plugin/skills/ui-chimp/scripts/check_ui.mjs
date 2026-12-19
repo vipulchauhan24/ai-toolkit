@@ -495,6 +495,7 @@ export function focusInPage() {
     const nb = ring.node.getBoundingClientRect();
     // a focus guard (a 1px span that a popup library puts at the ends of its portal) is not drawn
     if (reach > 0 && nb.width >= 4 && nb.height >= 4 && !ring.node.hasAttribute('data-base-ui-focus-guard')) {
+      const inner = []; // the boxes inside this one that clip as well
       for (let p = ring.node.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
         const pcs = getComputedStyle(p);
         const clipX = pcs.overflowX !== 'visible';
@@ -508,13 +509,18 @@ export function focusInPage() {
         // judged where the control sits in the box's own content, not where a scroll has put it: a control scrolled to the edge of the
         // box shows a cut ring for a moment, a control with no room for its ring in the content never shows it whole
         if (nb.right < left || nb.left > right || nb.bottom < top || nb.top > bottom) continue; // not in view
+        // a control that sticks out of a box inside this one (a table that scrolls in its frame) has that box's edge for its
+        // edge: the box inside is the one that cuts it, and it was asked first
+        const fitsX = inner.every(b => nb.left >= b.left - 0.5 && nb.right <= b.right + 0.5);
+        const fitsY = inner.every(b => nb.top >= b.top - 0.5 && nb.bottom <= b.bottom + 0.5);
+        inner.push({ left, right, top, bottom });
         const x = nb.left - left + p.scrollLeft;
         const y = nb.top - top + p.scrollTop;
         const sides = [];
-        if (clipX && x - reach < -0.5) sides.push('left');
-        if (clipX && x + nb.width + reach > p.scrollWidth + 0.5) sides.push('right');
-        if (clipY && y - reach < -0.5) sides.push('top');
-        if (clipY && y + nb.height + reach > p.scrollHeight + 0.5) sides.push('bottom');
+        if (clipX && fitsX && x - reach < -0.5) sides.push('left');
+        if (clipX && fitsX && x + nb.width + reach > p.scrollWidth + 0.5) sides.push('right');
+        if (clipY && fitsY && y - reach < -0.5) sides.push('top');
+        if (clipY && fitsY && y + nb.height + reach > p.scrollHeight + 0.5) sides.push('bottom');
         if (sides.length) {
           const cls = typeof p.className === 'string' ? p.className.split(/\s+/).filter(c => c && !/[:\[\]()\/]/.test(c)).slice(0, 2).join('.') : '';
           cut = { sides, by: p.getAttribute('data-kit') || p.tagName.toLowerCase() + (cls ? `.${cls}` : '') };

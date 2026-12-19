@@ -19,7 +19,7 @@ export type PaneHeaderProps = {
 export function PaneHeader({ title, icon, actions, level = 2, className }: PaneHeaderProps) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
-    <div data-kit="PaneHeader" className={cx("flex h-12 flex-none items-center justify-between gap-2 border-b border-border px-4", className)}>
+    <div data-kit="PaneHeader" className={cx("flex h-12 flex-none items-center justify-between gap-2 border-b border-border px-4 pointer-coarse:h-13", className)}>
       <div className="flex min-w-0 items-center gap-2 text-text">
         {icon ? <span className="flex size-4 flex-none items-center justify-center text-text-muted">{icon}</span> : null}
         <Heading className="min-w-0 truncate text-body font-semibold">{title}</Heading>
