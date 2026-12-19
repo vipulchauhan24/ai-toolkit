@@ -12,7 +12,7 @@ license: MIT
 compatibility: Needs Node.js 22 or newer (standard library only) to deal and show the looks, and Python 3.8 or newer for the record check; without them the skill stops and asks the user to set them up. The person looking at the options needs a browser and internet access, to load the typefaces.
 metadata:
   author: vipulchauhan24
-  version: "1.0.2"
+  version: "1.0.3"
   category: design
 allowed-tools: Bash(node:*) Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Read Write Edit Glob Grep
 ---
