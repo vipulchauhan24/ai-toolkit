@@ -1,0 +1,53 @@
+# The checks that need no browser, run on every push and pull request. They are the same ones the
+# pre-commit hook and DEVELOP.md name, so a commit made with --no-verify is still caught here.
+#
+# NOT covered by this workflow (a green run does not mean these passed). They skip, and the log says why:
+#   - test_lab.py, test_screen_gate.py and test_templates.py need the lab's packages (pnpm install in lab/)
+#     and a Chromium.
+#   - Everything that needs Playwright: test_measure.py, most of test_check_ui.py, test_look_demo.py in a
+#     browser, test_specimen.py's screen checks and the page check of test_add.py.
+#   - `claude plugin validate .` needs the Claude CLI.
+# Run those yourself (see "Check your changes" in DEVELOP.md).
+
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: Copies, skills and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Skill copies match shared/
+        run: python3 scripts/sync_shared.py --check
+
+      - name: Validate the skills
+        run: |
+          python3 scripts/skill_validator.py --strict plugin/skills
+          python3 scripts/skill_validator.py --strict .claude/skills/improver-chimp
+
+      - name: Retired terms and owners
+        run: python3 scripts/check_consistency.py
+
+      - name: Tests that need no browser
+        run: python3 -m unittest -v scripts/tests/test_*.py

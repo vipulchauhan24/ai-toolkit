@@ -431,6 +431,8 @@ class Integrity(Case):
         page.write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Page</title></head><body><main><h1>Overview</h1></main></body></html>')
         (self.project / "app" / "page.tsx").write_text('const x = "bg-blue-500";\n')
         done = node(CHECK, page, "--project", self.project, "--widths", "1440", "--themes", "light", "--json")
+        if done.returncode == 3:  # exit 3: Playwright is not installed here
+            self.skipTest(done.stderr.strip())
         self.assertEqual(done.returncode, 1, done.stderr)
         faults = json.loads(done.stdout)["faults"]
         self.assertEqual([f["check"] for f in faults], ["raw-value"])
