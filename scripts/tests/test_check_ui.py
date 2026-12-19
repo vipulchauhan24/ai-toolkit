@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "shared" / "kit" / "scripts" / "check_ui.mjs"
 PAGES = Path(__file__).resolve().parent / "fixtures" / "check-ui"
+SCREENS = ROOT / "shared" / "kit" / "scripts" / "lib" / "screens.mjs"
 
 
 def run(page, *args):
@@ -140,6 +141,33 @@ class Planted(CheckUi):
         (fault,) = self.faults("tab-order", "tab-order")
         self.assertEqual(fault["level"], "WARN")
         self.assertEqual(code, 0, "a WARN never fails the run")
+
+    def screen(self, page, check):
+        return [f for f in self.found(page, "1440", "light", "--screen", "--no-speed")[1]["faults"] if f["check"] == check]
+
+    def test_the_shells_scrolling_content_area_is_a_region_not_a_card_with_a_void(self):
+        self.assertEqual(self.screen("shell-region", "panel-void"), [], "the air under a short page belongs to the window")
+
+    def test_a_card_with_a_blank_band_inside_is_still_a_void(self):
+        (fault,) = self.screen("card-void", "panel-void")
+        self.assertEqual(fault["level"], "WARN")
+
+    def test_source_text_is_left_out_of_the_mono_and_small_text_shares(self):
+        for check in ("mono", "tiny-text"):
+            self.assertEqual(self.screen("source-text", check), [], check)
+
+    def test_the_same_text_in_the_interface_is_still_mono_and_small(self):
+        for check in ("mono", "tiny-text"):
+            (fault,) = self.screen("source-in-ui", check)
+            self.assertEqual(fault["level"], "WARN", check)
+
+    def test_a_column_marked_data_column_and_a_free_region_are_not_jumps_back_up_the_page(self):
+        self.assertEqual(self.screen("order-marked", "tab-order"), [])
+
+    def test_the_same_columns_and_canvas_without_the_marks_are_jumps(self):
+        found = self.screen("order-plain", "tab-order")
+        self.assertEqual(len(found), 3, "two column changes and one jump inside the canvas")
+        self.assertTrue(all(f["level"] == "WARN" for f in found))
 
     def test_a_stuck_sticky_bar_is_a_layer_over_the_rows_not_a_collision(self):
         code, result = self.found("sticky-bar", widths="1440,390", themes="light")
@@ -368,6 +396,82 @@ class Judge(unittest.TestCase):
         self.assertEqual(speed(249, 0.09, 199), {})
         self.assertEqual(speed(250, 0.1, 200), {"script-size": "WARN", "layout-shift": "WARN", "long-task": "WARN"})
         self.assertEqual(speed(500, 0.25, 600), {"script-size": "FAIL", "layout-shift": "FAIL", "long-task": "FAIL"})
+
+
+class Waivers(unittest.TestCase):
+    """A screen's "waive" list in .agent/screens.json: read, applied to the WARNs of that screen, and never to a FAIL. No browser."""
+
+    @classmethod
+    def setUpClass(cls):
+        if shutil.which("node") is None:
+            raise unittest.SkipTest("node is missing: set it up first (setup-chimp lists what the skills need)")
+
+    def run_js(self, screens, body):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / ".agent").mkdir()
+            (Path(folder) / ".agent" / "screens.json").write_text(json.dumps({"screens": screens}))
+            code = f"import {{ readScreens, applyWaivers }} from {json.dumps(SCREENS.as_uri())}; const read = readScreens({json.dumps(folder)}); {body}"
+            done = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return json.loads(done.stdout)
+
+    def test_a_screen_without_a_waive_list_waives_nothing(self):
+        out = self.run_js([{"name": "home", "route": "/"}], "console.log(JSON.stringify(read.screens.map(s => s.waive)))")
+        self.assertEqual(out, [[]])
+
+    def test_a_waiver_hides_a_warn_of_that_check_on_that_screen_and_keeps_the_reason(self):
+        screens = [{"name": "home", "route": "/", "waive": [{"check": "mono", "reason": "the file is the screen"}]}, {"name": "other", "route": "/o"}]
+        faults = [
+            {"level": "WARN", "check": "mono", "where": "screen home: the text", "what": "is 96% monospace"},
+            {"level": "WARN", "check": "mono", "where": "screen other: the text", "what": "is 90% monospace"},
+            {"level": "WARN", "check": "tiny-text", "where": "screen home: the screen", "what": "x"},
+        ]
+        out = self.run_js(screens, f"console.log(JSON.stringify(applyWaivers({json.dumps(faults)}, read.screens)))")
+        self.assertEqual([f["where"] for f in out["waived"]], ["screen home: the text"])
+        self.assertEqual(out["waived"][0]["reason"], "the file is the screen")
+        self.assertEqual([f["where"] for f in out["kept"]], ["screen other: the text", "screen home: the screen"])
+
+    def test_a_fail_is_never_waived(self):
+        screens = [{"name": "home", "route": "/", "waive": [{"check": "tiny-text", "reason": "small on purpose"}]}]
+        faults = [{"level": "FAIL", "check": "tiny-text", "where": "screen home: 3 blocks", "what": "are set under 11px"}]
+        out = self.run_js(screens, f"console.log(JSON.stringify(applyWaivers({json.dumps(faults)}, read.screens)))")
+        self.assertEqual((len(out["waived"]), len(out["kept"])), (0, 1))
+
+    def test_a_waiver_without_a_reason_is_a_fault_of_the_list(self):
+        for waiver in ({"check": "mono"}, {"check": "mono", "reason": ""}, {"check": "mono", "reason": "no"}, {"reason": "a reason"}, {"check": "Mono", "reason": "a reason"}):
+            with self.subTest(waiver=waiver):
+                out = self.run_js([{"name": "home", "route": "/", "waive": [waiver]}], "console.log(JSON.stringify(read.faults))")
+                self.assertEqual(len(out), 1)
+                self.assertEqual(out[0]["check"], "screens-file")
+                self.assertIn('screen "home"', out[0]["what"])
+
+
+class WaiversInTheGate(CheckUi):
+    """The whole gate command on a tiny project (a static page served by `npm start`), with a waiver in screens.json."""
+
+    def gate(self, waive):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            (project / ".agent").mkdir()
+            shutil.copy(PAGES / "source-in-ui.html", project / "index.html")
+            (project / "package.json").write_text(json.dumps({"name": "fake", "private": True, "scripts": {"start": "python3 -m http.server $PORT --bind 127.0.0.1"}}))
+            (project / ".agent" / "screens.json").write_text(json.dumps({"screens": [{"name": "notes", "route": "/", "states": ["filled"], "waive": waive}]}))
+            done = subprocess.run(["node", str(CHECK), "--gate", "--project", str(project), "--json"], capture_output=True, text=True, timeout=180)
+        self.assertIn(done.returncode, (0, 1), done.stderr)
+        return json.loads(done.stdout)
+
+    def test_a_waived_warn_is_reported_as_waived_and_not_as_a_fault(self):
+        out = self.gate([{"check": "mono", "reason": "the file is the screen"}])
+        self.assertEqual([f["check"] for f in out["faults"] if f["check"] in ("mono", "tiny-text")], ["tiny-text"])
+        (waived,) = out["waived"]
+        self.assertEqual((waived["screen"], waived["check"], waived["reason"]), ("notes", "mono", "the file is the screen"))
+
+    def test_without_a_waiver_both_warnings_stay(self):
+        out = self.gate([])
+        self.assertEqual(sorted(f["check"] for f in out["faults"] if f["check"] in ("mono", "tiny-text")), ["mono", "tiny-text"])
+        self.assertEqual(out["waived"], [])
 
 
 class Usage(unittest.TestCase):

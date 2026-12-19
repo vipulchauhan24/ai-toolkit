@@ -108,16 +108,16 @@ The thresholds of taste-skill 2.1.5's 23 app checks (`judgeApp` in `rules.mjs`).
 | `rainbow-chart` | WARN above 4 hues, FAIL above 6 | colour.chartHueCount |
 | `colour-sprawl` | WARN | colour.colouredShare > 0.12 |
 | `placeholder-data` | FAIL | any placeholder text: John Doe, Jane Doe, Acme, Lorem ipsum, example.com, User Name, Firstname Lastname, 123 Main St, foo, foobar |
-| `tiny-text` | FAIL above 2 blocks under 11px; WARN when over 45% of the text is under 13px | type.tinyCount, type.under13Share |
+| `tiny-text` | FAIL above 2 blocks under 11px; WARN when over 45% of the text is under 13px (source text is not counted, see below) | type.tinyCount, type.under13Share |
 | `ragged-row` | WARN | alignment.raggedRows >= 1 |
 | `below-fold` | WARN | width >= 1100 and panels >= 4 and layout.firstScreenShare < 0.5 |
-| `panel-void` | WARN | width >= 1100 and alignment.voids >= 1 |
+| `panel-void` | WARN | width >= 1100 and alignment.voids >= 1. A pane of `Panes`, and the shell's own content area (a scroll region that fills the window to its foot), are regions, not cards |
 | `no-data-hue` | WARN | charts >= 1 and chart hues = 0 and colour.colouredShare < 0.002 on a desktop width |
 | `app-title-size` | WARN | type.h1Size > 34 (28 on a phone) |
 | `kpi-size` | WARN | type.figureMax >= 48 |
 | `size-count` | WARN | type.sizeCount > 10 |
 | `no-title` | FAIL | the screen has no h1 |
-| `mono` | WARN | monospace is over 15% of the text |
+| `mono` | WARN | monospace is over 15% of the text (source text is not counted, see below) |
 
 Rules of this kit's own, in the same table form. They need no study number: each is a rule of the app chapter, or a
 budget with a threshold that is ours.
@@ -132,6 +132,20 @@ budget with a threshold that is ours.
 | `script-size` | WARN from 250 KB, FAIL from 500 KB | gzipped script loaded on the first screen |
 | `layout-shift` | WARN from 0.1, FAIL from 0.25 | the sum of layout shifts while the page loads |
 | `long-task` | WARN from 200ms, FAIL from 600ms | the longest task on the main thread while the page loads |
+
+Three things keep a right screen from being warned about:
+
+*   **Source text.** Text inside `pre`, `CodeBlock`, `LogViewer` or `DiffView`, or in an element marked `data-source`,
+    is code, a log or a file shown as it is. It is set small and in the mono face on purpose, so `mono` and the share
+    of small text in `tiny-text` leave it out. A screen whose own interface is small or mono is still warned about.
+*   **Columns and free regions** (`tab-order`, in `check_ui.mjs`). Moving to the next column is not a jump back up the
+    page. A landmark (`aside`, `nav`, `header`, `main`, a labelled `section` or region) is a column. A pane that is
+    none of those, such as one pane of a three-pane editor, carries `data-column`. A canvas, map or board whose stops have
+    no top-to-bottom order carries `data-tab-order="free"`, and the stops inside it are left out.
+*   **Waivers.** A screen in `.agent/screens.json` may list `"waive": [{"check": "script-size", "reason": "..."}]`. A
+    waiver hides a `WARN` of that check on that screen, needs a reason, and never hides a `FAIL`. The report lists each
+    waived warning with its reason (`WAIVED ...`). Use one when the screen is right for its kind and no change to it would
+    be better, and name it in the screen report.
 
 `check_ui.mjs --screen` applies every row of both tables at each width, and the speed rows once, on the first load. Run it on
 a production build: a development server sends scripts that are far too large.

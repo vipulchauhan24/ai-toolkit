@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shell region</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  h2 { margin: 0 0 8px; font-size: 16px; line-height: 24px; }
+  button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; color: #1a1a1a; font: inherit; }
+  button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  body { display: flex; height: 100vh; }
+  aside { flex: none; width: 240px; padding: 16px; border-right: 1px solid #e5e5e5; background: #ffffff; }
+  aside a { color: #1d4ed8; }
+  .wrap { flex: 1; min-width: 0; padding: 0 8px 8px 0; }
+  .region { height: 100%; overflow-y: auto; border: 1px solid #d0d5dd; border-radius: 12px; background: #ffffff; padding: 24px; }
+</style>
+</head>
+<body>
+<aside aria-label="Navigation"><nav aria-label="Main"><a href="#invoices">Invoices</a></nav></aside>
+<div class="wrap">
+<main class="region">
+<h1>Invoices</h1>
+<p>3 invoices are open.</p>
+</main>
+</div>
+</body>
+</html>

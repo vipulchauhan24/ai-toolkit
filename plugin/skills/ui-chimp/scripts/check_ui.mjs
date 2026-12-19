@@ -39,7 +39,9 @@
     edges               one left edge and one right edge from the title to the last row of blocks
     states              a state that looks the same as the filled screen, a loading state with no skeleton, an error with no alert
     speed               script-size, layout-shift, long-task
-  Order of keyboard stops that jumps back up the page is a WARN (tab-order); moving on to the next column is not.
+  Order of keyboard stops that jumps back up the page is a WARN (tab-order); moving on to the next column is not. A landmark
+  (aside, nav, header, main, a labelled section or region) is a column, and so is anything marked data-column; a canvas, map or
+  board whose stops have no set order is marked data-tab-order="free" and is left out.
 
   Prints each fault once, with the widths and themes it appeared at, then a SUMMARY line and PASS or FAIL.
   --json prints the same as one object. A page that cannot be opened is exit 2; no Playwright or no Chromium is exit 3.
@@ -55,7 +57,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { colourShareInPage, measureInPage, resolvePlaywright } from './measure.mjs';
 import { HOW_KIT, checkIntegrity } from './lib/integrity.mjs';
 import { HOW_APP, judgeApp, judgeSpeed } from './lib/judge.mjs';
-import { HOW_SCREENS, checkScreens, readScreens } from './lib/screens.mjs';
+import { HOW_SCREENS, applyWaivers, checkScreens, readScreens } from './lib/screens.mjs';
 import { fingerprints, readPassed, recordPassed } from './lib/changed.mjs';
 
 const DEFAULT_WIDTHS = [1440, 1024, 768, 390, 320];
@@ -429,7 +431,8 @@ export function focusInPage() {
   }
   // the column the stop belongs to: a sidebar, a pane or a top bar is read as a block, so moving from one column to
   // the next is not a jump back up the page
-  const column = el.closest('aside, nav, header, main, [role="complementary"], [role="main"], section[aria-label], [role="region"][aria-label]');
+  // (a column that is no landmark, such as one pane of a three-pane editor, says so with data-column)
+  const column = el.closest('aside, nav, header, main, [role="complementary"], [role="main"], section[aria-label], [role="region"][aria-label], [data-column]');
   const cr = column ? column.getBoundingClientRect() : null;
   const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
   const tag = el.tagName.toLowerCase();
@@ -443,6 +446,8 @@ export function focusInPage() {
     column: cr ? { left: cr.left + scrollX, right: cr.right + scrollX } : null,
     visible: r.width > 0 && r.height > 0,
     inPopup: !!el.closest('[role="listbox"], [role="menu"], [role="dialog"], [role="alertdialog"], [role="tooltip"]'),
+    // a canvas, a map or a board: the stops inside it have no top-to-bottom order, and it says so with data-tab-order="free"
+    free: !!el.closest('[data-tab-order="free"]'),
     ring: ring ? { kind: ring.kind, colour: ring.colour, contrast: ring.colour ? ratio({ ...rgba(ring.colour), a: 1 }, ground(ring.inset ? ring.node : ring.node.parentElement || ring.node)) : null } : null,
   };
 }
@@ -482,7 +487,7 @@ async function keyboardPass(page, add) {
     else if (stop.ring.contrast !== null && stop.ring.contrast < 3) add('WARN', 'focus-contrast', stop.where, `has a focus ring at ${stop.ring.contrast}:1, needs 3:1`);
     // a popup is drawn at the end of the page but opens beside its trigger, so the order into it is not the page's order
     const sideBySide = previous && previous.column && stop.column && (stop.column.left >= previous.column.right - 1 || stop.column.right <= previous.column.left + 1);
-    if (previous && !sideBySide && !stop.inPopup && !previous.inPopup && stop.top < previous.top - 24) jumps.push([stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`]);
+    if (previous && !sideBySide && !stop.inPopup && !previous.inPopup && !stop.free && !previous.free && stop.top < previous.top - 24) jumps.push([stop.where, `takes the focus above ${previous.where} (${Math.round(previous.top - stop.top)}px up)`]);
     previous = stop;
   }
   // with a popup open the keyboard goes into it and back, so the order of the stops is not the page's order
@@ -627,6 +632,7 @@ function render(result) {
     lines.push(`${f.level} ${f.check}: ${f.where} ${f.what}  [${f.at.join(', ')}]`);
     if (f.how) lines.push(`  Fix: ${f.how}`);
   }
+  for (const w of result.waived || []) lines.push(`WAIVED ${w.check}: ${w.where} ${w.what}  (reason: ${w.reason})`);
   const fails = result.faults.filter(f => f.level === 'FAIL').length;
   const warns = result.faults.length - fails;
   lines.push(result.widths.length ? `SUMMARY ${fails} FAIL, ${warns} WARN (${result.widths.length} widths x ${result.themes.length} themes, ${result.stops} keyboard stops)` : `SUMMARY ${fails} FAIL, ${warns} WARN (${result.checked || "the project's files"})`);
@@ -640,8 +646,9 @@ function render(result) {
  */
 async function gate(project, flags) {
   let checked = 'the project\'s files'; // becomes the screens and widths once screens are checked
+  const waived = []; // the WARNs that a screen's "waive" list hid: they are reported, not counted
   const say = faults => {
-    const out = { url: null, runs: [], stops: 0, widths: [], themes: [], checked, faults: faults.map(f => ({ at: ['project'], ...f, how: HOW[f.check] || f.how || '' })) };
+    const out = { url: null, runs: [], stops: 0, widths: [], themes: [], checked, faults: faults.map(f => ({ at: ['project'], ...f, how: HOW[f.check] || f.how || '' })), waived: waived.map(w => ({ screen: w.screen, check: w.check, where: w.where, what: w.what, reason: w.reason })) };
     // the finish gate reads only where and what, so the JSON says in `what` which runs showed the fault
     const seen = f => (f.at[0] === 'project' ? f.what : `${f.what} [${f.at.slice(0, 3).join(', ')}${f.at.length > 3 ? ', ...' : ''}]`);
     console.log(flags.json ? JSON.stringify({ ...out, faults: out.faults.map(f => ({ ...f, what: seen(f) })) }, null, 2) : render(out));
@@ -686,7 +693,9 @@ async function gate(project, flags) {
   checked = `${wanted.length} screen${wanted.length === 1 ? '' : 's'} (${wanted.map(s => s.name).join(', ')}), ${flags.full ? 5 : 2} widths x 2 themes${unchanged ? `, ${unchanged} unchanged since passing` : ''}`;
   try {
     const found = await checkScreens({ project, screens: wanted, checkPage, browser, full: Boolean(flags.full), shots: typeof flags.shots === 'string' ? flags.shots : undefined });
-    all.push(...found);
+    const split = applyWaivers(found, wanted);
+    all.push(...split.kept);
+    waived.push(...split.waived);
     if (prints) {
       const fails = found.filter(f => f.level === 'FAIL');
       const broken = fails.some(f => f.check === 'app-start'); // nothing was checked

@@ -102,7 +102,7 @@ class CheckInput(unittest.TestCase):
 
     def test_the_skill_arms_the_gate_at_the_build_and_names_no_retired_flow(self):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
-        for part in ("node scripts/gate.mjs arm", "Look options", "ui-chimp", 'version: "1.0.0"'):
+        for part in ("node scripts/gate.mjs arm", "Look options", "ui-chimp", 'version: "1.0.1"'):
             self.assertIn(part, text)
         self.assertNotIn("architect", text.lower())
 

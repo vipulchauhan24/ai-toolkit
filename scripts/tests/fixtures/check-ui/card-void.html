@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card void</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; }
+  h1 { margin: 0; font-size: 24px; line-height: 32px; }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+  .card { display: flex; flex-direction: column; gap: 12px; border: 1px solid #e5e5e5; border-radius: 8px; background: #ffffff; padding: 16px; }
+  .card h2 { margin: 0; font-size: 16px; }
+  .card p { margin: 0; }
+  .foot { margin-top: auto; border-top: 1px solid #e5e5e5; padding-top: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+<h1>New invoice</h1>
+<div class="row">
+  <section class="card" aria-label="Items"><h2>Items</h2><p>Freight audit, November: €2,400.00</p><p>Customs filings, 6 at €85.00: €510.00</p><p>Storage, December: €320.00</p><p>Insurance, December: €140.00</p><p>Handling fee: €60.00</p><p>Fuel surcharge: €95.00</p><p>Pallet hire, 12 at €4.00: €48.00</p></section>
+  <section class="card" aria-label="Invoice"><h2>Invoice</h2><p>Kestrel Labs</p><div class="foot">Total due: €4,272.33</div></section>
+</div>
+</main>
+</body>
+</html>

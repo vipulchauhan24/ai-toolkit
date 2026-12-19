@@ -158,6 +158,8 @@ alone, outside the frame of step 2.
     { "screens": [ { "name": "<screen>", "route": "/<route>", "states": ["empty", "loading", "error", "filled"] } ] }
     ```
 
+    A screen may also carry `"waive": [{ "check": "<check>", "reason": "<why this screen is right>" }]`; see step 7.
+
     Then build, and check it at 1440 and 390 before adding anything:
 
     ```bash
@@ -210,6 +212,10 @@ alone, outside the frame of step 2.
     kit, token and raw-value checks of the project. A development server cannot give the speed numbers: it sends far too much
     script.
 7.  **Fix every FAIL.** Read every WARN against the screenshot: fix it, or say in the screen report why the screen is right.
+    Mark what the check cannot know: a column that is no landmark gets `data-column`, a canvas whose stops have no order gets
+    `data-tab-order="free"`, and code or a file shown as it is sits in `CodeBlock` (see `quality-bar.md`). A warning that is
+    right for the kind of screen and has no fix goes in the screen's `waive` list in `.agent/screens.json`, with a reason, and
+    in the report. A waived warning needs no second reading. Never waive a FAIL.
     For a closer look at the numbers, start the app and run `node <kit>/scripts/measure.mjs http://localhost:3000/<route> --width 1440`; stop the app after.
 8.  **Read the screenshots against `<kit>/critique.md`**: the first screen, the phone, dark, and each state. Answer every
     question in the screen report. This reading guides the fixes and never counts as passing.

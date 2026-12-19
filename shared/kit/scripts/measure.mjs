@@ -338,6 +338,9 @@ export function measureInPage() {
   for (const p of tops) {
     // a workspace pane fills the height of the screen by design: it is a region, not a card, so its air is not a void
     if (p.el.closest('[data-kit="Panes"]')) continue;
+    // the same for the shell's content area: it scrolls, fills the window to its foot, and is bordered when the shell is a framed
+    // sheet, so the air under a short page is the window's, not a card's. (It still counts as a panel for every other measure.)
+    if (/(auto|scroll)/.test(getComputedStyle(p.el).overflowY) && p.h >= H * 0.5 && Math.abs(p.el.getBoundingClientRect().bottom - H) <= 32) continue;
     if (p.el.matches('nav, aside, header, footer, dialog, [role="navigation"], [role="dialog"]') || p.el.querySelector('nav') || (sidebar && p.left < sidebar.w - 4) || p.h < 120) continue;
     if (panels.filter(q => q.el !== p.el && p.el.contains(q.el)).length >= 2) continue;
     const cs = getComputedStyle(p.el);
@@ -501,8 +504,17 @@ export function measureInPage() {
       }
     }
   }
-  const totalChars = [...sizes.values()].reduce((a, b) => a + b, 0) || 1;
-  const under13 = [...sizes.entries()].filter(([s]) => s < 13).reduce((a, [, c]) => a + c, 0) / totalChars;
+  // Source text (code, a log, a diff, a file shown as it is) is set small and in the mono face on purpose, so it is left out of the
+  // shares of small and of mono type: they judge the interface, not what the interface shows.
+  const isSource = el => !!el.closest('pre, [data-kit="CodeBlock"], [data-kit="LogViewer"], [data-kit="DiffView"], [data-source]');
+  let uiChars = 0;
+  let uiSmall = 0;
+  for (const t of textBoxes) {
+    if (isSource(t.el)) continue;
+    uiChars += t.text.length;
+    if (Math.round(parseFloat(t.cs.fontSize)) < 13) uiSmall += t.text.length;
+  }
+  const under13 = uiChars ? uiSmall / uiChars : 0;
   const bodySize = [...sizes.entries()].sort((a, b) => b[1] - a[1])[0];
   const sizeList = [...sizes.entries()].filter(([, c]) => c >= 3).map(([s]) => s).sort((a, b) => a - b);
   const h1 = [...B.querySelectorAll('h1')].find(el => shown(el));
@@ -513,6 +525,7 @@ export function measureInPage() {
   let monoChars = 0;
   let allChars = 0;
   for (const t of textBoxes) {
+    if (isSource(t.el)) continue;
     allChars += t.text.length;
     if (/mono|courier|consolas|menlo|monaco/i.test((t.cs.fontFamily.split(',')[0] || ''))) monoChars += t.text.length;
   }

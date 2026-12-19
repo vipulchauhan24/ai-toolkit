@@ -16,7 +16,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer; screen checks in React and Next.js projects also need Playwright with a Chromium. Without a needed tool the skill stops and asks the user to set it up. Downloading assets needs curl, unzip and network access.
 metadata:
   author: vipulchauhan24
-  version: "1.0.1"
+  version: "1.0.2"
   category: building
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:

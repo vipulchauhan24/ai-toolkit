@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order, marked</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #1a1a1a; font: 400 14px/20px system-ui, sans-serif; }
+  h1 { margin: 0 0 12px; font-size: 24px; line-height: 32px; }
+  h2 { margin: 0 0 8px; font-size: 16px; line-height: 24px; }
+  button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid #767676; border-radius: 6px; background: #ffffff; color: #1a1a1a; font: inherit; }
+  button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+  main { padding: 16px; }
+  .cols { display: flex; gap: 16px; }
+  .col { flex: 1; min-width: 0; }
+  .stack { display: flex; flex-direction: column; gap: 60px; }
+  .canvas { position: relative; height: 420px; margin-top: 24px; background: #ffffff; border: 1px solid #e5e5e5; }
+  .canvas button { position: absolute; }
+</style>
+</head>
+<body>
+<main>
+<h1>Editor</h1>
+<div class="cols"><div class="col" data-column><h2>Pane 1</h2><div class="stack"><button type="button">Pane 1 top</button><button type="button">Pane 1 middle</button><button type="button">Pane 1 bottom</button></div></div><div class="col" data-column><h2>Pane 2</h2><div class="stack"><button type="button">Pane 2 top</button><button type="button">Pane 2 middle</button><button type="button">Pane 2 bottom</button></div></div><div class="col" data-column><h2>Pane 3</h2><div class="stack"><button type="button">Pane 3 top</button><button type="button">Pane 3 middle</button><button type="button">Pane 3 bottom</button></div></div></div>
+<div class="canvas" data-tab-order="free" aria-label="Canvas"><button type="button" style="top:300px;left:40px">Node C</button><button type="button" style="top:40px;left:260px">Node A</button><button type="button" style="top:170px;left:520px">Node B</button></div>
+</main>
+</body>
+</html>

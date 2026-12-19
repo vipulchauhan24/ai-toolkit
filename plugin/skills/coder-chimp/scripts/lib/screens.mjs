@@ -5,6 +5,8 @@
 // The screens are listed in <project>/.agent/screens.json:
 //   { "screens": [ { "name": "create", "route": "/", "states": ["empty", "loading", "error", "filled"] } ] }
 // states may be left out: all four are checked.
+// A screen may also carry "waive": [ { "check": "script-size", "reason": "the editor is the screen's job" } ]. A waiver hides a
+// WARN of that check on that screen, needs a reason, never hides a FAIL, and is listed in the report so that it stays visible.
 //
 // The app is started by its own package.json script, `start` (or `preview`), with PORT set. It must have been built.
 import { spawn } from 'node:child_process';
@@ -17,7 +19,7 @@ const STATES = ['empty', 'loading', 'error', 'filled'];
 const GATE_WIDTHS = [1440, 390];
 
 export const HOW_SCREENS = {
-  'screens-file': 'List each built screen in .agent/screens.json as {"name", "route", "states"}; see references or steps.md.',
+  'screens-file': 'List each built screen in .agent/screens.json as {"name", "route", "states"}, and a waiver as {"check", "reason"}; see references or steps.md.',
   'app-start': 'The built app must start with its package.json `start` (or `preview`) script on the port in PORT. Build it, then run that script and read its error.',
   route: 'The route in .agent/screens.json does not answer. Fix the route, or the screen behind it.',
 };
@@ -42,9 +44,28 @@ export function readScreens(project) {
     if (!s || !/^[a-z0-9][a-z0-9-]*$/.test(s.name || '') || typeof s.route !== 'string' || !s.route.startsWith('/')) return fault(`screen ${i + 1} needs a kebab-case "name" and a "route" that starts with /`);
     const states = s.states ?? STATES;
     if (!Array.isArray(states) || !states.length || states.some(x => !STATES.includes(x))) return fault(`screen "${s.name}": "states" are ${STATES.join(', ')}`);
-    screens.push({ name: s.name, route: s.route, states });
+    const waive = s.waive ?? [];
+    const badWaiver = w => !w || typeof w !== 'object' || !/^[a-z][a-z0-9-]*$/.test(w.check || '') || typeof w.reason !== 'string' || w.reason.trim().length < 5;
+    if (!Array.isArray(waive) || waive.some(badWaiver)) return fault(`screen "${s.name}": each "waive" entry needs a "check" (such as "panel-void") and a "reason" of at least a few words`);
+    screens.push({ name: s.name, route: s.route, states, waive: waive.map(w => ({ check: w.check, reason: w.reason.trim() })) });
   }
   return { screens, faults: [] };
+}
+
+/**
+ * Takes the waived WARNs out of the faults of the checked screens. A fault belongs to a screen by its `where`
+ * ("screen my-skills: ..."). Only a WARN is waived. Returns { kept, waived }, the waived ones with their reason.
+ */
+export function applyWaivers(faults, screens) {
+  const kept = [];
+  const waived = [];
+  for (const f of faults) {
+    const name = (/^screen ([a-z0-9-]+)(?::|$)/.exec(f.where || '') || [])[1];
+    const waiver = f.level === 'WARN' && name ? (screens.find(s => s.name === name)?.waive || []).find(w => w.check === f.check) : null;
+    if (waiver) waived.push({ ...f, screen: name, reason: waiver.reason });
+    else kept.push(f);
+  }
+  return { kept, waived };
 }
 
 const freePort = () =>
