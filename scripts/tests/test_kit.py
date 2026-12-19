@@ -566,6 +566,18 @@ class Guides(unittest.TestCase):
         for tell, instead in table[1:]:
             self.assertTrue(tell.strip() and instead.strip())
 
+    def test_the_steps_and_the_critique_name_the_same_six_shots_and_check_ui_writes_those_names(self):
+        import re
+        pattern = r"<screen>-(empty|loading|error|filled)-(light|dark)-(1440|1024|768|390|320)\.png"
+        table_rows = "\n".join(line for line in self.critique.splitlines() if line.startswith("| "))
+        in_critique = set(re.findall(pattern, table_rows))  # the table of six, not the example of a seventh
+        in_steps = set(re.findall(pattern, self.steps))
+        self.assertEqual(len(in_critique), 6, in_critique)
+        self.assertTrue(in_critique <= in_steps, f"the steps leave out {in_critique - in_steps}")
+        self.assertEqual({s for s, _, _ in in_critique}, {"empty", "loading", "error", "filled"}, "every state is read")
+        check = (ROOT / "shared" / "kit" / "scripts" / "check_ui.mjs").read_text(encoding="utf-8")
+        self.assertIn("`${slug}-${state || 'screen'}-${theme}-${width}.png`", check, "the file name the guides give is the one the check writes")
+
     def test_the_critique_says_its_own_reading_never_counts_as_passing(self):
         self.assertIn("never counts as passing", self.critique)
 

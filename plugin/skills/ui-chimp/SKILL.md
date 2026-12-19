@@ -12,7 +12,7 @@ license: MIT
 compatibility: Needs Node.js 22 or newer, Python 3.8 or newer, bash, and Playwright with a Chromium for the browser checks; without one of them the skill stops and asks the user to set it up. Works in React and Next.js projects, or an empty folder it creates one in.
 metadata:
   author: vipulchauhan24
-  version: "1.0.4"
+  version: "1.0.5"
   category: development
 allowed-tools: Bash(node:*) Bash(python3:*) Bash(npm:*) Bash(npx:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep
 hooks:
@@ -110,7 +110,8 @@ node scripts/check_ui.mjs --gate --project . --only <screen> --full --shots .age
 ```
 
 It starts the built app itself and stops it. Never start a server for it. Fix every FAIL, read each WARN against the shot, and
-read the shots against [references/critique.md](references/critique.md). Three rounds at most per screen.
+read the six shots that [references/critique.md](references/critique.md) names against its questions, and another only when
+a WARN or FAIL names it. Three rounds at most per screen.
 
 ### Step 5: Run the gate and write the report
 

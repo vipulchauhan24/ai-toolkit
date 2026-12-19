@@ -217,8 +217,12 @@ alone, outside the frame of step 2.
     right for the kind of screen and has no fix goes in the screen's `waive` list in `.agent/screens.json`, with a reason, and
     in the report. A waived warning needs no second reading. Never waive a FAIL.
     For a closer look at the numbers, start the app and run `node <kit>/scripts/measure.mjs http://localhost:3000/<route> --width 1440`; stop the app after.
-8.  **Read the screenshots against `<kit>/critique.md`**: the first screen, the phone, dark, and each state. Answer every
-    question in the screen report. This reading guides the fixes and never counts as passing.
+8.  **Read the screenshots against `<kit>/critique.md`.** Open six of the forty, as that file lists them:
+    `<screen>-filled-light-1440.png` (the first screen), `<screen>-filled-light-390.png` (the phone),
+    `<screen>-filled-dark-1440.png` (dark), and `<screen>-empty-light-1440.png`, `<screen>-loading-light-1440.png` and
+    `<screen>-error-light-1440.png` (the states). Open another only when a WARN or FAIL names it: the check prints
+    `[empty 768 dark]`, which is `<screen>-empty-dark-768.png`. Answer every question in the screen report. This reading
+    guides the fixes and never counts as passing.
 9.  **Go round again, three rounds at most.** A fault left after three rounds is written in the report as open.
 
 The first screen of a product stops for the person to look at it before the others are built.

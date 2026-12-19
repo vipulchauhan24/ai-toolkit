@@ -7,6 +7,19 @@ Read this after `check_ui.mjs --screen --shots` has run and every FAIL is fixed.
 gaps, contrast, shadows. It cannot see whether a screen is plain, whether it belongs to its product, or whether its
 biggest block answers its question. That is what these questions are for.
 
+**Which shots to open.** Six, not forty. The check saves `<screen>-<state>-<theme>-<width>.png` for every state, both themes and five widths, and
+all of them stay on disk. The questions below are answered from these:
+
+| Questions | Shot to open |
+| --------- | ------------ |
+| 1 the first screen, 2 the tells, 3 edges and rhythm, 4 type, 8 the face | `<screen>-filled-light-1440.png` |
+| 5 the states | `<screen>-empty-light-1440.png`, `<screen>-loading-light-1440.png` and `<screen>-error-light-1440.png` |
+| 6 the phone | `<screen>-filled-light-390.png` |
+| 7 dark | `<screen>-filled-dark-1440.png` |
+
+Open another shot only when a WARN or FAIL names it, or when an answer cannot be given from these six. The check prints where
+a fault showed as `[empty 768 dark]`: that is `<screen>-empty-dark-768.png`.
+
 Two rules hold for every answer:
 
 *   **Your own reading guides the fixes and never counts as passing.** A model tends to approve its own work. So answer
