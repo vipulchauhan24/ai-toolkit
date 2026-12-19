@@ -1,7 +1,7 @@
 import { Button } from "@kit/components/basic/Button";
 import { Menu, type MenuEntry } from "@kit/components/basic/Menu";
 import { Ellipsis, iconProps } from "@kit/components/lib/icons";
-import { Section } from "./ui";
+import { Over, overKind, Section } from "./ui";
 
 const entries: MenuEntry[] = [
   { label: "Rename", shortcut: ["F2"] },
@@ -17,6 +17,18 @@ const entries: MenuEntry[] = [
 ];
 
 export default function MenuMatrix({ open }: { open?: string }) {
+  const over = overKind(open);
+  if (over) {
+    return (
+      <Section title={`Popup open inside a ${over}`} note={`Opened for the check: the popup shows over the ${over} and its scrim.`}>
+        <Over kind={over}>
+          <div className="min-h-80">
+            <Menu trigger={<Button>Actions</Button>} entries={entries} defaultOpen />
+          </div>
+        </Over>
+      </Section>
+    );
+  }
   if (open === "menu") {
     return (
       <Section title="Open menu" note="Opened for the check, with room below it.">

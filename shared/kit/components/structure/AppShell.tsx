@@ -60,7 +60,7 @@ export function AppShell({ variant = "open", sidebar, topBar, menu, title, mobil
       >
         Skip to content
       </a>
-      <div className="flex h-12 flex-none items-center gap-2 border-b border-border bg-surface px-2 desktop:hidden">
+      <div className="flex h-12 flex-none items-center gap-2 border-b border-border bg-surface px-2 pointer-coarse:h-13 desktop:hidden">
         {menuContent ? (
           <Sheet
             open={menuOpen}

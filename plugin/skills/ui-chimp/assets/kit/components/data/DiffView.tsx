@@ -3,7 +3,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { cx } from "../lib/cx";
 import { highlight, tokenClass, type Language } from "../lib/highlight";
-import { ring } from "../lib/styles";
+import { ringInset } from "../lib/styles";
 
 // Written for React 19 and Tailwind CSS 4.3.
 
@@ -109,7 +109,7 @@ export function DiffView({ before, after, title, language = "text", context = 3,
           </span>
         </span>
       </figcaption>
-      <div tabIndex={0} role="region" aria-label={`Changes to ${title ?? "the text"}`} className={cx("overflow-x-auto py-2 font-mono text-meta leading-5 [font-variant-ligatures:none]", ring, "focus-visible:-outline-offset-2")}>
+      <div tabIndex={0} role="region" aria-label={`Changes to ${title ?? "the text"}`} className={cx("overflow-x-auto py-2 font-mono text-meta leading-5 [font-variant-ligatures:none]", ringInset)}>
         {rows.map((row, r) =>
           row.kind === "fold" ? (
             opened.includes(row.at) ? (
@@ -119,7 +119,7 @@ export function DiffView({ before, after, title, language = "text", context = 3,
                 key={`f${row.at}`}
                 type="button"
                 onClick={() => setOpened((o) => [...o, row.at])}
-                className={cx("flex w-full cursor-pointer items-center bg-surface-raised py-1 pl-25 text-left font-sans text-meta text-text-muted hover:text-text pointer-coarse:min-h-11", ring, "focus-visible:-outline-offset-2")}
+                className={cx("flex w-full cursor-pointer items-center bg-surface-raised py-1 pl-25 text-left font-sans text-meta text-text-muted hover:text-text pointer-coarse:min-h-11", ringInset)}
               >
                 Show {row.lines.length} unchanged lines
               </button>

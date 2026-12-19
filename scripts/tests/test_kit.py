@@ -163,6 +163,16 @@ class Tokens(unittest.TestCase):
             raise RuntimeError(done.stderr)
         cls.contract = json.loads(done.stdout)
 
+    def test_the_layers_keep_their_order_with_a_popup_over_the_dialog_and_the_sheet(self):
+        import re
+        css = (KIT / "tokens" / "layers.css").read_text(encoding="utf-8")
+        layer = {name: int(n) for name, n in re.findall(r"--layer-([a-z]+):\s*(\d+);", css)}
+        order = ["base", "sticky", "overlay", "dialog", "popover", "toast", "tooltip"]
+        self.assertEqual(sorted(layer, key=layer.get), order, "a menu or a list opened inside a dialog must show over it")
+        self.assertGreater(layer["popover"], layer["dialog"])
+        self.assertLess(layer["popover"], layer["toast"])
+        self.assertEqual(max(layer, key=layer.get), "tooltip")
+
     def test_there_are_34_palettes_and_every_kind_has_choices(self):
         self.assertTrue(30 <= len(self.palettes) <= 40)
         ids = [p["id"] for p in self.palettes]

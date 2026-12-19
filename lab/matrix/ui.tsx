@@ -1,4 +1,25 @@
 import type { ReactNode } from "react";
+import { Button } from "@kit/components/basic/Button";
+import { Dialog } from "@kit/components/basic/Dialog";
+import { Sheet } from "@kit/components/basic/Sheet";
+
+/** The cases "in-dialog" and "in-sheet" of a popup page: which one is asked for, or null. */
+export function overKind(open?: string): "dialog" | "sheet" | null {
+  return open === "in-dialog" ? "dialog" : open === "in-sheet" ? "sheet" : null;
+}
+
+/** A dialog or a side sheet that is open, with a popup open inside it. The popup must show over the dialog and its scrim. */
+export function Over({ kind, children }: { kind: "dialog" | "sheet"; children: ReactNode }) {
+  return kind === "dialog" ? (
+    <Dialog title="Invite a member" description="A list, a menu or a calendar opened here shows over this dialog." defaultOpen>
+      {children}
+    </Dialog>
+  ) : (
+    <Sheet trigger={<Button>Open the sheet</Button>} title="Member details" description="A list, a menu or a calendar opened here shows over this sheet." defaultOpen>
+      {children}
+    </Sheet>
+  );
+}
 
 /** A titled block of a matrix page: what is shown, then the cases in a wrapping row. */
 export function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {

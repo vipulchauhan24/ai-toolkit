@@ -46,7 +46,8 @@ export function Dialog({ trigger, title, description, children, footer, size = "
                 <X {...iconProps} />
               </BaseDialog.Close>
             </div>
-            <div className="min-h-0 overflow-y-auto">{children}</div>
+            {/* the 4px of padding is the room for a focus ring (2px wide, 2px out) at the edge of the body; the margin takes it back */}
+            <div className="-m-1 min-h-0 overflow-y-auto p-1">{children}</div>
             {footer ? <div className="flex flex-wrap items-center justify-end gap-2">{footer}</div> : null}
           </BaseDialog.Popup>
         </BaseDialog.Viewport>

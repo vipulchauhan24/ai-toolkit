@@ -1,5 +1,5 @@
 import { Combobox } from "@kit/components/basic/Combobox";
-import { Section } from "./ui";
+import { Over, overKind, Section } from "./ui";
 
 const people = [
   { value: "imani", label: "Imani Okafor" },
@@ -12,6 +12,18 @@ const people = [
 const column = "grid w-full grid-cols-1 gap-4 tablet:grid-cols-2";
 
 export default function ComboboxMatrix({ open }: { open?: string }) {
+  const over = overKind(open);
+  if (over) {
+    return (
+      <Section title={`Popup open inside a ${over}`} note={`Opened for the check: the popup shows over the ${over} and its scrim.`}>
+        <Over kind={over}>
+          <div className="min-h-80">
+            <Combobox label="Assignee" options={people} defaultValue="priya" defaultOpen />
+          </div>
+        </Over>
+      </Section>
+    );
+  }
   if (open === "list") {
     return (
       <Section title="Open list" note="The list, opened for the check, with room below it.">

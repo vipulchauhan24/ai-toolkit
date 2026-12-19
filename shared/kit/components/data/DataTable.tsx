@@ -256,7 +256,8 @@ export function DataTable<Row extends RowData>({
   const last = Math.min(all, first + pageRows.length - 1);
   const span = visible.length + (selectable ? 1 : 0);
   const skeletons = Math.min(pageSize ?? 5, 8);
-  const frame = height === "fill" ? "min-h-0 flex-1 overflow-auto" : height !== undefined ? "max-h-(--table-h) overflow-auto" : "overflow-x-auto";
+  // py-1: room for a focus ring over the header and under the last row, where a 44px control on a touch screen fills the row
+  const frame = height === "fill" ? "min-h-0 flex-1 overflow-auto py-1" : height !== undefined ? "max-h-(--table-h) overflow-auto py-1" : "overflow-x-auto py-1";
   const hideable = table.getAllLeafColumns().filter((c) => c.getCanHide());
 
   return (

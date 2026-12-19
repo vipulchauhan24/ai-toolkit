@@ -177,6 +177,11 @@ class Planted(CheckUi):
         self.assertIn("Invite members", fault["what"], "it names what is on top")
         self.assertEqual(code, 1)
 
+    def test_a_popover_under_a_dialog_is_covered_too_but_a_dialog_is_not_asked(self):
+        (fault,) = self.faults("popover-covered", "popup-covered", widths="1440")
+        self.assertEqual(fault["level"], "FAIL")
+        self.assertEqual(self.faults("clean", "popup-covered", widths="1440"), [])
+
     def test_the_same_list_on_a_layer_above_the_dialog_is_not_covered(self):
         self.assertEqual(self.faults("popup-on-top", "popup-covered", widths="1440"), [])
 
