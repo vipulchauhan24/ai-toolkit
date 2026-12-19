@@ -1,10 +1,22 @@
 import { DatePicker, DateRangePicker } from "@kit/components/basic/DatePicker";
-import { Section } from "./ui";
+import { Over, overKind, Section } from "./ui";
 
 const column = "grid w-full grid-cols-1 gap-4 tablet:grid-cols-2";
 const due = new Date(2026, 11, 28);
 
 export default function DatePickerMatrix({ open }: { open?: string }) {
+  const over = overKind(open);
+  if (over) {
+    return (
+      <Section title={`Popup open inside a ${over}`} note={`Opened for the check: the popup shows over the ${over} and its scrim.`}>
+        <Over kind={over}>
+          <div className="min-h-80">
+            <DatePicker label="Due date" defaultValue={due} defaultOpen />
+          </div>
+        </Over>
+      </Section>
+    );
+  }
   if (open === "single") {
     return (
       <Section title="Open calendar" note="Opened for the check, with room below it.">

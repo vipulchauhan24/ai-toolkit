@@ -11,7 +11,7 @@ license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer, git for parallel branches, and Playwright with a Chromium for the screens; without a needed tool it stops and asks the user to set it up. Works best with the ai-toolkit plugin installed, which provides the other skills and runner-chimp.
 metadata:
   author: vipulchauhan24
-  version: "1.0.4"
+  version: "1.0.5"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:

@@ -132,7 +132,7 @@ budget with a threshold that is ours.
 | `script-size` | WARN from 250 KB, FAIL from 500 KB | gzipped script loaded on the first screen |
 | `layout-shift` | WARN from 0.1, FAIL from 0.25 | the sum of layout shifts while the page loads |
 | `long-task` | WARN from 200ms, FAIL from 600ms | the longest task on the main thread while the page loads |
-| `popup-covered` | FAIL | an open menu or list (`role="listbox"` or `"menu"`) has another element on top of it at one of five points inside it, other than a menu, list or tooltip: a submenu is drawn over its menu, a popup under a dialog is not allowed |
+| `popup-covered` | FAIL | an open menu, list or popover (`role="listbox"`, `"menu"`, or a `role="dialog"` that is positioned beside its trigger, `data-side`) has another element on top of it at one of five points inside it, other than a menu, list, popover or tooltip: a submenu is drawn over its menu, a popup under a dialog is not allowed |
 | `focus-clipped` | FAIL | in the keyboard pass, the ring of a focused control (drawn outside it) reaches past a box that clips (`overflow` other than `visible`) that the control touches; the page and the body are not asked |
 | `row-alignment` | WARN | controls (buttons, inputs, selects, text areas) in one flex row whose heights are within 8px of each other have middles more than 2px apart; or a tick box, radio or switch has its middle more than 1px off the middle of the first line of its label |
 

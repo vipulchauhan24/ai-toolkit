@@ -3,18 +3,19 @@
   Use them as z-(--layer-popover).
 
     sticky   a sticky header, a pane header, a bulk action bar
-    popover  a menu, a select list, a combobox list, a date picker
     overlay  the scrim behind a dialog or a sheet
     dialog   a dialog, a confirm dialog, a side sheet
+    popover  a menu, a select list, a combobox list, a date picker, a popover. Above the dialog and the sheet, because a list
+             or a menu opens from a control inside one, and must show over it
     toast    a toast
     tooltip  a tooltip, always on top
 */
 :root {
   --layer-base: 0;
   --layer-sticky: 10;
-  --layer-popover: 30;
   --layer-overlay: 40;
   --layer-dialog: 50;
+  --layer-popover: 55;
   --layer-toast: 60;
   --layer-tooltip: 70;
 }

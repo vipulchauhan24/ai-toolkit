@@ -2,7 +2,7 @@ import { Button } from "@kit/components/basic/Button";
 import { Checkbox } from "@kit/components/basic/Checkbox";
 import { Popover } from "@kit/components/basic/Popover";
 import { TextInput } from "@kit/components/basic/TextInput";
-import { Section } from "./ui";
+import { Over, overKind, Section } from "./ui";
 
 function Body() {
   return (
@@ -22,6 +22,18 @@ function Body() {
 }
 
 export default function PopoverMatrix({ open }: { open?: string }) {
+  const over = overKind(open);
+  if (over) {
+    return (
+      <Section title={`Popup open inside a ${over}`} note={`Opened for the check: the popup shows over the ${over} and its scrim.`}>
+        <Over kind={over}>
+          <div className="min-h-80">
+            <Popover trigger={<Button>Filters</Button>} title="Filter payments" description="Narrow the list." defaultOpen><Checkbox label="Overdue only" /></Popover>
+          </div>
+        </Over>
+      </Section>
+    );
+  }
   if (open === "panel") {
     return (
       <Section title="Open popover" note="Opened for the check, with room below it.">

@@ -33,7 +33,7 @@
     landmarks     no main, more than one main, no h1, no lang on <html>
     tiny-text     text under 11px (FAIL from three blocks)
     console       an error in the console or an uncaught error while the page loaded
-    popup-covered an open menu or list with something else on top of it: the popup and what covers it
+    popup-covered an open menu, list or popover with something else on top of it: the popup and what covers it
     focus-clipped a focus ring cut off by a box that clips (overflow other than visible): the control, the sides and the box
     row-alignment WARN: controls in one row whose middles differ by more than 2px, or a tick box, radio or switch more than 1px
                   off the middle of the first line of its label
@@ -361,9 +361,10 @@ export function checkInPage(config) {
   if (tiny.length >= 3) add('FAIL', 'tiny-text', describe(tiny[0].el), `${tiny.length} text blocks are under 11px (${tiny.slice(0, 3).map(t => `"${clean(t.n.nodeValue).slice(0, 16)}" ${Math.round(parseFloat(t.cs.fontSize))}px`).join(', ')})`);
   else for (const t of tiny) add('WARN', 'tiny-text', describe(t.el), `text is ${Math.round(parseFloat(t.cs.fontSize))}px, nothing goes under 11px`);
 
-  // 8. a menu or a list that is open with something else on top of it. A dialog is not asked: a menu or list may sit over it.
-  const transient = '[role="listbox"], [role="menu"], [role="tooltip"]';
-  for (const popup of document.querySelectorAll('[role="listbox"], [role="menu"]')) {
+  // 8. a menu, a list or a popover that is open with something else on top of it. A dialog is not asked: a popup may sit over it. A
+  // popover is a role="dialog" that the popup library positions beside its trigger (data-side); a dialog is not.
+  const transient = '[role="listbox"], [role="menu"], [role="tooltip"], [role="dialog"][data-side]';
+  for (const popup of document.querySelectorAll('[role="listbox"], [role="menu"], [role="dialog"][data-side]')) {
     if (!visible(popup) || popup.closest('[aria-hidden="true"]')) continue;
     const r = popup.getBoundingClientRect();
     const x0 = Math.max(r.left, 0), x1 = Math.min(r.right, innerWidth), y0 = Math.max(r.top, 0), y1 = Math.min(r.bottom, innerHeight);
@@ -371,7 +372,7 @@ export function checkInPage(config) {
     for (const [a, b] of [[0.5, 0.5], [0.15, 0.15], [0.85, 0.15], [0.15, 0.85], [0.85, 0.85]]) {
       const x = x0 + (x1 - x0) * a, y = y0 + (y1 - y0) * b;
       const top = document.elementFromPoint(x, y);
-      // under another menu, list or tooltip is how a submenu or a tip is drawn
+      // under another menu, list, popover or tooltip is how a submenu or a tip is drawn
       if (!top || popup.contains(top) || top.contains(popup) || top.closest(transient)) continue;
       add('FAIL', 'popup-covered', describe(popup), `is under ${describe(top)} at ${Math.round(x)},${Math.round(y)}`);
       break;
