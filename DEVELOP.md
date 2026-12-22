@@ -27,7 +27,7 @@ skill and releasing the plugin. For installing and using the plugin, see the
 | `scripts/gallery.py` | Writes `gallery/index.html`: the latest benchmark run beside the baseline |
 | `scripts/tests/test_motion.py` | Tests for the motion scripts |
 | `scripts/tests/test_coder.py` | Tests for the coder-chimp task status and React check scripts |
-| `scripts/tests/test_orchestrator.py` | Tests for the orchestrator scripts and the feedback collector |
+| `scripts/tests/test_orchestrator.py` | Tests for the orchestrator scripts (input check, change tracker, git state) and the feedback collector |
 | `scripts/tests/test_planner.py` | Tests for the screen map and plan check script |
 | `scripts/tests/test_spec.py` | Tests for the SaaS spec template and its check |
 | `scripts/tests/test_copywriter.py` | The copywriter's templates and the copy lint against a screen map |

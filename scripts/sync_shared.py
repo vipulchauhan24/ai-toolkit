@@ -101,7 +101,8 @@ SKILLS = {
     "review-animations-chimp": (("motion",), ("references/report-format.md",)),
     # waiting to be rewritten; each joins ACTIVE in its own milestone
     "orchestrator-chimp": (("gate", "copylint", "checks"), (
-        "assets/project-input-template.md", "references/branch-mode.md", "references/feedback-template.md", "references/stages.md",
+        "assets/project-input-template.md", "assets/change-request-template.md", "references/change-round.md", "scripts/changes.py",
+        "references/branch-mode.md", "references/feedback-template.md", "references/stages.md",
         "references/state-template.md", "scripts/check_input.py", "scripts/git_state.py",
     )),
     "coder-chimp": (("gate", "copylint", "checks", "templates"), (

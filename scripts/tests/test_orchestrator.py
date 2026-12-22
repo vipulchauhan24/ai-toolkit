@@ -185,6 +185,79 @@ class GitState(unittest.TestCase):
         self.assertTrue(lines[-1].startswith("3. coder/T-004"))
 
 
+class Changes(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        text = (SKILL / "assets" / "change-request-template.md").read_text(encoding="utf-8")
+        text = text.replace("| Name | |", "| Name | round-2 |").replace(
+            "| C-001 | change | must | | |", "| C-001 | change | must | Make the button primary | |")
+        (self.dir / "cr.md").write_text(text, encoding="utf-8")
+        self.script = SKILL / "scripts" / "changes.py"
+
+    def changes(self, *args):
+        return run(self.script, *args, cwd=self.dir)
+
+    def test_blank_rows_are_ignored_and_a_filled_row_counts(self):
+        proc = self.changes("check", "cr.md", "--json")
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertEqual([i["id"] for i in json.loads(proc.stdout)["items"]], ["C-001"])
+
+    def test_blank_template_has_no_change(self):
+        shutil.copy(SKILL / "assets" / "change-request-template.md", self.dir / "blank.md")
+        proc = self.changes("check", "blank.md")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no change is filled in", proc.stdout)
+
+    def test_bad_kind_and_duplicate_id(self):
+        text = (self.dir / "cr.md").read_text(encoding="utf-8")
+        text = text.replace("| C-002 | remove | should | | |", "| C-001 | delete | should | Drop it | |")
+        (self.dir / "cr.md").write_text(text, encoding="utf-8")
+        out = self.changes("check", "cr.md").stdout
+        self.assertIn("used twice", out)
+        self.assertIn("Kind must be one of", out)
+
+    def test_tracker_moves_to_done_only_through_a_task(self):
+        self.assertEqual(self.changes("init", "cr.md", "t.md").returncode, 0)
+        self.assertEqual(self.changes("init", "cr.md", "t.md").returncode, 1)  # never over an existing one
+        proc = self.changes("verify", "t.md")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("OPEN: C-001 is pending", proc.stdout)
+        self.assertEqual(self.changes("set", "t.md", "C-001", "done").returncode, 1)
+        self.assertEqual(self.changes("set", "t.md", "C-001", "skipped").returncode, 1)  # needs a note
+        self.assertEqual(self.changes("set", "t.md", "C-001", "building", "--task", "T-004").returncode, 0)
+        self.assertEqual(self.changes("set", "t.md", "C-001", "done").returncode, 0)
+        proc = self.changes("verify", "t.md")
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("T-004", self.changes("show", "t.md").stdout)
+
+    def test_task_ids_keep_the_plan_name(self):
+        self.changes("init", "cr.md", "t.md")
+        self.assertEqual(self.changes("set", "t.md", "C-001", "planned", "--plan", ".agent/shop-plan-3.md", "--task", "T-001,T-002").returncode, 0)
+        self.assertIn("shop-plan-3:T-001,shop-plan-3:T-002", (self.dir / "t.md").read_text(encoding="utf-8"))
+        self.assertEqual(self.changes("set", "t.md", "C-001", "done").returncode, 0)
+
+    def test_a_new_spec_lists_changed_new_and_removed_requirements(self):
+        old = "| FR-001 | Keep | must |\n| FR-002 | Old text | must |\n| FR-003 | Gone | must |\n"
+        new = ("| FR-001 | Keep | must |\n| FR-002 | Changed in v6. New text | must |\n"
+               "| FR-004 | A new feature | must |\n| NFR-001 | Speed | Fast |\n")
+        (self.dir / "old.md").write_text(old, encoding="utf-8")
+        (self.dir / "new.md").write_text(new, encoding="utf-8")
+        proc = self.changes("spec", "new.md", "old.md", "t.md")
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        for line in ("FR-002   change", "FR-003   remove", "FR-004   add", "NFR-001  add"):
+            self.assertIn(line, proc.stdout)
+        self.assertNotIn("\nFR-001 ", "\n" + proc.stdout)
+        self.assertEqual(self.changes("show", "t.md", "--json").returncode, 0)
+        self.assertEqual(self.changes("spec", "old.md", "old.md").returncode, 1)  # no difference: nothing to run
+
+    def test_the_skill_names_the_change_round(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for name in ("references/change-round.md", "assets/change-request-template.md", "scripts/changes.py"):
+            self.assertIn(name, text)
+
+
 class CollectFeedback(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

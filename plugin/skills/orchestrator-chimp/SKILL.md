@@ -4,14 +4,17 @@ description: >-
   Runs a whole project, a SaaS web application, through the ai-toolkit skills
   from an input file the user fills in (spec, screens, copy, look, plan,
   build, checklists), stopping for approvals and checking every finish with a
-  gate. Use when the user says "run this project", "continue the project" or
-  "where is the project". Not for one skill on its own (use that skill), or
-  for deploying, pushing or merging.
+  gate. Also runs a change round from a filled change request (changes listed
+  page by page), a new spec version or an existing plan, with each change
+  tracked to done. Use when the user says "run this project", "continue the
+  project", "continue from this plan or spec", "apply this feedback" or "where
+  is the project". Not for one
+  skill on its own (use that skill), or for deploying, pushing or merging.
 license: MIT
 compatibility: Needs Python 3.8 or newer, bash and Node.js 22 or newer, git for parallel branches, and Playwright with a Chromium for the screens; without a needed tool it stops and asks the user to set it up. Works best with the ai-toolkit plugin installed, which provides the other skills and runner-chimp.
 metadata:
   author: vipulchauhan24
-  version: "1.0.6"
+  version: "1.0.7"
   category: workflow
 allowed-tools: Bash(python3:*) Bash(python:*) Bash(py:*) Bash(date:*) Bash(node:*) Bash(npm:*) Bash(pnpm:*) Bash(yarn:*) Bash(bash:*) Bash(git:*) Read Write Edit Glob Grep Skill
 hooks:
@@ -31,6 +34,9 @@ passes questions to the user and keeps a state file. It writes no spec, copy or 
 
 - A SaaS web application is to be run end to end, or from a stage on.
 - "Continue the project" with a state file in `.agent/run/`, or "where is the project".
+- Changes to an application that is built or planned: a filled change request, feedback on the built screens, "continue from
+  this spec" or "continue from this plan". Follow [references/change-round.md](references/change-round.md); it replaces Steps 1 to 4 for that run, and Steps 5
+  to 8 still apply. A plan or feedback file from work done without this skill is not a reason to skip it: bring the work under it.
 
 ## When not to use
 
@@ -44,6 +50,7 @@ passes questions to the user and keeps a state file. It writes no spec, copy or 
 |---|---|---|
 | Project input | Yes | A filled copy of [assets/project-input-template.md](assets/project-input-template.md). Without one, Step 1 gives a blank copy |
 | State file | No | `.agent/run/<name>.md`; when it exists, resume from it |
+| Change request | No | A filled copy of [assets/change-request-template.md](assets/change-request-template.md), for a change round. Without one, the reference gives a blank copy |
 
 ## Instructions
 
@@ -58,6 +65,9 @@ passes questions to the user and keeps a state file. It writes no spec, copy or 
    and stop.
 4. `python3 scripts/check_input.py "<input file>"`. Show every `ERROR` and wait; show `WARN` lines and go on. `--json` gives the
    settings.
+
+With a change request, a new spec version or a named plan, go to [references/change-round.md](references/change-round.md) instead of the rest of this
+step. The user may ask for the blank change request at any time ("give me the feedback template").
 
 ### Step 2: Choose the mode
 
@@ -87,6 +97,9 @@ and never pick for them. With 0, one look is dealt and used.
 At an approval in a long conversation, say that a new session can go on with "continue the project".
 
 ### Step 5: Build (stages 9 to 12)
+
+In a change round, keep the tracker current: `python3 scripts/changes.py set <tracker> <ID> building|done --task <T-id>` as each
+task starts and finishes.
 
 **Arm the gate first**, in folder mode, with `--mode manual` in manual mode:
 
@@ -151,7 +164,7 @@ finished and list the checklist and feedback files.
 
 ## Output
 
-`.agent/run/<name>.md`, `.agent/run/<name>-checklist.md`, feedback files, and what the skills produce.
+`.agent/run/<name>.md`, `.agent/run/<name>-checklist.md`, for a change round `.agent/run/<name>-<round>-changes.md`, feedback files, and what the skills produce.
 
 ## Examples
 
@@ -192,6 +205,9 @@ browser, the user picks 2; plan and approval; arm the gate; contracts, then the 
 | [references/state-template.md](references/state-template.md) | Step 3 |
 | [references/branch-mode.md](references/branch-mode.md) | Steps 2 and 5, with parallel branches |
 | [scripts/git_state.py](scripts/git_state.py) | With parallel branches |
+| [references/change-round.md](references/change-round.md) | A change request, a new spec or a named plan |
+| [assets/change-request-template.md](assets/change-request-template.md) | A change round, with no change request |
+| [scripts/changes.py](scripts/changes.py) | A change round: check, init, spec, set, show, verify |
 | [references/feedback-template.md](references/feedback-template.md) | Step 7 |
 | [references/app-copy-rules.md](references/app-copy-rules.md) | A copy fault from the gate |
 | [scripts/gate.mjs](scripts/gate.mjs) | Step 5 |

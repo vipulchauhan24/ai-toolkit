@@ -20,12 +20,23 @@ Status is one of: pending, running, waiting for you, done, skipped.
 | Spec | done | .agent/shop-spec.md | 2026-11-28 | - |
 | Motion | skipped | - | - | the kit's movement is enough |
 
-## Build
+## Build: shop-plan
+
+One Build section per plan, named after the plan file. A new plan or change round adds a section; it never adds rows to an earlier one,
+because task IDs start again at T-001 in every plan.
 
 | Wave | Task | Type | Skill | Branch | Status |
 | ---- | ---- | ---- | ----- | ------ | ------ |
 | 1 | T-001 | contract | coder-chimp | - | done |
 | 2 | T-002 | screen | ui-chimp | - | waiting for you |
+
+## Rounds
+
+Change rounds only. "None" when the run has had none.
+
+| Round | Change request | Tracker | Items | Done | Open | Status |
+| ----- | -------------- | ------- | ----- | ---- | ---- | ------ |
+| round-2 | .agent/change-request.md | .agent/run/shop-round-2-changes.md | 12 | 5 | 7 | building |
 
 ## Waiting for you
 

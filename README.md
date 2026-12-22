@@ -6,7 +6,7 @@ resumes.
 
 *   Plugin: `ai-toolkit`
 *   Marketplace: `chimp-lab`
-*   Version: 1.0.0
+*   Version: 1.2.0
 
 ## Requirements
 
@@ -151,7 +151,7 @@ skills edit your files directly: `markdown-chimp`, `animate-chimp` and
 
 | Skill | What it does | Try saying | Result |
 |---|---|---|---|
-| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Runs the checks and commits each passing task, and stops for your approvals, tasks and merges. Set `Run mode` to `manual` to run the checks and commit yourself | "Run this project" | `.agent/run/<project>.md` and checklists |
+| `orchestrator-chimp` | Runs a whole project through the skills from an input file you fill in. Runs the checks and commits each passing task, and stops for your approvals, tasks and merges. Set `Run mode` to `manual` to run the checks and commit yourself | "Run this project", "apply this feedback" | `.agent/run/<project>.md` and checklists. A change round reads a filled change request (changes listed page by page) and tracks each change to done |
 | `ui-chimp` | Builds app screens from the kit in their empty, loading, error and filled states, checks each in a real browser, and does not let itself finish with faults it can fix for three rounds. Needs Playwright with Chromium | "Build the dashboard screen" | Screen code, `.agent/screens/<screen>.md`, screenshots |
 | `coder-chimp` | Builds one task that is not a screen: setup, data contract, logic or wire-up. Runs the checks and commits when they pass (or lists them for you), and does not let itself finish with faults it can fix for three rounds. Follows 70 React and Next.js rules | "Build the next task" | Code and tests, `.agent/checks.sh`, a task record |
 
@@ -251,6 +251,20 @@ The input file sets:
 
 It keeps its state in `.agent/run/`, so "continue the project" picks up where it stopped. When something goes wrong, it writes a
 short feedback file to `.agent/feedback/`. Nothing is sent anywhere.
+
+### Change rounds
+
+After a build, ask for the blank change request ("give me the feedback template"). It lists each page with rows to
+`change`, `remove`, `add` or fix (`bug`), plus new pages and whole-app changes. Fill it in and give it back:
+
+```text
+Apply this change request: .agent/change-request.md
+```
+
+The orchestrator updates the spec, plans only the new tasks, builds them under the same gate, and keeps a tracker at
+`.agent/run/<project>-<round>-changes.md` with one row per change: `pending`, `planned`, `building`, `done`, `skipped` or
+`rejected`. A change is `done` only through a finished task, and `skipped` or `rejected` only with your word. "Continue from
+`.agent/<project>-plan-3.md`" works too: the orchestrator brings work done by hand under a state file first.
 
 These skills fit in at any point:
 
